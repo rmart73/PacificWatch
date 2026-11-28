@@ -8,7 +8,11 @@ That archive is historical evidence, not an active claim board.
 
 ## Current Work
 
-Updated 2026-10-29. PR state was checked through GitHub. Production observations below are
+Updated **2026-11-27, Hawaiʻi time**. PR state was checked through GitHub at that date. The
+preceding reconciliation was 2026-10-29, and two statements survived it that the resumed claim
+below contradicted — they are corrected in this pass.
+
+Production observations below are
 attributed to the user-relayed Claude report, except the #21 deploy check, the **#26 closeout
 verification**, the **#28 production verification**, the **#31 documentation deploy**, the
 **#32 documentation deploy**, the **#33 classifier deploy**, the **#34 closeout deploy**, and the
@@ -77,7 +81,7 @@ against the merged Git blob and checked both canonical news endpoints directly.
 | C12 and G1 contract-evidence wording | **#61 merged as `6335c20`.** Exact-`main` run `40938272982` passed attempt 1 at 450 pure, 669 DOM and 196 of 196 mutations in a 525-second mutation job. The C12 evidence wording and Pro plan premises are corrected, and the unsafe Hobby-era owner procedure was reserved for this separate claimed rewrite | Closed. `G1-WAF-PUBLICATION-PROCEDURE.md` and `AGENTS.md` were untouched by #61 |
 | G1 Pro-safe owner WAF procedure | **#62 merged as `45fb2e4`.** Exact-`main` run `40950076631` passed attempt 1 at 450 pure, 669 DOM and 196 of 196 mutations in a 492-second mutation job. Revision 6 uses a separately created and removed preview-only rule and never edits production | Closed as a reviewed procedure. It was not executed, no dashboard state was verified, and the owner-only re-verification remains outstanding below |
 | G1 Pro-safe procedure closeout | **#63 merged as `e17acc0`.** Exact-`main` run `40956767354` passed attempt 1 at 450 pure, 669 DOM and 196 of 196 mutations in a 516-second mutation job. The board now distinguishes the reviewed procedure from its unperformed owner action and retains the unpublished-draft gap for a future touch | Closed. No procedure step, dashboard action or remote-branch deletion occurred |
-| Event-aware hazard contract and composition boundary | **#64 merged as `b746dd9`; the corrected composition clarification is complete on `codex/hazard-composition-boundary` after one blocking review finding.** The clarification now forbids locality transfer through both repeated lexical subjects and conjunction topology, rewrites positives 2 and 6 so their active claims state `Maui`, and records the Need2Know shelter story and northwest-swell story as conservative recall boundaries | #65 remains parked. After this clarification merges, Claude rebases, removes direct shared-subject and same-field-conjunction lending, updates fixtures and mutations, and runs the final implementation head |
+| Event-aware hazard contract and composition boundary | **#64 merged as `b746dd9` and the composition clarification as #66 in `d020d4e`.** The clarification forbids locality transfer through both repeated lexical subjects and conjunction topology, rewrites positives 2 and 6 so their active claims state `Maui`, and records the Need2Know shelter story and northwest-swell story as conservative recall boundaries. **#65 is no longer parked:** it is resumed, rebased onto `d020d4e`, implemented to the two authorized routes, and reviewed with no implementation blocker | Awaiting the owner's merge decision, which is a production deploy. The application claim stays active until that merge |
 
 ### Active claims
 
@@ -114,6 +118,16 @@ unit sweeps them into this board along with the other outstanding run evidence.
 
 **No further raw-feed capture is owed.** The trade-off is already measured across ten captures,
 and review confirmed a repeat would only re-demonstrate it.
+
+**H17 carry-forward, recorded rather than implied.** The preview check was exercised against the
+immutable preview for `d0eb8a8` and **observed 2026-11-27 18:20 HST (2026-11-28 04:20Z)**, from
+GitHub deployment `8124387503`'s `environment_url`. The board reconciliation that follows it is
+documentation-only: `api/news.js`, `test/news-api.test.js`, `test/mutation-check.js`, `index.html`
+and `package.json` are **byte-identical** to `d0eb8a8`, so the served classifier cannot differ and
+the observation carries forward. The blob comparison is in the commit message that records it.
+
+An earlier PR comment labelled that observation 2026-11-28. The run was 04:20Z, which is the
+previous day in Hawaiʻi, and the project dates observations in Hawaiʻi time.
 
 **Stale-evidence note.** Every board entry from this unit is dated 2026-10-29. Under the project's
 own external-state rule, no October Vercel or deployment observation is reused here as current
@@ -463,6 +477,14 @@ discriminate — caught by `MISSED`, as every unprovable thing in this unit has 
 **Nine times across this unit, something could not be proven by any mutation and was removed
 rather than kept.** That is the single most useful habit the seven review rounds produced, and it
 is the one worth carrying to the next unit.
+
+**Two stale statements survived the composition and were caught by review, not by me.** The
+*Current Work* header still carried its 2026-10-29 date, and a Current Work row still said the
+clarification had not merged and that #65 remained parked — both contradicting the resumed claim
+a few lines below them. Composing a board by editing the sections a unit touches leaves the
+sections it does not, and a date is exactly the kind of thing that goes stale silently. **The
+lesson for the next composition: reconcile the header and every row that names the unit, not only
+the rows being rewritten.**
 
 
 ### 2026-10-29 — composition authority narrowed after #65 review
