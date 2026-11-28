@@ -231,32 +231,21 @@ const HAZARD_IDIOMS = [
    wrong: §4 names "the road remains closed after the flood" as qualifying, and breaking there puts
    the consequence in one clause and its hazard in the other, so neither qualifies. A preposition
    joins a claim to its cause; only the conjunctions below start a new claim. */
-/* The conjunction is CAPTURED, so the splitter can say which breaks were sentence punctuation and
-   which joined two clauses into one assertion chain. Review's H22 ruling makes that distinction
-   load-bearing: an explicit conjunction may establish composition, a sentence boundary may not. */
-const CLAUSE_BREAK_RE = /(?<!\b[a-z])[.!?;:]+(?=\s|$)|\s(but|while|however|although|though|as|and|meanwhile)\s/;
+/* The conjunction was CAPTURED for one round, so the splitter could say which breaks joined two
+   clauses into one assertion chain. The merged contract removed the only rule that consulted it:
+   a conjunction may separate resolved and active claims for negation and resolution scoping, but
+   it cannot establish their shared event identity or locality. So the capture is gone with it. */
+const CLAUSE_BREAK_RE = /(?<!\b[a-z])[.!?;:]+(?=\s|$)|\s(?:but|while|however|although|though|as|and|meanwhile)\s/;
 
-/* Clauses WITH the two things gate 1 needs about them: which field they came from, and whether an
-   explicit conjunction joined them to the clause before. One authority -- splitClauses() below is
-   defined in terms of this, so the two can never disagree about where a clause ends. */
-function clauseRecords(title, summary) {
-  const out = [];
-  const fields = [[title, 'title'], [summary, 'summary']];
-  for (const pair of fields) {
-    const parts = String(pair[0] == null ? '' : pair[0]).toLowerCase().split(CLAUSE_BREAK_RE);
-    let joined = false;
-    for (let i = 0; i < parts.length; i += 2) {
-      const text = hazardNormalize(parts[i]);
-      if (text) out.push({ text: text, field: pair[1], joined: joined });
-      /* An odd slot holds the captured conjunction, or undefined for sentence punctuation. */
-      joined = parts[i + 1] !== undefined;
-    }
-  }
-  return out;
-}
-
+/* Clauses, in document order. They carried a field name and a conjunction flag while gate 1 had
+   rules that consulted them; both rules are gone, so the clause is just its text again. What gate 1
+   still needs is POSITION, and the array supplies that. */
 function splitClauses(text) {
-  return clauseRecords(text, '').map(c => c.text);
+  return String(text == null ? '' : text)
+    .toLowerCase()
+    .split(CLAUSE_BREAK_RE)
+    .map(part => hazardNormalize(part))
+    .filter(part => part.length > 0);
 }
 
 /* Permanent geography and background conditions — H21. These name a standing feature, not an
@@ -734,87 +723,39 @@ function isLocalityFragment(clause) {
   return true;
 }
 
-/* The hazard SUBJECTS a clause names, whether or not its context row is satisfied there. A clause
-   that says `swell` and a clause that says `swell` are about the same hazard; a clause that says
-   `wildfire` and one that says `shelter` are not. Row satisfaction is deliberately NOT required,
-   because the whole point is a clause that carries locality and a partial hazard mention while the
-   evidence that satisfies the row sits in the other field. */
-/* The SUBJECTS a clause names -- hazards and protective actions both. Composition is established
-   by a shared subject, so an advisory and an advisory compose, and a wildfire and a shelter do
-   not. */
-function claimSubjects(clause) {
-  const subjects = hazardTerms(clause);
-  for (const t of PROTECTIVE_SUBJECT) if (hasPhrase(clause, t)) subjects.push(t);
-  return subjects;
-}
-
-function hazardTerms(clause) {
-  const text = stripPhrases(clause, HAZARD_IDIOMS);
-  const found = [];
-  for (const phrase of HAZARD_DIRECT) if (hasPhrase(text, phrase)) found.push(phrase);
-  for (const g of HAZARD_CONTEXT) {
-    for (const t of g.terms) if (hasPhrase(text, t)) found.push(t);
-  }
-  return found;
-}
-
-/* The PHYSICAL hazard subjects a clause names: its hazard terms minus the ones that are protective
-   actions. `evacuation` is in both vocabularies, and the distinction matters -- required positive
-   2's protective clause names no physical hazard of its own, while
-   "but California wildfire evacuation order remains in effect" names `wildfire`. */
-function physicalHazards(clause) {
-  return hazardTerms(clause).filter(t => PROTECTIVE_SUBJECT.indexOf(t) === -1);
-}
-
 /* Gate 1, scoped to the assertion it has to support — H06, H07, H22.
 
-   An anchor inside the qualifying clause is always enough. Borrowing requires a relationship this
-   code can PROVE between the lender and the qualifying assertion. Six mechanisms were tried and
-   each was broken by a new adversary, every one of which worked the same way: the relationship was
-   stated in a comment and the code checked something weaker. These two branches check what they
-   claim, and nothing else composes.
+   The merged contract authorizes exactly two routes, and this function implements exactly those:
+   a Hawaiʻi anchor inside the qualifying assertion, or an immediately adjacent bare-locality
+   fragment that can only continue that assertion. "No other cross-clause locality transfer is
+   authorized."
 
-     (1) a bare locality fragment IMMEDIATELY BESIDE the assertion -- required positive 11's
-         "Flood warning issued" / "for Maui through tonight". The fragment makes no claim of its
-         own, so continuing the adjacent clause is all it can be doing.
+   SEVEN mechanisms were tried before that boundary was settled, and every one failed the same way:
+   the relationship was asserted in a comment while the code checked something weaker. A remote-place
+   deny-list was reachable by an unlisted place. A shared hazard-or-protective CATEGORY composed two
+   unrelated events. A conjunction CHAIN proved syntactic reachability, not shared-event identity.
+   The same lexical SUBJECT in both fields composed "Maui brush fire is contained." with "California
+   brush fire threatens homes." And a same-field conjunction joining a hazard to a protective action
+   composed "Maui brush fire is contained, but a California evacuation order remains in effect",
+   which is indistinguishable from the former wording of required positive 2.
 
-     (2) a clause naming THE SAME SUBJECT as the qualifying assertion itself -- required positive
-         6 shares `evacuation` across the two fields, and the live swell record shares `swell`.
-         One edge, both ends, no intermediary: the lender and the assertion name the same thing.
-
-     (3) a hazard clause joined to its protective action by a captured conjunction inside one
-         field -- required positive 2's "Maui brush fire is contained, BUT the evacuation order
-         remains in effect". The assertion must introduce NO physical hazard of its own that the
-         lender does not share, which is what separates positive 2 from
-         "but California wildfire evacuation order remains in effect".
-
-   What is NOT here, and was: a witness anywhere in the assertion's conjunction chain. A chain
-   proves syntactic reachability and not shared-event identity -- replacing a sentence boundary
-   with `while` reopened the same path -- and the cost of removing it is recorded in the handoff as
-   a contract question rather than patched with a seventh mechanism. */
+   The durable finding behind all seven: a dependency-free lexical classifier cannot decide event
+   identity, so no amount of structure around a repeated word turns it into proof. Two captured
+   local stories are therefore conservative false negatives rather than recoverable records, and the
+   contract names them. Publisher identity and a place-name gazetteer stay forbidden. */
 function hasLocalAnchor(qualified, clauses) {
-  if (qualified.some(q => anchorSupports(q.text))) return true;
+  /* The anchor inside the qualifying assertion, outside any hazard denial. */
+  if (qualified.some(j => anchorSupports(clauses[j]))) return true;
+  /* The only other authorized route: a bare locality fragment IMMEDIATELY BESIDE the assertion,
+     which makes no claim of its own and so can only be continuing it. */
+  /* A `clauseDisqualified()` guard stood here while any clause could lend. It is unreachable now
+     that only a bare locality fragment may: the history, preparedness and indirect vocabularies
+     share not one token with FRAGMENT_TOKENS, so no fragment can be disqualified. Checked rather
+     than assumed, and removed rather than kept as a condition no mutation can reach. */
   for (let i = 0; i < clauses.length; i++) {
-    const lender = clauses[i];
-    if (!anchorSupports(lender.text)) continue;
-    if (clauseDisqualified(lender.text)) continue;
-    const subjects = claimSubjects(lender.text);
-    const lenderHazards = physicalHazards(lender.text);
-    for (const q of qualified) {
-      const j = clauses.indexOf(q);
-      /* (1) */
-      if (Math.abs(i - j) === 1 && isLocalityFragment(lender.text)) return true;
-      /* (2) */
-      if (subjects.some(t => hasPhrase(q.text, t))) return true;
-      /* (3) */
-      /* The assertion introducing no physical hazard the lender lacks is doing all the work here.
-         A condition requiring q.state to be protective or consequence stood beside it and became
-         redundant the moment this one existed -- every record decided the same way without it and
-         no mutation could show it mattered -- so it is gone rather than kept. */
-      if (lenderHazards.length && lender.field === q.field && Math.abs(i - j) === 1 &&
-          (i < j ? q.joined : lender.joined) &&
-          physicalHazards(q.text).every(t => lenderHazards.indexOf(t) !== -1)) return true;
-    }
+    if (!anchorSupports(clauses[i])) continue;
+    if (!isLocalityFragment(clauses[i])) continue;
+    if (qualified.some(j => Math.abs(i - j) === 1)) return true;
   }
   return false;
 }
@@ -836,14 +777,14 @@ function hasHawaiiAnchor(norm) {
    evidence test any more: a clause-scoped one implies it, and keeping both would have left two
    redundant checks where neither could be shown to be load-bearing. */
 function classifyHazard(title, summary) {
-  const clauses = clauseRecords(title, summary);
+  const clauses = splitClauses(title).concat(splitClauses(summary));
   /* Gates 1 and 2, per clause: hazard evidence plus an asserted event, protective action or
-     active operational consequence. Computed ONCE and handed to gate 3, which needs the GROUP
-     each clause qualified under -- what may lend locality depends on what is being localized. */
+     active operational consequence. Computed ONCE and handed to gate 3 as POSITIONS, because the
+     only authorized borrowing is adjacency to one of these clauses. The group each clause
+     qualified under is no longer needed: what may lend no longer depends on what is localized. */
   const qualified = [];
-  for (const clause of clauses) {
-    const state = clauseEventState(clause.text);
-    if (state) { clause.state = state; qualified.push(clause); }
+  for (let i = 0; i < clauses.length; i++) {
+    if (clauseEventState(clauses[i])) qualified.push(i);
   }
   if (!qualified.length) return false;
   /* Gate 3: locality that supports one of those assertions. */

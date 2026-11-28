@@ -1063,8 +1063,8 @@ const mutations = [
   /* H19: the gate itself. Removing it restores the behaviour the amendment was written against:
      hazard vocabulary plus a Hawaii anchor labelled a fee-cap hearing as a hazard. */
   { name: 'the event-assertion gate removed',
-    from: "    if (state) { clause.state = state; qualified.push(clause); }",
-    to:   "    { clause.state = state || 'onset'; qualified.push(clause); }",
+    from: "    if (clauseEventState(clauses[i])) qualified.push(i);",
+    to:   "    qualified.push(i);",
     expect: ['false: Maui wildfire attorney fee caps debated.'],
     suite: 'news', target: 'api' },
 
@@ -1079,7 +1079,7 @@ const mutations = [
      deletes a flash flood warning that is in effect beside a denied tsunami. */
   { name: 'negation becomes a record-wide veto',
     from: "  if (!qualified.length) return false;",
-    to:   "  if (!qualified.length || clauses.some(c => hasAny(c.text, NEGATION))) return false;",
+    to:   "  if (!qualified.length || clauses.some(c => hasAny(c, NEGATION))) return false;",
     expect: ['true:  negated claim beside an independent active one'],
     suite: 'news', target: 'api' },
 
@@ -1103,7 +1103,7 @@ const mutations = [
   /* H20: resolution record-wide deletes the contained fire whose evacuation order stands. */
   { name: 'resolution becomes a record-wide veto',
     from: "  /* Gate 3: locality that supports one of those assertions. */",
-    to:   "  if (clauses.some(clause => hasAny(clause.text, RESOLUTION))) return false;",
+    to:   "  if (clauses.some(clause => hasAny(clause, RESOLUTION))) return false;",
     expect: ['true:  resolved hazard, active protective action'],
     suite: 'news', target: 'api' },
 
@@ -1191,8 +1191,8 @@ const mutations = [
   /* H23: clause splitting is the structure the whole gate rests on. Collapse it and a storm that
      has passed resolves an outage story that is still about outages. */
   { name: 'clause splitting collapsed to one clause per field',
-    from: "    const parts = String(pair[0] == null ? '' : pair[0]).toLowerCase().split(CLAUSE_BREAK_RE);",
-    to:   "    const parts = [String(pair[0] == null ? '' : pair[0]).toLowerCase()];",
+    from: "    .split(CLAUSE_BREAK_RE)",
+    to:   "    .split(/\\u0000/)",
     expect: ['\"Hawaiian Electric\" anchors'],
     suite: 'news', target: 'api' },
 
@@ -1263,24 +1263,16 @@ const mutations = [
 
   /* ---- The three defects read-only review found ---- */
 
-  /* H22: WHAT is being localized decides what may lend. A hazard clause lends to a qualifying
-     protective action, never to a qualifying hazard -- otherwise a resolved Maui flood advisory
-     localizes an Alberta wildfire. */
-  /* H07, per review's ruling: a shared SUBJECT may compose, a shared category may not. Dropping
-     the subject test restores the category rule and a resolved Maui brush fire localizes an
-     unrelated tsunami advisory again. */
-  { name: 'the shared-subject test dropped from composition',
-    from: "      if (subjects.some(t => hasPhrase(q.text, t))) return true;",
-    to:   "      return true;",
-    expect: ['a resolved hazard does not lend to an unrelated advisory by category alone'],
-    suite: 'news', target: 'api' },
-
   /* H22: the lending clause has to be ABOUT the claim. Without this, any non-denial clause lends,
      which is the original blocker: unrelated local prose localizes a hazard with no place. */
+  /* H07/H22, the merged rule: the ONLY borrowing is an adjacent bare-locality fragment. Removing
+     that requirement restores exactly the cross-field lending the contract forbids, and both
+     records it was removed for come back. */
   { name: 'any anchored clause allowed to lend',
-    from: "      if (Math.abs(i - j) === 1 && isLocalityFragment(lender.text)) return true;",
-    to:   "      return true;",
-    expect: ['nor does it when the hazard clause names no place at all'],
+    from: "    if (!isLocalityFragment(clauses[i])) continue;",
+    to:   "",
+    expect: ['the northwest-swell record is an accepted recall boundary, not a precision win',
+             'a hazard clause no longer lends to an unanchored protective action'],
     suite: 'news', target: 'api' },
 
   /* H07: and the converse -- without the continuation rule, required positive 11's complementary
@@ -1289,17 +1281,6 @@ const mutations = [
     from: "  'for', 'in', 'on', 'at', 'near', 'across', 'through', 'over', 'along', 'from', 'to', 'of',",
     to:   "",
     expect: ['while a prepositional continuation of the assertion does lend its anchor'],
-    suite: 'news', target: 'api' },
-
-  /* The capture record that proved the protective-subject rule: open shelters lending their
-     anchor to the clause that says what the islands are bracing for. */
-  /* H22: a clause the event gate would throw out must not lend its locality. */
-  { name: 'a disqualified clause allowed to lend its anchor',
-    from: "    if (clauseDisqualified(lender.text)) continue;",
-    to:   "",
-    /* Pointed at the record where composition would otherwise succeed, so this case proves the
-       disqualifier rather than riding on the shared-subject test. */
-    expect: ['including when it shares a subject with the assertion'],
     suite: 'news', target: 'api' },
 
   /* §4 research, both directions. The object discriminates a finding from an observation, so
@@ -1368,8 +1349,8 @@ const mutations = [
   /* §4: a clause break at `after` separates an active consequence from the hazard that caused
      it, and the contract names that construction as qualifying. */
   { name: 'after restored as a clause boundary',
-    from: "const CLAUSE_BREAK_RE = /(?<!\\b[a-z])[.!?;:]+(?=\\s|$)|\\s(but|while|however|although|though|as|and|meanwhile)\\s/;",
-    to:   "const CLAUSE_BREAK_RE = /(?<!\\b[a-z])[.!?;:]+(?=\\s|$)|\\s(but|while|however|although|though|as|and|meanwhile|after)\\s/;",
+    from: "const CLAUSE_BREAK_RE = /(?<!\\b[a-z])[.!?;:]+(?=\\s|$)|\\s(?:but|while|however|although|though|as|and|meanwhile)\\s/;",
+    to:   "const CLAUSE_BREAK_RE = /(?<!\\b[a-z])[.!?;:]+(?=\\s|$)|\\s(?:but|while|however|although|though|as|and|meanwhile|after)\\s/;",
     expect: ['a road that remains closed after flooding is an active consequence'],
     suite: 'news', target: 'api' },
 
@@ -1424,13 +1405,6 @@ const mutations = [
              'and a compound hazard object does too'],
     suite: 'news', target: 'api' },
 
-  /* H07: the explicit-structure branch. Without it required positive 2's `but` stops composing. */
-  { name: 'explicit clause structure no longer composes',
-    from: "      if (lenderHazards.length && lender.field === q.field && Math.abs(i - j) === 1 &&",
-    to:   "      if (false && Math.abs(i - j) === 1 &&",
-    expect: ['while an explicit conjunction inside one field does compose'],
-    suite: 'news', target: 'api' },
-
   /* H20: the present-tense resolution form the capture found. */
   { name: 'the bare expire resolution form dropped',
     from: "  'expire',",
@@ -1445,38 +1419,9 @@ const mutations = [
     expect: ['a mauka fragment lends its locality'],
     suite: 'news', target: 'api' },
 
-  /* H22: each composition branch names BOTH ends. Dropping either end is the defect review
-     found twice -- a relationship to something else in the record is not a relationship to the
-     assertion. */
-  { name: 'the conjunction branch stops requiring a hazard in the lender',
-    from: "      if (lenderHazards.length && lender.field === q.field && Math.abs(i - j) === 1 &&",
-    to:   "      if (lender.field === q.field && Math.abs(i - j) === 1 &&",
-    /* Pointed at the record where the protective/consequence condition does NOT also reject it,
-       so this case proves the hazard requirement rather than riding on its sibling. */
-    expect: ['and a no-hazard lender cannot compose even with a protective assertion'],
-    suite: 'news', target: 'api' },
-
-
-  /* H22: the conjunction path has to prove the protective action belongs to the LENDER's hazard.
-     Without it the path composes two different hazard events, which is category lending with one
-     syntactic condition bolted on. */
-  { name: 'the conjunction path stops checking which hazard the action belongs to',
-    from: "          physicalHazards(q.text).every(t => lenderHazards.indexOf(t) !== -1)) return true;",
-    to:   "          true) return true;",
-    expect: ['but not when the protective action names a second hazard'],
-    suite: 'news', target: 'api' },
-
-  /* The converse: a protective subject is not a physical hazard, so required positive 2's own
-     clause must not be read as introducing one. */
-  { name: 'protective subjects counted as physical hazards',
-    from: "  return hazardTerms(clause).filter(t => PROTECTIVE_SUBJECT.indexOf(t) === -1);",
-    to:   "  return hazardTerms(clause);",
-    expect: ['while an explicit conjunction inside one field does compose'],
-    suite: 'news', target: 'api' },
-
   { name: 'the fragment branch stops requiring adjacency to the assertion',
-    from: "      if (Math.abs(i - j) === 1 && isLocalityFragment(lender.text)) return true;",
-    to:   "      if (isLocalityFragment(lender.text)) return true;",
+    from: "    if (qualified.some(j => Math.abs(i - j) === 1)) return true;",
+    to:   "    return true;",
     expect: ['a locality fragment away from the assertion does not continue it'],
     suite: 'news', target: 'api' },
 

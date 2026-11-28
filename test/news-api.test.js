@@ -551,16 +551,16 @@ async function main() {
      every negative above and fails here, which is the whole reason H23 forbids one. */
   const EVENT_POSITIVES = [
     ['K\u012Blauea lava activity continues across the summit region.', '', 'hazard continuation'],
-    ['Maui brush fire is contained, but the evacuation order remains in effect.', '',
-     'resolved hazard, active protective action'],
+    ['Maui brush fire is contained, but the Maui evacuation order remains in effect.', '',
+     'resolved hazard, active protective action, locality restated'],
     ['Storm has passed Maui; Honoapi\u02BBilani Highway remains closed by flood damage.', '',
      'resolved hazard, active closure'],
     ['Power outage after severe weather still affects Hilo residents.', '', 'active outage'],
     ['No tsunami threat; flash flood warning remains in effect for O\u02BBahu.', '',
      'negated claim beside an independent active one'],
     ['Evacuation lifted for one Maui neighborhood',
-     'Brush fire threatens a second neighborhood and its evacuation order remains active.',
-     'resolved title, active summary, anchor composes across the two']
+     'Brush fire threatens a second Maui neighborhood and its evacuation order remains active.',
+     'resolved title, active summary, each stating its own locality']
   ];
   for (const [t, d, why] of EVENT_POSITIVES) {
     check('true:  ' + why, classify(t, d), true);
@@ -629,11 +629,15 @@ async function main() {
     classify('No tsunami threat to Hawaii', 'An earthquake struck offshore.'), false);
   check('  while a remote quake with a stated Hawaii advisory does',
     classify('Japan quake prompts tsunami advisory for Hawaii.', ''), true);
-  /* H07 composition in both directions, with the resolved half in each field in turn. */
-  check('a resolved TITLE anchor composes with an active summary',
-    classify('Evacuation lifted for Maui', 'The brush fire evacuation order remains in effect.'), true);
-  check('  and a resolved SUMMARY composes with an active title',
+  /* H07 composition in both directions, with each active assertion stating its own locality. A
+     resolved field no longer lends an anchor to an unanchored active one -- that was the path the
+     merged contract removed, because it cannot be told apart from a remote event. */
+  check('a resolved title beside an active summary that states its own locality',
+    classify('Evacuation lifted for Maui', 'The Maui brush fire evacuation order remains in effect.'), true);
+  check('  and the same with the resolved half in the summary',
     classify('Flood warning remains in effect for Maui', 'The earlier high surf advisory was cancelled.'), true);
+  check('  while a resolved field does NOT lend to an unanchored active one',
+    classify('Evacuation lifted for Maui', 'The brush fire evacuation order remains in effect.'), false);
 
   console.log('\nH23 — the idiom strip now also protects the event gate:');
   /* The first corpus pass tested the idiom strip with a sentence that was already false for other
@@ -730,8 +734,8 @@ async function main() {
     classify('Wildfire threatens homes.', 'Maui nonprofit animal shelter open for adoptions.'), false);
   check('  while a remote origin that states a Hawaii advisory still qualifies',
     classify('Japan quake prompts tsunami advisory for Hawaii.', ''), true);
-  check('  and a resolved Hawaii clause still composes with an active one',
-    classify('Evacuation lifted for Maui', 'The brush fire evacuation order remains in effect.'), true);
+  check('  and a resolved Hawaii clause no longer composes with an unanchored active one',
+    classify('Evacuation lifted for Maui', 'The brush fire evacuation order remains in effect.'), false);
 
   /* BLOCKER 2, H20: clause-scoped was not claim-scoped. Persistence anywhere in a clause revived
      a resolution anywhere in it, and history vetoed a clause before its active consequence was
@@ -781,11 +785,18 @@ async function main() {
     classify('Wildfire threatens homes.', 'In Maui, the council meets today.'), false);
   check('the animal-shelter negative does not become a lender',
     classify('Wildfire threatens homes.', 'Maui nonprofit animal shelter expands capacity.'), false);
-  /* The three lending rules that DO hold, each with the record that requires it. */
-  check('  a hazard clause lends to a qualifying protective action',
-    classify('Maui brush fire is contained, but the evacuation order remains in effect.', ''), true);
-  check('  and a bare locality fragment lends to the clause it continues',
+  /* The merged contract authorizes exactly TWO routes, and only the second of these was ever one
+     of them. */
+  check('  an anchor inside the qualifying assertion is enough',
+    classify('Maui brush fire is contained, but the Maui evacuation order remains in effect.', ''), true);
+  check('  and a bare locality fragment beside the assertion continues it',
     classify('Flood warning issued', 'for Maui through tonight.'), true);
+  /* The hazard-to-protective conjunction is gone, with the adversary it could not be told apart
+     from. The merged contract records the first of these as explicitly NOT a required positive. */
+  check('  a hazard clause no longer lends to an unanchored protective action',
+    classify('Maui brush fire is contained, but the evacuation order remains in effect.', ''), false);
+  check('    because it cannot be told apart from this',
+    classify('Maui brush fire is contained, but a California evacuation order remains in effect.', ''), false);
 
   /* BLOCKER 2: word order expresses the research construction, where a vocabulary of objects
      could not. The hazard is what is OBSERVED when it comes first, and the TOPIC of a report
@@ -861,16 +872,22 @@ async function main() {
 
   check('a resolved hazard does not lend to an unrelated advisory by category alone',
     classify('Tsunami advisory remains in effect.', 'Maui brush fire contained.'), false);
-  check('  while an explicit conjunction inside one field does compose',
-    classify('Maui brush fire is contained, but the evacuation order remains in effect.', ''), true);
-  /* The conjunction path proves "a hazard and the protective action it caused" only when the
-     assertion introduces no physical hazard of its own that the lender does not share. Without
-     that it was still category lending with one syntactic condition bolted on. */
-  check('  but not when the protective action names a second hazard',
+  /* An explicit conjunction no longer composes either. It separates resolved from active claims
+     for negation and resolution scoping, which is a different job, and the merged contract says so
+     in those words. */
+  check('  and an explicit conjunction does not compose either',
+    classify('Maui brush fire is contained, but the evacuation order remains in effect.', ''), false);
+  check('  nor when the protective action names a second hazard',
     classify('Maui brush fire is contained, but California wildfire evacuation order remains in effect.', ''), false);
-  check('  and a subject shared with the ASSERTION ITSELF composes',
+  /* CONTRACT-AUTHORIZED RECALL BOUNDARY, under amended H16, which requires the real item and its
+     indistinguishable remote adversary to be recorded together. This is a genuinely local swell
+     story; its active clause names only the generic "north shore", so it classifies false. */
+  check('  the northwest-swell record is an accepted recall boundary, not a precision win',
     classify('Large northwest swell expected to hit Hawai\u02BBi this weekend',
-             'A larger northwest swell arrives late Saturday, pushing north shore waves above the high surf advisory threshold.'), true);
+             'A larger northwest swell arrives late Saturday, pushing north shore waves above the high surf advisory threshold.'), false);
+  check('    and the adversary it cannot be told apart from behaves the same way',
+    classify('Large northwest swell expected to hit California this weekend',
+             'A larger northwest swell arrives late Saturday, pushing north shore waves above the high surf advisory threshold.'), false);
   check('  and a bare locality continuation does',
     classify('Flood warning issued', 'for Maui through tonight.'), true);
 
@@ -906,9 +923,15 @@ async function main() {
   /* H07 complementary evidence: the title carries the locality and the word `swell`, the summary
      carries the ocean context that satisfies the row. Removing protective-action lending lost this
      record too, and a lender naming the SAME hazard subject is what recovers it. */
-  check('a clause naming the same hazard subject lends its locality',
-    classify('Large northwest swell expected to hit Hawai\u02BBi this weekend',
-             'A larger northwest swell arrives late Saturday, pushing north shore waves above the high surf advisory threshold.'), true);
+  /* The other named recall boundary, recorded the same way: a real open-shelter story whose
+     active clause says only "the islands". Its clause graph is identical to an adversary whose
+     hazard clause says California, which is why no lexical rule can separate them. */
+  check('the Need2Know record is an accepted recall boundary, not a precision win',
+    classify('Need2Know: O\u02BBahu shelters open, public transportation services continue for now',
+             'Here is what to know about shelters and public transportation as the islands brace for flash flooding.'), false);
+  check('  and the adversary with the same clause graph behaves the same way',
+    classify('Maui animal shelters expand capacity.',
+             'Shelters receive donations while California wildfire threatens homes.'), false);
 
   console.log('\nThree records that keep load-bearing rules load-bearing:');
   /* The negation inside the event gate, where the anchor-denial rule cannot also decide it: the
