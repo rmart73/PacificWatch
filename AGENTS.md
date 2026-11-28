@@ -285,7 +285,7 @@ one exception and go through `/api/news` (see below), because the outlet RSS fee
 headers. Same reason `protect.genasys.com` (the evacuation-zone alert system HI counties actually
 use) is a link-out only rather than a live feed — it returns HTML with no CORS.
 
-Before adding a source, `curl -H "Origin: https://pacific-watch.vercel.app" <url> -D -` and check for
+Before adding a source, `curl -H "Origin: https://olapono.nechicoa.app" <url> -D -` and check for
 `Access-Control-Allow-Origin`. If it's there, fetch it from the browser and add the origin to the CSP
 `connect-src`. If it isn't, it needs a serverless function.
 
@@ -831,29 +831,27 @@ as body text if anyone reuses it that way.
 
 ## Deploy / hosting
 
-**`git push` is the deploy.** The GitHub repo (`rmart73/PacificWatch`) is connected to Vercel and
-auto-deploys `main` — verified live. `npm run deploy` (`vercel --prod`) is only needed to ship
-something without committing it.
+The GitHub repo (`rmart73/PacificWatch`) is connected to Vercel. A merge to `main` creates the
+production deployment; branch pushes create previews. `npm run deploy` (`vercel --prod`) is only
+needed to ship something without committing it.
 
 Vercel *is* the web host — static files on their CDN plus the serverless function. Nothing else is
 required to be public. GitHub is source control only.
 
-**Free-tier caveats worth knowing before this gets real traffic** (Hobby plan, 2026):
-- **No commercial use.** Vercel defines that broadly — ads, affiliate links, payments, *and asking
-  for donations* all count, as does being paid to build it. A "support this project" button would
-  put the site in violation. Pro is $20/seat/mo.
-- **~100 GB data transfer, 1M edge requests, 1M function invocations per month**, and there is **no
-  overage billing** — deployments pause when you hit the cap.
-- **Deferred by the project owner, 2026-09-06:** page weight and the Hobby-tier ceiling are a
-  known, accepted risk for now — the priority is a product that works before one that scales.
-  Do not re-raise this in reviews. Revisit before any public promotion of the site, or if a
-  single change adds page weight out of proportion to what it delivers.
-- That last point matters more here than for a normal side project: **an emergency app's traffic
-  spikes precisely during an emergency**. A hurricane that puts the site in front of a lot of people
-  is exactly when hitting the cap would take it offline. At ~108 KB per page load the ceiling is
-  roughly a million views/month, which is generous — but if this ever gets shared widely during a
-  storm, upgrading to Pro beforehand is cheap insurance.
-- A custom domain (e.g. `pacificwatch.org`) works on the free plan; you only pay the registrar.
+**Production hostnames.** Observed **2026-11-27 19:55 HST** in the Vercel Domains dashboard:
+`olapono.nechicoa.app` and the generated `pacific-watch.vercel.app` hostname were both assigned to
+Production with **Valid Configuration**. The custom hostname is canonical for people; the generated
+hostname remains a fallback and infrastructure identifier. Do not remove or redirect either one
+without a separately claimed decision and fresh verification.
+
+**Plan state is external state.** The same dashboard session identified the project scope as
+**SaaS Pro**. This supersedes the old Hobby-era capacity notes; it is a dated observation, not a
+permanent guarantee. Reverify the plan, current limits and firewall inventory before any decision
+that relies on them. The owner-only procedure in `G1-WAF-PUBLICATION-PROCEDURE.md` remains the
+authority for a controlled WAF re-verification.
+
+Browser storage is origin-scoped. Theme and source preferences, and any user-supplied Anthropic key
+stored in `localStorage`, do not migrate automatically between the generated and custom hostnames.
 
 ## File structure
 

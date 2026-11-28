@@ -10,15 +10,21 @@ Deployment Protection; accepting a pricing acknowledgement; and approving metere
 external actions with billing or exposure consequences. Codex may make the bounded, read-only HTTP
 requests named below only after the owner authorizes that run and confirms its preconditions.
 
-**Revision 6 — Pro-safe rule isolation.** Revision 1 accidentally throttled production. Revisions
+**Revision 7 — custom production hostname.** Revision 1 accidentally throttled production. Revisions
 2–5 corrected rule grouping, added authorization and evidence safeguards, opened the preview so
 Codex could observe `429`s first-hand, and repaired restoration order. Revision 6 preserves those
 safeguards but removes the obsolete Hobby assumption behind the remaining hazard: Pro permits
 multiple rate-limit rules, so the production rule is never edited. The owner creates a separate,
-hostname-scoped preview rule, and removes it after the proof.
+hostname-scoped preview rule, and removes it after the proof. Revision 7 recognizes both production
+hostnames: `olapono.nechicoa.app` is canonical for people and `pacific-watch.vercel.app` remains the
+generated fallback. The isolation gate exercises both because a safe preview rule must match
+neither one. It also closes the future-touch cleanup gap: an unpublished temporary-rule draft is
+discarded rather than left behind or published merely to remove it.
 
-The last dashboard verification was **2026-09-28**. That observation is historical, not a claim
-about today's configuration. Phase 0 re-derives the current external state before every execution.
+The last firewall-inventory and enforcement verification was **2026-09-28**. The 2026-11-27
+domain session observed the plan scope and production hostnames, not the firewall inventory. Both
+are historical observations, not claims about today's configuration. Phase 0 re-derives the
+current external state before every execution.
 
 ---
 
@@ -88,6 +94,8 @@ rule against this table before publishing:
 | `PREVIEW_HOST` | `/api/news` | yes |
 | `PREVIEW_HOST` | `/api/news/hazard` | yes |
 | `PREVIEW_HOST` | anything else | no |
+| `olapono.nechicoa.app` | `/api/news` | **no** |
+| `olapono.nechicoa.app` | anything | **no** |
 | `pacific-watch.vercel.app` | `/api/news` | **no** |
 | `pacific-watch.vercel.app` | anything | **no** |
 
@@ -101,10 +109,11 @@ Do not change a setting in this phase.
    publishing one preview-only rate-limit rule at 5-per-60, temporarily removing preview Deployment
    Protection, generating the bounded requests below, removing the temporary rule, and restoring
    protection. If any part is not authorized, stop.
-2. **Project and capacity.** In the Vercel dashboard, confirm the project serving OlaPono at
-   `pacific-watch.vercel.app` is on Pro. Record the plan and the number of rate-limit rules currently
-   present. Confirm there is capacity for one additional rule. If not, stop; do not remove or
-   repurpose another rule.
+2. **Project, hostnames and capacity.** In the Vercel dashboard, confirm the project serving
+   OlaPono at canonical `olapono.nechicoa.app` and generated fallback
+   `pacific-watch.vercel.app` is on Pro, with both hostnames assigned to Production and valid.
+   Record the plan and the number of rate-limit rules currently present. Confirm there is capacity
+   for one additional rule. If not, stop; do not remove or repurpose another rule.
 3. **Full rate-limit inventory.** Screenshot or transcribe every current rate-limit rule's name and
    rule ID. For the production News rule, capture every field: conditions, algorithm, window, limit,
    keys and action.
@@ -190,18 +199,21 @@ is still real: keep it to minutes and treat Phase 4b as mandatory.
 Only perform a step whose stated precondition holds; this keeps recovery valid even if the run
 stops early.
 
-1. **If the temporary rule was published:** delete it, Review Changes and Publish. Confirm its rule
+1. **If the temporary rule exists only as an unpublished draft:** discard the pending change in
+   Review Changes and confirm its name is absent from both the inventory and pending changes. Do
+   not publish the draft merely to delete it.
+2. **If the temporary rule was published:** delete it, Review Changes and Publish. Confirm its rule
    name and ID are absent.
-2. **Only if removal is confirmed and protection is off:** wait 65 seconds, then verify both preview
+3. **Only if removal is confirmed and protection is off:** wait 65 seconds, then verify both preview
    News paths return `200`. This proves the temporary throttle is gone while the routes remain
    observable.
-3. **If Deployment Protection was changed:** restore the exact Phase 0 setting and verify the
+4. **If Deployment Protection was changed:** restore the exact Phase 0 setting and verify the
    unauthenticated preview request is gated again (`302` for the recorded configuration). Do this
    even if temporary-rule removal failed; closing the preview takes priority over the recovery HTTP
    check whose precondition no longer holds.
-4. Re-open the rule inventory. Confirm the production rule is field-for-field identical to Phase 0
+5. Re-open the rule inventory. Confirm the production rule is field-for-field identical to Phase 0
    and the temporary rule is absent.
-5. Stop and report the failed phase. If the temporary rule is still present or protection is not
+6. Stop and report the failed phase. If the temporary rule is still present or protection is not
    restored, label that external state as an active incident and continue owner-led remediation;
    never report the run as restored or complete.
 
@@ -251,26 +263,31 @@ All eight must be `200`. A `429` means the temporary rule is over-broad: run **A
 
 ### Phase 1b — prove production is untouched
 
-Before any preview API burst, make seven production requests. Seven exceeds the temporary limit of
-five and therefore detects a hostname-scope failure without approaching the production limit of
-100.
+Before any preview API burst, make seven requests through **each** production hostname. Seven
+exceeds the temporary limit of five and therefore detects a hostname-scope failure; fourteen total
+requests remain well below the production limit of 100.
 
 ```bash
-for i in $(seq 1 7); do
-  curl -s -o /dev/null -w "production req $i -> HTTP %{http_code}\n" \
-    "https://pacific-watch.vercel.app/api/news"
+for host in olapono.nechicoa.app pacific-watch.vercel.app; do
+  for i in $(seq 1 7); do
+    curl -s -o /dev/null -w "$host req $i -> HTTP %{http_code}\n" \
+      "https://$host/api/news"
+  done
 done
 ```
 
 ```powershell
-1..7 | ForEach-Object {
-  curl.exe -s -o NUL -w ('production req ' + $_ + ' -> HTTP %{http_code}\n') `
-    "https://pacific-watch.vercel.app/api/news"
+$ProductionHosts = @('olapono.nechicoa.app', 'pacific-watch.vercel.app')
+foreach ($ProductionHost in $ProductionHosts) {
+  1..7 | ForEach-Object {
+    curl.exe -s -o NUL -w ($ProductionHost + ' req ' + $_ + ' -> HTTP %{http_code}\n') `
+      "https://$ProductionHost/api/news"
+  }
 }
 ```
 
-All seven must be `200`. Any `429` or other unexpected response fails the gate; run **Abort and
-restore**. Do not diagnose or edit the production rule inside this procedure.
+All fourteen must be `200`. Any `429` or other unexpected response fails the gate; run **Abort
+and restore**. Do not diagnose or edit the production rule inside this procedure.
 
 ---
 
@@ -361,8 +378,9 @@ Protection immediately, and report the preview rule as live until the dashboard 
 Protection is still off and must remain off until this phase finishes.
 
 1. Wait 65 seconds so the removed rule's last fixed window cannot be mistaken for current state.
-2. Make seven unauthenticated requests to preview `/api/news` and seven to production `/api/news`.
-   All fourteen must return `200`. Codex observes both halves first-hand.
+2. Make seven unauthenticated requests to preview `/api/news` and seven through each production
+   hostname to `/api/news`. All twenty-one must return `200`. Codex observes all three sets
+   first-hand.
 3. Repeat once for preview `/api/news/hazard`; it must return `200`.
 4. Compare the production rule field-for-field with the Phase 0 capture. Its name, rule ID,
    conditions, algorithm, window, limit, key and action must be unchanged.
@@ -404,7 +422,7 @@ The owner provides:
 4. The selected preview deployment ID, source revision and exact hostname.
 5. Deployment Protection before and after, including the opening `200` and restored `302`.
 6. The published temporary rule screenshot with name, ID, hostname/path scope and 5-per-60 policy.
-7. The root-path scope check and seven-request production gate.
+7. The root-path scope check and fourteen-request, two-host production gate.
 8. Codex's per-request records for both preview News paths: status, `x-vercel-cache` and
    `x-vercel-id`.
 9. The live-traffic screenshot attributing the `429`s to the temporary rule.
