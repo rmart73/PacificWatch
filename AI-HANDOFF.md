@@ -85,6 +85,25 @@ against the merged Git blob and checked both canonical news endpoints directly.
 
 ### Active claims
 
+**H19–H24 closeout and post-merge reconciliation — Claude Code, `claude/h19-h24-closeout`.
+CLAIMED 2026-11-27 (Hawaiʻi time).**
+
+Documentation-only: `AI-HANDOFF.md` and nothing else. #65 merged as `4aa2083`, so this unit records
+what the merged PR could not record about itself and then retires the implementation claim below.
+
+**What it records:** the merge and its exact-`main` verdict; the H18 production verification, with
+the evidence/inference boundary kept intact; the two ambiguity and scope observations the
+production capture produced; and a decision about the twelve-run carry-forward, which is flagged
+for Codex rather than closed unilaterally.
+
+**What it does not do:** touch `api/`, `test/`, the contract, the workflow or any Vercel setting;
+widen the classifier for either observed family; or delete a remote branch.
+
+The implementation claim that follows is retired on this unit's final head, which the
+documentation-only rule permits.
+
+**Superseded, retained for the audit trail until this unit retires it:**
+
 **Hazard-classifier event-assertion implementation, resumed — Claude Code,
 `claude/hazard-event-assertion`. RECLAIMED 2026-11-27.**
 
