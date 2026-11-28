@@ -28,9 +28,10 @@ actual acceptance verdict.
 
 ## Dated pre-implementation baseline
 
-The owner relayed Claude's read-only production capture from **2026-11-28 HST**, against `main` at
-`7ad636f`. Claude used both production hostnames and all ten paths enumerated below. This is dated
-external evidence attributed to Claude, not a direct Codex observation.
+The owner relayed Claude's read-only production capture from **2026-11-28 09:20–09:21 HST
+(19:20–19:21Z)**, against `main` at `7ad636f`. Claude used both production hostnames and the ten
+paths in the initial matrix below. This is dated external evidence attributed to Claude, not a
+direct Codex observation.
 
 Production hostnames:
 
@@ -59,10 +60,17 @@ The current crawler-resource and unknown-path headers are artifacts of serving `
 the catch-all rewrite. Once those paths stop serving the shell, their platform-assigned headers may
 legitimately differ from either baseline value. That change is expected and is not, by itself, a
 cache regression. The strict preservation requirements apply separately to `/` and `/index.html`.
+Preserving those two observed values is scope isolation for this unit, not an endorsement of the
+root path's weaker platform-default value. Aligning `/` with the configured `no-store` intent is a
+separate question requiring its own authorization and evidence.
 
-The implementation record must transcribe the full before matrix from Claude's saved capture before
-changing routing. This contract preserves the durable summary; the implementation unit owns the raw
-per-path comparison and its after-state evidence.
+The initial capture did not include an unknown path under the excluded API namespace. Before the
+first implementation edit, the implementation owner must extend the unchanged-production baseline
+on both hosts with `/api/does-not-exist` and `/api/news/`, recording the same fields. The combined
+implementation matrix therefore has twelve paths per host. The implementation record must
+transcribe Claude's saved initial matrix and this four-response extension before changing routing.
+This contract preserves the durable summary; the implementation unit owns the raw per-path
+comparison and its after-state evidence.
 
 ## Decisions
 
@@ -102,15 +110,20 @@ Those three values normalize to the same custom origin and canonical root. The g
 hostname and preview hostnames appear in none of them. No hostname is introduced into
 `vercel.json`, API handlers, client JavaScript, package metadata or `404.html`.
 
-Tests, mutation definitions and documentation may name the expected host in order to prove this
-boundary; they are not public production artifacts. Any future product rename, canonical-host
-change or domain decision owns all three public artifacts and their pure and mutation assertions in
-one claimed unit.
+The deterministic production-file denominator for this rule is exactly `index.html`, `api/news.js`,
+`api/news/hazard.js`, `vercel.json`, `package.json`, `404.html`, `robots.txt` and `sitemap.xml` after
+implementation. Tests, mutation definitions and documentation may name the expected host in order
+to prove this boundary; they are not public production artifacts. Any future product rename,
+canonical-host change or domain decision owns all three public artifacts and their pure and mutation
+assertions in one claimed unit.
 
 ### 3. Unknown paths return a genuine, small 404
 
 The catch-all behavior ends. Each unknown path in the evidence matrix returns a genuine HTTP `404`
-and never the application shell. The implementation commits a dependency-free `404.html` that:
+and never the application shell. The four named non-API probes must serve the committed body below.
+The two unknown API-namespace probes must prove the API exclusion with `404` and no application
+shell; the platform may serve a different 404 body for those API paths. The implementation commits
+a dependency-free `404.html` that:
 
 - clearly says the page was not found;
 - identifies OlaPono without making an emergency-status claim;
@@ -119,8 +132,9 @@ and never the application shell. The implementation commits a dependency-free `4
 - contains no canonical hostname or canonical link; and
 - is no more than 4,096 bytes as committed and as served before transport encoding.
 
-The immutable preview must prove Vercel serves that committed body with status `404`. Serving the
-body with `200` fails. A platform-generated body that bypasses the committed file also fails.
+The immutable preview must prove Vercel serves that committed body with status `404` on all four
+named non-API probes. Serving the body with `200` fails. A platform-generated body that bypasses the
+committed file on one of those probes also fails.
 
 The routing implementation is not prescribed. Static-file precedence, a narrowed rewrite, route
 ordering or another dependency-free Vercel configuration may satisfy the outcome. The contract does
@@ -174,8 +188,9 @@ X-Robots-Tag: noindex
 ```
 
 The directive may be expressed with equivalent case and whitespace but may not be weakened by
-conflicting values. It is scoped to `/api/*` only. Neither `/` nor `/index.html`, `robots.txt`,
-`sitemap.xml` nor the unknown-path response receives `X-Robots-Tag: noindex`.
+conflicting values. It is scoped to `/api/*` only. An unknown path within `/api/*` may therefore
+carry the directive. Neither `/` nor `/index.html`, `robots.txt`, `sitemap.xml` nor any unknown
+non-API response receives `X-Robots-Tag: noindex`.
 
 The existing global security-header block must not receive `X-Robots-Tag`. Applying it at
 `/(.*)` would deindex the application while tests that inspect only API responses could still pass.
@@ -238,6 +253,11 @@ entries rather than claiming those handler cases as coverage.
 Add one dependency-free test authority, expected to be `test/seo-config.test.js`, and invoke it from
 `npm test` with nothing installed. It reads committed text and parses JSON/XML/HTML only with Node
 built-ins or bounded purpose-specific parsing written in the test. It does not make network calls.
+The pre-implementation `npm test` baseline is **580 assertions across four suite summaries**. The
+new suite must print the repository's standard `N passed, 0 failed` summary line so the pure job's
+measured count includes it. Acceptance records the exact before/after assertion totals and proves
+that `npm test` emits five suite summaries; a suite that executes silently but leaves the measured
+total at 580 does not satisfy this contract.
 
 The suite proves at least:
 
@@ -290,12 +310,13 @@ the served 404 body. Passing local tests is necessary and insufficient.
 ### Before implementation
 
 The implementation record preserves the relayed 2026-11-28 production baseline in a per-host,
-per-path table before editing configuration. It distinguishes observed response facts from source
-identity and does not infer a deployed Function blob from JSON behavior.
+per-path table and captures `/api/does-not-exist` and `/api/news/` on both unchanged production hosts
+before editing configuration. It distinguishes observed response facts from source identity and does
+not infer a deployed Function blob from JSON behavior.
 
 ### Immutable preview before merge
 
-On the final pushed implementation head, use the immutable Vercel preview and record all ten paths:
+On the final pushed implementation head, use the immutable Vercel preview and record all twelve paths:
 
 1. `/`
 2. `/index.html`
@@ -303,10 +324,12 @@ On the final pushed implementation head, use the immutable Vercel preview and re
 4. `/sitemap.xml`
 5. `/api/news`
 6. `/api/news/hazard`
-7. `/this-page-does-not-exist`
-8. `/random/deep/junk`
-9. `/index.php`
-10. `/wp-admin`
+7. `/api/does-not-exist`
+8. `/api/news/`
+9. `/this-page-does-not-exist`
+10. `/random/deep/junk`
+11. `/index.php`
+12. `/wp-admin`
 
 For every response record the dated observation, exact immutable host, status, redirect count,
 media type, relevant cache headers, `X-Robots-Tag`, uncompressed body byte count and body identity or
@@ -317,7 +340,10 @@ The preview must prove:
 
 - both HTML paths are `200`, contain the exact metadata and advertise the production canonical;
 - crawler resources have their required status, media type and content;
-- API paths are JSON, preserve their application semantics and carry API-only `noindex`;
+- the two canonical API paths are JSON, preserve their application semantics and carry API-only
+  `noindex`;
+- both unknown API-namespace paths are genuine `404`, never serve the application shell and are
+  recorded with whatever API-scoped robot header and 404 body Vercel actually serves;
 - all four unknown paths are `404`, serve the committed small body and never the app shell;
 - neither HTML path nor any non-API resource carries `noindex`;
 - `/` and `/index.html` retain their distinct observed freshness semantics; and
@@ -328,8 +354,8 @@ baseline values. A surprising new value is reviewed for safety, but difference a
 
 ### Production after an owner-approved merge
 
-Repeat the ten-path matrix against **both** production hostnames on the exact `main` deployment.
-That is twenty responses. Associate the evidence with the exact merge SHA and successful deployment
+Repeat the twelve-path matrix against **both** production hostnames on the exact `main` deployment.
+That is twenty-four responses. Associate the evidence with the exact merge SHA and successful deployment
 record. Prove the served root HTML against the merged `index.html` blob, while preserving the H18
 boundary: a successful exact-SHA deployment record plus behavior supports API deployment identity;
 downloaded JSON does not prove the deployed Function source blob.
@@ -348,16 +374,16 @@ require separate owner action. They are not inferred from correct HTTP responses
 | SEO01 | `index.html` contains exactly one absolute canonical equal to `https://olapono.nechicoa.app/`. | Dependency-free source test, DOM assertion and mutations for removal, duplication, relative form, fallback host and `/index.html`. |
 | SEO02 | `/` and `/index.html` remain `200` on preview, carry the same canonical and are deliberately not redirected. | Immutable-preview path matrix with redirect counts and parsed HTML. |
 | SEO03 | The immutable preview advertises the production canonical rather than its preview hostname. | Preview HTML capture and SEO01 source assertion. |
-| SEO04 | The custom hostname occurs in exactly the three authorized public artifacts, with no generated or preview hostname in any of them and no hostname added to other production files. | Dependency-free repository scan and discriminating mutations in an authorized and unauthorized file. |
+| SEO04 | Across the eight-file production denominator, the custom hostname occurs in exactly the three authorized public artifacts, with no generated or preview hostname in any of them and no hostname added to another production file. | Dependency-free scan of the enumerated production files and discriminating mutations in an authorized and unauthorized file. |
 | SEO05 | The rendered title and decoded meta description exactly match the contract and do not present OlaPono as an issuing authority. | Source/DOM tests plus exact-value mutations; read-only copy review. |
 | SEO06 | `robots.txt` is host-agnostic, permits crawling, advertises the custom sitemap once and does not disallow `/api/` or suppress either hostname. | Dependency-free parser, mutations and preview response. |
 | SEO07 | `sitemap.xml` is valid XML with one `<url>` and the sole canonical-root `<loc>`. | Dependency-free parser, add/remove/wrong-host mutations and preview response. |
 | SEO08 | Future indexable-path changes own the sitemap and its assertions. | Durable rule in this contract plus implementation handoff acknowledgement; no undocumented path is added by this unit. |
-| SEO09 | Both News API representations carry `X-Robots-Tag: noindex`; no HTML, crawler-resource or 404 response carries it. | Config test, removal/global-scope mutations and complete preview matrix. |
+| SEO09 | Both News API representations carry `X-Robots-Tag: noindex`; no HTML, crawler-resource or non-API 404 response carries it. | Config test, removal/global-scope mutations and complete preview matrix. |
 | SEO10 | The four named probe paths return genuine `404`, serve the committed `404.html` body and never serve `index.html`. | Immutable-preview status/body capture for all four paths. |
 | SEO11 | `404.html` is dependency-free, script/feed-free, contains a root link, makes no emergency-state claim, contains no canonical hostname and is at most 4,096 bytes. | Dependency-free source assertions, content review, served-body comparison and mutations. |
-| SEO12 | No HTML rewrite captures either API path or arbitrary unknown non-API paths; hash alert deep links remain unaffected. | Semantic config test, rewrite mutations, existing deep-link DOM suite and preview matrix. |
-| SEO13 | `/` retains `public, max-age=0, must-revalidate`; `/index.html` retains `no-cache, no-store, must-revalidate` plus `Pragma: no-cache` and `Expires: 0`. | Before and immutable-preview header matrix; repeated after merge on both production hosts. |
+| SEO12 | No HTML rewrite captures either canonical API path, an unknown API-namespace path or an arbitrary unknown non-API path; hash alert deep links remain unaffected. | Semantic config test, rewrite mutations, existing deep-link DOM suite and twelve-path preview matrix. |
+| SEO13 | As scope isolation rather than ratification, `/` retains `public, max-age=0, must-revalidate`; `/index.html` retains `no-cache, no-store, must-revalidate` plus `Pragma: no-cache` and `Expires: 0`. | Before and immutable-preview header matrix; repeated after merge on both production hosts. |
 | SEO14 | New crawler-resource and 404 cache headers are recorded without treating departure from rewrite-generated baseline headers as an automatic regression. | Preview evidence and explicit review note for each new resource class. |
 | SEO15 | Both query-strip route objects and their delete transforms remain unchanged. | Parsed-config assertions and direct config mutations; existing API handler cases receive no false credit. |
 | SEO16 | All five global security headers and exact values remain unchanged, with no CSP weakening. | Parsed-config assertions, one or more value/removal mutations and preview header matrix. |
@@ -365,11 +391,12 @@ require separate owner action. They are not inferred from correct HTTP responses
 | SEO18 | The SEO/config suite runs under `npm test` with nothing installed and adds no runtime dependency. | Clean dependency-free run, `package.json` inspection and package-script mutation. |
 | SEO19 | Every new decision class is load-bearing under the existing complete mutation verdict. | Final mutation log: one verdict per declared case, complete `X of X`, zero `MISSED`, zero `ANCHOR LOST`, zero `AMBIGUOUS`. |
 | SEO20 | The final implementation head receives one attempt-1 hosted verdict under the existing required jobs and C12 ceiling. | GitHub check records tied to the exact head; no rerun replaces the first verdict. |
-| SEO21 | The immutable preview proves all platform-behavior bullets across the ten enumerated paths. | Dated matrix with exact host, access method, headers, bytes and body class; no secret or IP retained. |
-| SEO22 | Post-merge production verification repeats all ten paths on both hosts and associates them with the exact successful deployment. | Twenty-response matrix, merge SHA, deployment record and HTML blob comparison. |
+| SEO21 | The immutable preview proves all platform-behavior bullets across the twelve enumerated paths. | Dated matrix with exact host, access method, headers, bytes and body class; no secret or IP retained. |
+| SEO22 | Post-merge production verification repeats all twelve paths on both hosts and associates them with the exact successful deployment. | Twenty-four-response matrix, merge SHA, deployment record and HTML blob comparison. |
 | SEO23 | The six changed paths per host no longer transfer six copies of the application shell, with before/after bytes reported without claiming G1 credit. | Measured production comparison against 1,220,466 bytes per host. |
 | SEO24 | Search Console submission and observed indexing are not claimed by repository or HTTP evidence. | Explicit `NOT DONE` until separately authorized owner action records dated Search Console evidence. |
 | SEO25 | Visible headings, webcam alt text and other accessibility/content work remain unchanged. | Diff inspection; those findings stay queued for a separate visible-markup unit. |
+| SEO26 | The SEO/config suite contributes to the pure job's measured total rather than executing silently. | `npm test` moves from the 580-assertion/four-suite baseline to a recorded `580 + N` total across five standard summary lines, with zero failures. |
 
 ## Non-goals
 
@@ -382,6 +409,7 @@ This unit does not authorize:
 - Open Graph, social-card, favicon, manifest, structured-data or keywords metadata;
 - new pathname routes, service workers, offline behavior or a build system;
 - API payload, classifier, feed, cache, WAF or rate-limit behavior beyond API-only `noindex`;
+- certificate purchase, installation or TLS-termination changes for either Vercel-served hostname;
 - a runtime dependency or third-party SEO package;
 - CSP, security-header, query-normalization or branch-protection weakening; or
 - any change to the owner-accepted page-weight deferral, G1 verdict or browser matrix.

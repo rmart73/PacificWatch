@@ -86,6 +86,7 @@ against the merged Git blob and checked both canonical news endpoints directly.
 | H19–H24 closeout record | **#67 merged as `ce13613`.** Its exact-`main` run passed attempt 1 at 580 pure, 669 DOM and 240 of 240 mutations with 240 verdict lines; the merge changed `AI-HANDOFF.md` only | Closed. H18 carries forward on byte identity; the superseded intermediate-run sweep is not owed |
 | OlaPono custom production hostname | **Observed 2026-11-27 19:55 HST through the owner's browser.** Vercel showed `olapono.nechicoa.app` and `pacific-watch.vercel.app` assigned to Production with Valid Configuration; IONOS showed the new CNAME; the custom homepage and both News representations loaded successfully | Connected and verified for those observed surfaces. The generated hostname remains a fallback; no redirect or removal is authorized |
 | Custom-domain documentation and independent two-host verification | **#68 merged as `7ad636f`.** Exact-`main` run `46120681854` passed attempt 1 at 580 pure, 669 DOM and 240 of 240 mutations with 240 verdict lines in a 521-second mutation job. Separately, Claude observed both hosts at **2026-11-27 20:34 HST** serving the production HTML blob and both News representations | Closed. The two observation scopes stay distinct; the merge changed markdown only and H18 carries forward |
+| Vercel-managed TLS and unused IONOS certificate product | The owner reported cancelling both unused SSL Business OV certificates before setup. Independently, Claude observed the live TLS chains at **2026-11-27 21:30 HST**: Let's Encrypt on the custom hostname and Vercel's Google Trust Services wildcard on the fallback | No separate certificate is purchased or installed for these Vercel-served hosts. Certificate expiry dates are managed renewal state, not an owner action item; re-evaluate only if hosting or TLS termination changes |
 | SEO technical-indexing acceptance contract | Owner authorized the contract start on **2026-11-28 HST** after Codex and Claude settled the routing, canonical, crawler-resource, API-noindex, copy, testing and live-evidence boundary | Codex owns the contract on `codex/seo-technical-indexing-contract`; Claude reviews it read-only, then claims implementation only after the contract settles |
 
 ### Active claims
@@ -97,8 +98,9 @@ Documentation-only scope: create the authoritative acceptance contract for canon
 unknown-path 404 behavior, `robots.txt`, `sitemap.xml`, API-only `X-Robots-Tag`, title and description,
 dependency-free structural tests, discriminating mutation coverage, and before/preview/post-merge
 HTTP evidence. Preserve the agreed boundary that visible headings and webcam alt text are a later
-accessibility unit. Record Claude's user-relayed 2026-11-28 two-host, ten-path production baseline
-as dated external evidence, not as Codex's direct observation. While touching the current board,
+accessibility unit. Record Claude's user-relayed 2026-11-28 two-host production baseline as dated
+external evidence, not as Codex's direct observation, and require its two-path API-edge extension
+before implementation. While touching the current board,
 reconcile #68's merge, exact-`main` run, branch-table state and the distinct 19:55/20:34 HST
 observations already queued for the next claimed board reconciliation.
 
@@ -135,7 +137,7 @@ Merged branches are omitted from this active list; this does not imply remote br
 | G1 abuse/cost bounding implementation | **CLOSED.** #26 merged as `9e2cfec` and verified in production; G01–G18 accepted | None. G03 confirmed against production traffic |
 | G1 owner-only WAF procedure after the Pro upgrade | **#62 merged as `45fb2e4`; review closed with no defects.** Revision 7 retains the separate preview-only rule, recognizes both production hostnames and makes the isolation gate exercise both. Phase 0 still re-derives plan, rule inventory, preview and protection scope before any external action | Closed as documentation. The procedure has not been executed; the 2026-11-27 domain and plan observation did not inspect the firewall inventory. Execution requires fresh owner authorization |
 | G1 unpublished temporary-rule draft cleanup | **Closed in Revision 7.** Abort now discards an unpublished temporary-rule change and verifies it is absent from both inventory and pending changes; it never publishes a draft merely to remove it | Documentation only. No dashboard action or WAF re-verification occurred |
-| SEO technical-indexing acceptance contract | **Drafted under the active Codex claim.** It defines SEO01–SEO25 across canonical identity, crawler resources, genuine 404s, API-only `noindex`, metadata, dependency-free structural tests, mutation proof and live platform evidence | Claude reviews read-only. No implementation claim starts until the contract is settled and merged |
+| SEO technical-indexing acceptance contract | **Drafted and revised after Claude's first read-only review under the active Codex claim.** It defines SEO01–SEO26 across canonical identity, crawler resources, genuine 404s, API-only `noindex`, metadata, dependency-free structural tests, measured pure-suite output, mutation proof and live platform evidence | Claude re-reviews the corrected head read-only. No implementation claim starts until the contract is settled and merged |
 | Hazard classifier false positives | **CLOSED at H01–H18.** Contract merged as #32, implementation as #33 in `afff98b`, production verified, and the Nolo noise is gone. The separate aftermath/consequence distinction is now specified by the H19–H24 amendment below | None for H01–H18; do not conflate the accepted implementation with the proposed event-assertion change |
 | Hazard-classifier closeout record | #34 merged in `77ed33c`; documentation-only deploy independently verified | Closed |
 | Deleted merged remote branch vs the AGENTS convention | #45 merged in `a14d31f`; the durable `AGENTS.md` rule requires captured immutable IDs and accepts direct ancestry, merged-PR ancestry across the squash boundary, or exact historical tree equality | Closed. **No deletion authorized** |
@@ -484,8 +486,8 @@ and the Codex/Claude ruling exchange settled the unit boundary. Claim commit `6e
 before the contract file existed. The contract is documentation-only; Claude reviews it read-only,
 then claims implementation separately only after the contract settles and merges.
 
-The contract records Claude's user-relayed **2026-11-28 HST** production baseline across both
-hostnames and ten paths. Sixteen of twenty responses were the same 203,411-byte application shell:
+The contract records Claude's user-relayed **2026-11-28 09:20–09:21 HST (19:20–19:21Z)** production
+baseline across both hostnames and ten paths. Sixteen of twenty responses were the same 203,411-byte application shell:
 `/`, `/index.html`, both missing crawler-resource paths and four unknown probe paths on each host all
 returned `200 text/html`. The four API responses were JSON, and `X-Robots-Tag` was absent on all
 twenty responses. The six paths per host that should stop serving the shell transferred 1,220,466
@@ -498,6 +500,23 @@ the contract protects the semantic result instead: neither API path nor an arbit
 may be rewritten to the app. And the existing mutation cases `bare trailing ? allowed through
 again` and `405 made cacheable` mutate `api/news.js`, not `vercel.json`; the implementation must add
 direct config assertions and mutations rather than credit those handler cases for edge routing.
+
+Claude's first read-only review of #69 found five non-blocking contract gaps, all accepted. The
+implementation matrix now adds `/api/does-not-exist` and `/api/news/` to prove the API-namespace
+exclusion; their four-response baseline extension must be captured against unchanged production
+before the first implementation edit. The contract enumerates the eight-file production denominator
+for hostname scanning, treats root-cache preservation as scope isolation rather than endorsement,
+and requires the new pure suite to move the measured baseline from 580 assertions/four suite
+summaries to `580 + N` across five standard summaries. It now defines SEO01–SEO26.
+
+The SSL-product record keeps two sources separate. The owner reported that both unused IONOS SSL
+Business OV certificates were cancelled before setup; that account action was not independently
+observed by Claude. Separately, at **2026-11-27 21:30 HST**, Claude observed the custom hostname's
+live certificate with subject `CN=olapono.nechicoa.app`, Let's Encrypt issuer `CN=YR1`, and validity
+from `2026-11-28 04:54:07Z` into `2027-02-26`; the fallback used Vercel's `*.vercel.app` Google Trust
+Services wildcard, valid from `2026-10-31` into `2027-01-29`. Those `notAfter` dates describe
+Vercel-managed renewal state, not an owner action item. A separate certificate must not be purchased
+or installed for these hosts unless a later claimed decision changes hosting or TLS termination.
 
 The same board touch closes #68 forward. #68 squash-merged as `7ad636f` at 2026-11-27 21:19:37
 HST. Exact-`main` run `46120681854`, attempt 1, passed at 580 pure, 669 DOM and 240 of 240 mutations
