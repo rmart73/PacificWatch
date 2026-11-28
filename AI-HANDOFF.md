@@ -102,17 +102,19 @@ branch is changed by this unit. Historical evidence keeps the hostname it actual
 there is no bulk rewrite. The claim may self-retire on its final documentation head after the
 current authorities are consistent and the evidence remains live.
 
-**Completed and retired on this unit's final documentation head.** The custom-domain observation
-survives in Current Work and the Handoff Log; #67's exact-`main` verdict survives in the main
-pointer and log; the superseded-run flag is retired under the accepted ruling; and the Pūpūkea,
-fuel-spill and owner-only WAF questions remain live in Outstanding Verification. Under the
-documentation-only exception, this claim retires now. Any further edit requires a fresh claim.
+**RECLAIMED 2026-11-27 20:45 HST after Claude's read-only review.** Narrow review-correction scope:
+restore the durable owner deferral for page weight without restoring superseded Hobby limits; make
+the pre-add CORS probe exercise both live production origins; record the stale Hobby assertions in
+`LAUNCH-READINESS.md` as outstanding rather than editing that out-of-scope report; and name the
+already-made C12 15-to-20-minute current-state correction in this claim and the PR body. No
+application, configuration, test, workflow or external-service change is authorized. The claim may
+self-retire again on the corrected final documentation head after the evidence remains live.
 
 ## Active Branches
 
 | Agent | Branch | Purpose |
 |---|---|---|
-| Codex | `codex/olapono-domain-documentation` | Final documentation head in the accepted self-retirement review window; any further edit requires a reclaim |
+| Codex | `codex/olapono-domain-documentation` | Reclaimed for the bounded #68 read-only review corrections; no application or external-service change |
 
 `claude/h19-h24-closeout` merged as #67 and `claude/hazard-event-assertion` as #65; neither is in a
 review window. **No remote branch deletion is authorized.**
