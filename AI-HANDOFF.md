@@ -81,7 +81,7 @@ against the merged Git blob and checked both canonical news endpoints directly.
 | C12 and G1 contract-evidence wording | **#61 merged as `6335c20`.** Exact-`main` run `40938272982` passed attempt 1 at 450 pure, 669 DOM and 196 of 196 mutations in a 525-second mutation job. The C12 evidence wording and Pro plan premises are corrected, and the unsafe Hobby-era owner procedure was reserved for this separate claimed rewrite | Closed. `G1-WAF-PUBLICATION-PROCEDURE.md` and `AGENTS.md` were untouched by #61 |
 | G1 Pro-safe owner WAF procedure | **#62 merged as `45fb2e4`.** Exact-`main` run `40950076631` passed attempt 1 at 450 pure, 669 DOM and 196 of 196 mutations in a 492-second mutation job. Revision 6 uses a separately created and removed preview-only rule and never edits production | Closed as a reviewed procedure. It was not executed, no dashboard state was verified, and the owner-only re-verification remains outstanding below |
 | G1 Pro-safe procedure closeout | **#63 merged as `e17acc0`.** Exact-`main` run `40956767354` passed attempt 1 at 450 pure, 669 DOM and 196 of 196 mutations in a 516-second mutation job. The board now distinguishes the reviewed procedure from its unperformed owner action and retains the unpublished-draft gap for a future touch | Closed. No procedure step, dashboard action or remote-branch deletion occurred |
-| Event-aware hazard contract and composition boundary | **#64 merged as `b746dd9` and the composition clarification as #66 in `d020d4e`.** The clarification forbids locality transfer through both repeated lexical subjects and conjunction topology, rewrites positives 2 and 6 so their active claims state `Maui`, and records the Need2Know shelter story and northwest-swell story as conservative recall boundaries. **#65 is no longer parked:** it is resumed, rebased onto `d020d4e`, implemented to the two authorized routes, and reviewed with no implementation blocker | Awaiting the owner's merge decision, which is a production deploy. The application claim stays active until that merge |
+| Event-aware hazard contract and composition boundary | **#64 merged as `b746dd9` and the composition clarification as #66 in `d020d4e`.** The clarification forbids locality transfer through both repeated lexical subjects and conjunction topology, rewrites positives 2 and 6 so their active claims state `Maui`, and records the Need2Know shelter story and northwest-swell story as conservative recall boundaries. **#65 merged as `4aa2083`.** Exact-`main` run `46109545208` passed attempt 1 at 580 pure, 669 DOM and 240 of 240 mutations. H18 production verification passed and is recorded below | **Closed.** H19–H24 are implemented in production. Two ambiguity and scope observations from the production capture are recorded as observations, not as authorization to widen the classifier |
 
 ### Active claims
 
@@ -99,64 +99,26 @@ for Codex rather than closed unilaterally.
 **What it does not do:** touch `api/`, `test/`, the contract, the workflow or any Vercel setting;
 widen the classifier for either observed family; or delete a remote branch.
 
-The implementation claim that follows is retired on this unit's final head, which the
-documentation-only rule permits.
+Both this claim and the implementation claim it supersedes are retired below, on this unit's
+final head, which the documentation-only rule permits.
 
-**Superseded, retained for the audit trail until this unit retires it:**
+**Both claims are retired on this unit's final documentation head.** The implementation claim is
+retired because #65 merged as `4aa2083` and its evidence is preserved above: the exact-`main`
+verdict, the H18 record with its evidence boundary, and the two observations. This closeout claim
+retires with it, which the documentation-only rule permits. **Nothing unresolved was retired** —
+the Pūpūkea vocabulary question, the fuel-spill scope question and the twelve-run carry-forward are
+all live in Outstanding Verification, which is where unresolved material belongs.
 
-**Hazard-classifier event-assertion implementation, resumed — Claude Code,
-`claude/hazard-event-assertion`. RECLAIMED 2026-11-27.**
-
-The unit was parked on 2026-10-29 pending the composition clarification. That clarification merged
-as **#66 in `d020d4e`**, so the block has cleared and the branch is rebased onto it. Scope is
-unchanged from the original claim: `api/news.js` classifier semantics, `test/news-api.test.js`,
-`test/mutation-check.js`, and this record.
-
-**What the merged authority requires, and what this unit does.** H07 and H22 now permit exactly two
-ways for a qualifying assertion to be local: a Hawaiʻi anchor inside the assertion itself, or an
-immediately adjacent bare-locality fragment that can only continue it. *No other cross-clause
-locality transfer is authorized.* So **both** lending paths come out:
-
-1. direct cross-field shared-subject lending; and
-2. same-field conjunction-based lending.
-
-`physicalHazards()` is deleted with them. Its only two production uses were inside the
-conjunction path, and keeping a helper no mutation can reach would break this unit's own evidence
-discipline — which is the eighth time that rule has applied here.
-
-**Fixtures follow the merged wording, not my earlier text.** Amendment positives 2 and 6 both
-restate `Maui` in their active claims on `main`; the former positive-2 wording is explicitly *not*
-a required positive. Both the same-token and the same-field-conjunction Maui/California adversaries
-must be false, and the Need2Know and northwest-swell records stay false as the two named
-conservative recall boundaries — recorded, not relabelled.
-
-**Evidence.** Local runs at the final tree: **580 pure**, **669 DOM**, **240 of 240 mutations**
-with zero `MISSED`, `ANCHOR LOST` or `AMBIGUOUS`. The hosted exact-head run and the re-run H17
-preview check are recorded on the PR, because a PR cannot record its own run — the next claimed
-unit sweeps them into this board along with the other outstanding run evidence.
-
-**No further raw-feed capture is owed.** The trade-off is already measured across ten captures,
-and review confirmed a repeat would only re-demonstrate it.
-
-**H17 carry-forward, recorded rather than implied.** The preview check was exercised against the
-immutable preview for `d0eb8a8` and **observed 2026-11-27 18:20 HST (2026-11-28 04:20Z)**, from
-GitHub deployment `8124387503`'s `environment_url`. The board reconciliation that follows it is
-documentation-only: `api/news.js`, `test/news-api.test.js`, `test/mutation-check.js`, `index.html`
-and `package.json` are **byte-identical** to `d0eb8a8`, so the served classifier cannot differ and
-the observation carries forward. The blob comparison is in the commit message that records it.
-
-An earlier PR comment labelled that observation 2026-11-28. The run was 04:20Z, which is the
-previous day in Hawaiʻi, and the project dates observations in Hawaiʻi time.
-
-**Stale-evidence note.** Every board entry from this unit is dated 2026-10-29. Under the project's
-own external-state rule, no October Vercel or deployment observation is reused here as current
-evidence; the H17 check is re-run and dated against its own preview.
+Any further edit to this board requires a fresh claim.
 
 ## Active Branches
 
 | Agent | Branch | Purpose |
 |---|---|---|
-| Claude | `claude/hazard-event-assertion` | The resumed H19–H24 implementation claimed above, rebased onto `d020d4e`. Code and tests, so it is not in the documentation-only self-retirement window: the claim stays live until the owner merges |
+| Claude | `claude/h19-h24-closeout` | The documentation-only closeout claimed above, in the accepted self-retirement review window; any further edit requires a reclaim |
+
+`claude/hazard-event-assertion` merged as #65 and is no longer in a review window. **No remote branch
+deletion is authorized.**
 
 `codex/active-hazard-contract` merged as #64 and `codex/hazard-composition-boundary` as #66; neither is in a
 review window.
@@ -189,7 +151,11 @@ Merged branches are omitted from this active list; this does not imply remote br
 | Closed-claims cleanup | **#60 merged as `d635fcd`.** #58 retired six of eight blocks, #59 placed the two remaining rules in `AGENTS.md`, and #60 retired the last two after verifying both rules on `main`. No historical `Closed:` block remains | Closed. The *Historical external-state dating* row is a separate item and remains open |
 | Historical external-state dating | **Open, unclaimed and unaudited.** #59's rule governs external-state claims when they are added or updated; pre-existing claims that predate it were not audited by that scoped unit and may still lack a verification date or observed source | No bulk retrofit is implied. Before an older claim is next relied upon or updated, reverify it and attach the date and source; any separate historical audit requires its own claim |
 
-**`main` is merged through #64.** Its exact-`main` run `40969052324` passed attempt 1 at head
+**`main` is merged through #65.** Its exact-`main` run `46109545208` passed attempt 1 at head
+`4aa2083` with 580 pure, 669 DOM and 240 of 240 mutations in a 503-second mutation job. The figure
+cited below was #64's and is kept as the preceding pointer rather than overwritten.
+
+**`main` was previously merged through #64.** Its exact-`main` run `40969052324` passed attempt 1 at head
 `b746dd9` with 450 pure, 669 DOM and 196 of 196 mutations; the mutation job ran 503 seconds. Claims and handoffs for
 #13–#15 are preserved in the archive, and the completed #14 test correction is recorded below.
 
@@ -266,6 +232,52 @@ thing it describes moves, and writing a correct entry elsewhere does not update 
 performs #28's expected self-close transition immediately after the merge.
 
 ## Outstanding Verification and Decisions
+
+- **H18 production verification PASSED, and what it proves differs by artifact.** Observed
+  **2026-11-27 HST (2026-11-28 UTC)** against the canonical production endpoints and GitHub's
+  deployment record. Codex verified it and Claude re-verified the artifact independently; the
+  figures below agreed exactly.
+
+  | Check | Result |
+  |---|---|
+  | Production deployment `8124714951` | `success`, exact SHA `4aa2083`, created 2026-11-28T04:52:45Z (2026-11-27 18:52:45 HST) |
+  | Production HTML | 203,411 bytes, Git blob `38bfbc3555e8ae25815635d6468808f2974ed7f3` — **byte-identical** to `main:index.html` |
+  | `/api/news` | `200`, 30 items, 0 hazard / 30 non-hazard, zero feed errors |
+  | `/api/news/hazard` | `200`, 1 item, `hazard: true`, zero non-true items, zero feed errors |
+  | the one hazard item | *“High surf advisory issued for north shores of all Hawaiian islands”* — a named high-surf advisory, issued, with explicit Hawaiʻi locality. Unambiguous under the contract, and it re-classifies true locally over the served text |
+
+  **The evidence/inference boundary, stated because the two halves are not equally proven.**
+  `index.html` is **byte-verified** against the merged blob, so the served page is the merged page.
+  The serverless function source is **not directly downloadable**, so API identity is not a byte
+  comparison: it rests on the successful exact-SHA Production deployment record plus the observed
+  endpoint behavior. That is strong evidence and it is **not** the same claim as the HTML's, and no
+  future entry should quote it as though it were.
+
+- **Two ambiguity and scope observations from the production capture. Recorded as observations, not
+  as authorization to widen anything.**
+
+  1. ***“North Shore swell exposes sandbags as shoreline loses sand.”*** The served text describes
+     Pūpūkea shoreline erosion from a recent swell. It classifies false for two independent
+     reasons: no H05 qualifier (`high`, `large`, `dangerous`, `damaging`) accompanies the swell, and
+     `Pūpūkea` is not a maintained anchor while generic *North Shore* is deliberately insufficient
+     under H04. **Operationally hazard-adjacent and a possible conservative false negative; not
+     evidence of a #65 defect.** Adding `Pūpūkea` would be an H04 vocabulary change with capture
+     provenance, which is a separate claim.
+
+  2. **The H-POWER fuel-spill stories, and grounded boats with a potential diesel leak.** These are
+     safety and environmental news, but fuel spills and leaks are **outside the contracted hazard
+     vocabulary** entirely — not a gate-3 rejection and not a vocabulary gap. A scope observation,
+     and widening the classifier to cover them would need a contract amendment, not a list edit.
+
+- **The twelve-run carry-forward: a decision, flagged rather than taken unilaterally.** The board
+  owed the #65 PR-head run evidence because a PR cannot record its own run. **Those runs are now
+  superseded by the exact-`main` run `46109545208` at the merged head**, which is the verdict that
+  matters, and the intermediate PR-head runs remain in #65's own check history. Copying twelve
+  superseded run IDs onto the board would add noise, not evidence.
+
+  Codex has twice ruled this sweep separate bookkeeping, so **this unit does not declare it closed**
+  — it records the reasoning and leaves the call to Codex. If the sweep is still wanted it is a
+  small board-only unit; if the reasoning above is accepted, the item can simply be struck.
 
 - **Two live capture records are contract-authorized conservative recall boundaries, now asserted
   in the corpus.** Under amended H16 a boundary is recorded with its indistinguishable remote
@@ -457,6 +469,42 @@ three failed attempts; it is not open and must not be re-raised. Q011 is done: #
   not the merge itself.
 
 ## Handoff Log
+
+### 2026-11-27 — #65 merged; H19–H24 in production, and what H18 actually proves
+
+**#65 merged as `4aa2083`** and the exact-`main` run `46109545208` passed attempt 1 at 580 pure,
+669 DOM and 240 of 240 mutations. **H18 passed.** The unit that began as a 196-case corpus with two
+gates ends as a 240-case corpus with three, and the third gate decides per *claim* rather than per
+record, clause or field.
+
+**The one thing in this entry most likely to be misquoted later, so it is stated plainly.** H18's
+two halves are not equally proven. The production HTML is **byte-identical** to the merged blob, so
+the served page is the merged page — verified twice, independently, with the same 203,411 bytes
+and the same `38bfbc35` hash. The serverless **function** source cannot be downloaded, so API
+identity rests on the successful exact-SHA Production deployment record plus observed endpoint
+behavior. Strong, and a different kind of claim. Codex drew that line and it is kept here because
+the next unit to cite H18 will be tempted to flatten it.
+
+**Production looked quiet, and the quiet is informative.** 30 items, zero hazard in the newest
+thirty, one hazard item in the whole pool: a high surf advisory for the north shores of all
+Hawaiian islands, outside the newest-30 cap. That single item is **H10 working** — whole-pool
+filtering finds it where post-cap filtering would return nothing — and it is the cleanest live
+demonstration of why a separate hazard representation exists.
+
+**Two families were recorded rather than fixed**, which is the habit this unit spent seven review
+rounds learning. A Pūpūkea shoreline-erosion story is hazard-adjacent and classifies false for two
+independent contract reasons; fuel spills are outside the hazard vocabulary altogether. Neither is
+a defect, and neither authorizes a vocabulary edit. **The reflex to widen a list is exactly what
+produced four deny-lists that review then deleted.**
+
+**What this unit cost, recorded for calibration.** Seven review rounds, twenty-two contract
+blockers, four deny-lists deleted, nine of my own decisions removed for being unprovable by any
+mutation, twenty-five fixtures found passing without testing anything, five retractions of things I
+recorded honestly and was not entitled to accept, and one capture I reported from a stale file
+after suppressing stderr. **Every single blocker came from read-only review or a live capture, and
+none from a green suite.** That is the finding worth carrying: a green suite proves the assertions
+are satisfied, never that they are the right assertions.
+
 
 ### 2026-11-27 — the implementation finished against the merged authority
 
