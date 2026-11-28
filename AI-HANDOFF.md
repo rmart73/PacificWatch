@@ -91,6 +91,32 @@ against the merged Git blob and checked both canonical news endpoints directly.
 
 ### Active claims
 
+**SEO technical-indexing implementation (SEO01–SEO27) — Claude Code,
+`claude/seo-technical-indexing`. CLAIMED 2026-11-28 (Hawaiʻi time).**
+
+The owner authorized the implementation unit on **2026-11-28 HST**, after the acceptance contract
+merged as #69 in `cbe71bb`. Scope is the merged contract's SEO01–SEO27 and nothing beyond it: one
+absolute canonical, the exact title and meta description, a committed dependency-free `404.html` at
+or under 4,096 bytes, a host-agnostic `robots.txt`, a one-URL `sitemap.xml`, routing that ends the
+catch-all so unknown paths return genuine `404`, API-only `X-Robots-Tag: noindex`, a new
+dependency-free `test/seo-config.test.js` invoked from the `test` script, and discriminating
+mutation cases for every new decision class.
+
+This unit therefore edits `index.html`, `vercel.json`, `package.json`, `test/mutation-check.js`, the
+new test suite, the three new committed crawler/404 resources and this board. It does **not**
+authorize an application-behavior, API-payload, classifier, feed, cache, WAF, workflow,
+Vercel-settings, DNS, Search Console, certificate, GitHub-rule or remote-branch change, and **no
+remote branch deletion is authorized**. Visible headings and webcam alt text stay out of scope for
+the later accessibility unit, per SEO25 and the Review Queue row for that deferred work.
+
+Before the first implementation edit, this unit records on both unchanged production hosts the
+four-response baseline extension for `/api/does-not-exist` and `/api/news/` that the contract
+requires, alongside the transcribed 2026-11-28 09:20–09:21 HST ten-path baseline.
+
+Because this is a behavior-changing unit, the claim stays active through merge and is retired by a
+later claimed board reconciliation. The owner retains the merge decision; Codex reviews the final
+implementation head read-only.
+
 **SEO technical-indexing acceptance contract — ChatGPT Codex,
 `codex/seo-technical-indexing-contract`. CLAIMED 2026-11-28 (Hawaiʻi time).**
 
@@ -196,6 +222,7 @@ rebases afterwards and takes its amended final-head preview record.
 | Codex | `codex/seo-technical-indexing-contract` | Authoritative documentation-only contract; Claude reviews read-only before any implementation claim |
 | Claude | `claude/seo-contract-amendment` | Narrow documentation-only amendment to the merged SEO contract; Codex reviews read-only |
 | Claude | `claude/seo-preview-evidence-boundary` | Second narrow documentation-only amendment recording the Vercel preview `noindex` evidence boundary; Codex reviews read-only |
+| Claude | `claude/seo-technical-indexing` | SEO01–SEO27 implementation of the merged contract; Codex reviews the final head read-only |
 
 `codex/olapono-domain-documentation` merged as #68, `claude/h19-h24-closeout` as #67 and
 `claude/hazard-event-assertion` as #65; none is in a review window. **No remote branch deletion is
