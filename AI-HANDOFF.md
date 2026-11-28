@@ -8,7 +8,11 @@ That archive is historical evidence, not an active claim board.
 
 ## Current Work
 
-Updated 2026-10-29. PR state was checked through GitHub. Production observations below are
+Updated **2026-11-27, Hawaiʻi time**. PR state was checked through GitHub at that date. The
+preceding reconciliation was 2026-10-29, and two statements survived it that the resumed claim
+below contradicted — they are corrected in this pass.
+
+Production observations below are
 attributed to the user-relayed Claude report, except the #21 deploy check, the **#26 closeout
 verification**, the **#28 production verification**, the **#31 documentation deploy**, the
 **#32 documentation deploy**, the **#33 classifier deploy**, the **#34 closeout deploy**, and the
@@ -77,20 +81,66 @@ against the merged Git blob and checked both canonical news endpoints directly.
 | C12 and G1 contract-evidence wording | **#61 merged as `6335c20`.** Exact-`main` run `40938272982` passed attempt 1 at 450 pure, 669 DOM and 196 of 196 mutations in a 525-second mutation job. The C12 evidence wording and Pro plan premises are corrected, and the unsafe Hobby-era owner procedure was reserved for this separate claimed rewrite | Closed. `G1-WAF-PUBLICATION-PROCEDURE.md` and `AGENTS.md` were untouched by #61 |
 | G1 Pro-safe owner WAF procedure | **#62 merged as `45fb2e4`.** Exact-`main` run `40950076631` passed attempt 1 at 450 pure, 669 DOM and 196 of 196 mutations in a 492-second mutation job. Revision 6 uses a separately created and removed preview-only rule and never edits production | Closed as a reviewed procedure. It was not executed, no dashboard state was verified, and the owner-only re-verification remains outstanding below |
 | G1 Pro-safe procedure closeout | **#63 merged as `e17acc0`.** Exact-`main` run `40956767354` passed attempt 1 at 450 pure, 669 DOM and 196 of 196 mutations in a 516-second mutation job. The board now distinguishes the reviewed procedure from its unperformed owner action and retains the unpublished-draft gap for a future touch | Closed. No procedure step, dashboard action or remote-branch deletion occurred |
-| Event-aware hazard contract and composition boundary | **#64 merged as `b746dd9`; the corrected composition clarification is complete on `codex/hazard-composition-boundary` after one blocking review finding.** The clarification now forbids locality transfer through both repeated lexical subjects and conjunction topology, rewrites positives 2 and 6 so their active claims state `Maui`, and records the Need2Know shelter story and northwest-swell story as conservative recall boundaries | #65 remains parked. After this clarification merges, Claude rebases, removes direct shared-subject and same-field-conjunction lending, updates fixtures and mutations, and runs the final implementation head |
+| Event-aware hazard contract and composition boundary | **#64 merged as `b746dd9` and the composition clarification as #66 in `d020d4e`.** The clarification forbids locality transfer through both repeated lexical subjects and conjunction topology, rewrites positives 2 and 6 so their active claims state `Maui`, and records the Need2Know shelter story and northwest-swell story as conservative recall boundaries. **#65 is no longer parked:** it is resumed, rebased onto `d020d4e`, implemented to the two authorized routes, and reviewed with no implementation blocker | Awaiting the owner's merge decision, which is a production deploy. The application claim stays active until that merge |
 
 ### Active claims
 
-No active claims.
+**Hazard-classifier event-assertion implementation, resumed — Claude Code,
+`claude/hazard-event-assertion`. RECLAIMED 2026-11-27.**
+
+The unit was parked on 2026-10-29 pending the composition clarification. That clarification merged
+as **#66 in `d020d4e`**, so the block has cleared and the branch is rebased onto it. Scope is
+unchanged from the original claim: `api/news.js` classifier semantics, `test/news-api.test.js`,
+`test/mutation-check.js`, and this record.
+
+**What the merged authority requires, and what this unit does.** H07 and H22 now permit exactly two
+ways for a qualifying assertion to be local: a Hawaiʻi anchor inside the assertion itself, or an
+immediately adjacent bare-locality fragment that can only continue it. *No other cross-clause
+locality transfer is authorized.* So **both** lending paths come out:
+
+1. direct cross-field shared-subject lending; and
+2. same-field conjunction-based lending.
+
+`physicalHazards()` is deleted with them. Its only two production uses were inside the
+conjunction path, and keeping a helper no mutation can reach would break this unit's own evidence
+discipline — which is the eighth time that rule has applied here.
+
+**Fixtures follow the merged wording, not my earlier text.** Amendment positives 2 and 6 both
+restate `Maui` in their active claims on `main`; the former positive-2 wording is explicitly *not*
+a required positive. Both the same-token and the same-field-conjunction Maui/California adversaries
+must be false, and the Need2Know and northwest-swell records stay false as the two named
+conservative recall boundaries — recorded, not relabelled.
+
+**Evidence.** Local runs at the final tree: **580 pure**, **669 DOM**, **240 of 240 mutations**
+with zero `MISSED`, `ANCHOR LOST` or `AMBIGUOUS`. The hosted exact-head run and the re-run H17
+preview check are recorded on the PR, because a PR cannot record its own run — the next claimed
+unit sweeps them into this board along with the other outstanding run evidence.
+
+**No further raw-feed capture is owed.** The trade-off is already measured across ten captures,
+and review confirmed a repeat would only re-demonstrate it.
+
+**H17 carry-forward, recorded rather than implied.** The preview check was exercised against the
+immutable preview for `d0eb8a8` and **observed 2026-11-27 18:20 HST (2026-11-28 04:20Z)**, from
+GitHub deployment `8124387503`'s `environment_url`. The board reconciliation that follows it is
+documentation-only: `api/news.js`, `test/news-api.test.js`, `test/mutation-check.js`, `index.html`
+and `package.json` are **byte-identical** to `d0eb8a8`, so the served classifier cannot differ and
+the observation carries forward. The blob comparison is in the commit message that records it.
+
+An earlier PR comment labelled that observation 2026-11-28. The run was 04:20Z, which is the
+previous day in Hawaiʻi, and the project dates observations in Hawaiʻi time.
+
+**Stale-evidence note.** Every board entry from this unit is dated 2026-10-29. Under the project's
+own external-state rule, no October Vercel or deployment observation is reused here as current
+evidence; the H17 check is re-run and dated against its own preview.
 
 ## Active Branches
 
 | Agent | Branch | Purpose |
 |---|---|---|
-| Codex | `codex/hazard-composition-boundary` | Corrected documentation-only clarification complete in the self-retirement review window; any further edit requires reclaim |
-| Claude | `claude/hazard-event-assertion` | #65 implementation parked at the measured ruling head until the clarification merges |
+| Claude | `claude/hazard-event-assertion` | The resumed H19–H24 implementation claimed above, rebased onto `d020d4e`. Code and tests, so it is not in the documentation-only self-retirement window: the claim stays live until the owner merges |
 
-`codex/active-hazard-contract` merged as #64 and is no longer in a review window.
+`codex/active-hazard-contract` merged as #64 and `codex/hazard-composition-boundary` as #66; neither is in a
+review window.
 Merged branches are omitted from this active list; this does not imply remote branch deletion.
 
 ## Review Queue
@@ -115,7 +165,7 @@ Merged branches are omitted from this active list; this does not imply remote br
 | C12 mutation-ceiling amendment | **Closed as a contract, workflow and evidence correction.** The amendment merged as #48, its implementation as #49 and its evidence correction as #61. C12 remains authoritative at 5/10/20 minutes. The old 916s figure is correctly framed as a **censored lower bound** from cancelled run `38103799949`; completed run `38118022258` at `2ebfbe6` measured the 146-case serial corpus at 963s, and run `40715252122` at `28215b9` measured the 196-case bounded-pool corpus at a 492-second job (480-second suite step), 41.0% of the ceiling. A completed job at or above 75% is a capacity-review trigger, not a verdict change | Closed. No workflow ceiling, required-check or ruleset change was part of #61 |
 | News publication-time handling | **CLOSED.** Contract merged as #35 in `2875d0f`; implementation merged as #36 in `9348284`; production HTML byte-identical to merged `main`; N01–N16 accepted | None. The future-value defect is fixed, malformed input remains defense-in-depth, and the server invariant is asserted and mutation-proven |
 | CI for independently reproducible suite evidence | **Closed end to end.** Contract #38, implementation #39, closeout #40, C16 record #41, closeout #42, C09 amendment #43 and runner-family correction #44 are merged. The exact-`main` #44 run passed attempt 1 on the explicit `ubuntu-24.04` family | None. C01–C18 and amended C09 are implemented. **C12 is no longer unchanged:** it was amended by #48 and implemented by #49, so the mutation ceiling is 20 minutes |
-| Hazard classification of aftermath vs active hazard | **#64 merged as `b746dd9`; H01–H24 are authoritative pending the clarification on `codex/hazard-composition-boundary`.** Seven implementation-review rounds proved that repeated lexical subjects cannot establish event identity; #66 review then proved the preserved same-field conjunction path admits the same remote adversary. The corrected authority permits only direct locality in the qualifying claim or an adjacent bare-locality continuation, and rewrites positives 2 and 6 accordingly | Claude re-reviews the corrected clarification. After it merges, #65 removes both inference paths; no eighth lexical mechanism or further live capture is owed |
+| Hazard classification of aftermath vs active hazard | **#64 merged as `b746dd9` and #66 as `d020d4e`; H01–H24 and the composition clarification are both authoritative.** Seven implementation-review rounds proved that repeated lexical subjects cannot establish event identity; the #66 review then proved the preserved same-field conjunction path admitted the same remote adversary. The corrected authority permits only an anchor inside the qualifying assertion or an immediately adjacent bare-locality continuation, and rewrites positives 2 and 6 accordingly. #65 is rebased onto `d020d4e` and reduced to exactly those two routes, with both lending paths and five orphaned helpers deleted | Awaiting Codex's review of the rebased head and the owner's merge. The two named recall boundaries are asserted in the corpus beside their indistinguishable adversaries |
 | Visual layout refinement | Deferred by the owner; not yet claimed | Needs an agreed design first |
 | Closed-claims cleanup | **#60 merged as `d635fcd`.** #58 retired six of eight blocks, #59 placed the two remaining rules in `AGENTS.md`, and #60 retired the last two after verifying both rules on `main`. No historical `Closed:` block remains | Closed. The *Historical external-state dating* row is a separate item and remains open |
 | Historical external-state dating | **Open, unclaimed and unaudited.** #59's rule governs external-state claims when they are added or updated; pre-existing claims that predate it were not audited by that scoped unit and may still lack a verification date or observed source | No bulk retrofit is implied. Before an older claim is next relied upon or updated, reverify it and attach the date and source; any separate historical audit requires its own claim |
@@ -197,6 +247,32 @@ thing it describes moves, and writing a correct entry elsewhere does not update 
 performs #28's expected self-close transition immediately after the merge.
 
 ## Outstanding Verification and Decisions
+
+- **Two live capture records are contract-authorized conservative recall boundaries, now asserted
+  in the corpus.** Under amended H16 a boundary is recorded with its indistinguishable remote
+  adversary, and both pairs are:
+
+  | Real local record | Its active clause says | Indistinguishable adversary |
+  |---|---|---|
+  | the Oʻahu open-shelters story | “the islands” brace for flash flooding | a Maui animal-shelter title beside a California wildfire claim |
+  | the Hawaiʻi northwest-swell story | only the generic “north shore” | the same record with a California title |
+
+  Both classify **false**, and the corpus asserts that beside each adversary rather than presenting
+  it as a precision win. They stay available in the mixed `/api/news` representation and may be
+  absent from `/api/news/hazard`. Recovering either needs a separately contracted source of event
+  identity or locality; publisher identity and a place-name gazetteer remain forbidden.
+
+- **`HAZARD_COMPOUNDS` is a bounded positive vocabulary, and that bound is a recall limit.** The
+  observation head test asks whether the hazard HEADS the noun phrase the verb takes, and a
+  compound such as *earthquake swarm* has a head (`swarm`) that is not itself hazard vocabulary.
+  Those heads are listed. **A compound head that is not listed reads as a non-hazard head and the
+  observation is rejected** — the safer direction, but a gap. Review accepted it as documented and
+  **not** as permission to ignore a compound that turns up in live evidence. The list is used only
+  by the head test, so extending it cannot widen what counts as hazard evidence.
+
+- **A latent clause-scoping residual.** Locality is decided per clause, so a two-word anchor split
+  by a clause boundary would not match. No anchor in the current vocabulary contains a boundary
+  token, so this is latent rather than active; it becomes real the first time one is added.
 
 - **Revision 6 of the owner WAF procedure exists but has not been executed.** #62 was a
   documentation-only rewrite: no Vercel dashboard or WAF state was inspected or changed, no test
@@ -363,6 +439,54 @@ three failed attempts; it is not open and must not be re-raised. Q011 is done: #
 
 ## Handoff Log
 
+### 2026-11-27 — the implementation finished against the merged authority
+
+The unit was parked on 2026-10-29 pending the composition clarification. That merged as **#66 in
+`d020d4e`** about twenty minutes later, so the park lasted four weeks for want of a relay rather
+than for want of a decision. **A handoff resuming the unit described the clarification it expected
+rather than the one that merged** — it preserved the same-field conjunction path, which the merged
+H07 and H22 forbid — so the discrepancy was raised before any edit and ruled on. Reading the
+authority rather than the handoff is what caught it.
+
+**What the merged contract permits, and what this unit now implements:** an anchor inside the
+qualifying assertion, or an immediately adjacent bare-locality fragment that can only continue it.
+Nothing else. Both lending paths are gone.
+
+**Five pieces of machinery went with them, each checked rather than assumed:** `physicalHazards()`,
+`claimSubjects()`, `hazardTerms()`, the clause record's `field` and `joined` fields together with
+the `CLAUSE_BREAK_RE` capture group that fed `joined`, and the `clauseDisqualified()` guard inside
+gate 1. That last one is the interesting one: it is **unreachable** now that only a bare locality
+fragment may lend, because the history, preparedness and indirect vocabularies share not one token
+with `FRAGMENT_TOKENS`. That was verified by comparing the lists, not inferred.
+
+**Clauses are plain text again.** They carried a field name and a conjunction flag while gate 1 had
+rules that consulted them. With those rules gone, what gate 1 needs is position, and an array
+supplies that.
+
+**The corpus follows the merged wording, not my earlier text.** Positives 2 and 6 both restate
+`Maui` in their active claims. The former positive-2 wording is asserted **false**, beside the
+California adversary it cannot be told apart from — which is what the contract says it is. Both
+recall boundaries are asserted false beside their adversaries, which is what amended H16 requires
+of an authorized boundary: the real item, the adversary, and the forbidden inference, together.
+
+**Mutation bookkeeping.** The any-lender case is now the proof that restoring cross-field lending
+is caught, pointed at both records the path was removed for. Five cases that only exercised deleted
+machinery are gone, and two I added in passing were redundant with that one and could not
+discriminate — caught by `MISSED`, as every unprovable thing in this unit has been.
+
+**Nine times across this unit, something could not be proven by any mutation and was removed
+rather than kept.** That is the single most useful habit the seven review rounds produced, and it
+is the one worth carrying to the next unit.
+
+**Two stale statements survived the composition and were caught by review, not by me.** The
+*Current Work* header still carried its 2026-10-29 date, and a Current Work row still said the
+clarification had not merged and that #65 remained parked — both contradicting the resumed claim
+a few lines below them. Composing a board by editing the sections a unit touches leaves the
+sections it does not, and a date is exactly the kind of thing that goes stale silently. **The
+lesson for the next composition: reconcile the header and every row that names the unit, not only
+the rows being rewritten.**
+
+
 ### 2026-10-29 — composition authority narrowed after #65 review
 
 Seven read-only implementation rounds exposed the same limit through progressively narrower
@@ -394,6 +518,426 @@ under amended H16, not permission to average away a future captured miss.
 shared-subject and same-field-conjunction lending, updates its fixtures and mutations, and runs once
 at the final head. The
 twelve-run CI carry-forward sweep is separate bookkeeping and not part of this contract unit.
+
+### 2026-10-29 — the composition question is ruled, and the unit is parked on the contract
+
+**Ruling: option (b).** A two-edge conjunction chain through a shared protective subject does not
+establish composition, and the ruling is broader than the question — repeating the same lexical
+subject across independent fields does not prove event identity either. The witness-chain
+mechanism stays removed and the Need2Know fixture stays deleted rather than flipped to false.
+
+**The same impossibility then turned up through the direct branch.** Title *Maui brush fire is
+contained.* with summary *California brush fire threatens homes.* classifies true, because both
+clauses carry the token `brush fire`. Same vocabulary token, not same event — which is the
+identical defect in the one branch I had argued was provable.
+
+**I did not build an eighth mechanism, and I did not implement the removal either.** Removing the
+path drops **required positive 6**, and the contract says to stop for review rather than weaken a
+gate that drops a required positive. The measurement is this round's deliverable instead: the
+removal fixes the adversary, keeps positives 2 and 11 and the mauka capture, and costs positive 6
+plus the live northwest-swell record. The table is in Outstanding Verification.
+
+**What I owe the clarification that it did not ask for:** the swell record is a second casualty,
+the strongest form of the pattern — a physical hazard repeated across fields rather than a
+protective one, with no anchor at all in its qualifying clause.
+
+**The shape of this whole unit, for whoever reads it next.** Seven review rounds, twenty blockers,
+and the two moves that actually ended arguments were rulings rather than mechanisms: round 5's
+definition of composition and round 7's decision about what structure may assert. Eight of my own
+decisions could not be proven by any mutation, and four residuals I recorded honestly were not
+mine to accept. **The durable lesson is that a dependency-free lexical classifier cannot settle
+questions of event identity, and the moment a fix needs a bounded list of the world, the contract
+— not the code — is what has to change.**
+
+
+### 2026-10-29 — review round 7: the seventh mechanism, and a question instead of an eighth
+
+Both blockers were the same defect for the third round running: **the comment claimed a
+relationship and the code checked something weaker.** The conjunction path said "a hazard and the
+protective action it caused" and proved hazard category + protective category + a conjunction. The
+witness path said the witness was connected to the assertion and proved that it was reachable from
+it.
+
+**The conjunction path is now provable.** The assertion must introduce no physical hazard the
+lender does not share, which is exactly what separates required positive 2 from *“but California
+wildfire evacuation order remains in effect”*. `physicalHazards()` is hazard terms minus protective
+subjects, because `evacuation` is in both vocabularies and that overlap is the whole distinction.
+
+**The witness path is removed rather than narrowed, and that is the substance of this round.** A
+conjunction chain proves syntactic reachability, not shared-event identity: replacing round 5's
+sentence boundary with `while` reopened the identical path. I checked whether any further
+restriction could separate the live record from the adversary and **it cannot** — their clause
+graphs are the same, and the only difference is a place name in the hazard clause. The table is in
+Outstanding Verification.
+
+**What this round should change about how I work.** Seven mechanisms on one path, each broken by an
+adversary of the same shape, and the useful move in round 5 was a ruling rather than a mechanism.
+I should have escalated after the third, not the seventh. The signal was available each time: when
+a fix needs a *bounded list of the world* to work, it is answering a question the contract has not
+asked yet.
+
+**An eighth unprovable condition removed.** The conjunction path also required `q.state` to be
+protective or consequence; the physical-hazard restriction subsumed it the moment it existed. Every
+record decided the same way without it and no mutation could show it mattered. Removed before
+review had to ask, which is now twice.
+
+
+### 2026-10-29 — review round 6: two edges are not a claim
+
+Two blockers, and they were one defect stated twice: **every composition branch had a
+relationship at one end only.** A conjunction joined the lender to the clause beside it without
+saying anything about the hazard; a witness shared a field with the assertion without connecting
+to it. Both were mine, and both are the same mistake as round 4's category match in a new form.
+
+| Branch | Had | Needs |
+|---|---|---|
+| bare locality fragment | fragment anywhere in the record | fragment **immediately beside** the assertion |
+| explicit clause structure | any captured conjunction between adjacent clauses | a **hazard** in the lender and a **protective action or consequence** as the assertion |
+| shared subject | a witness anywhere in the assertion's field | a witness in the assertion's own **conjunction chain** |
+
+`conjunctionChain()` is what makes a witness mean anything, and it is also why the live Need2Know
+record survives the narrowing: its shelter witness chains into the flood claim through `and` and
+`as`. That is a real connection. Sharing a field was not.
+
+**A variant of my own now falls too.** *“Maui brush fire is contained, while California wildfire
+threatens homes”* composed under the looser rule. I found it while checking the fix and it is
+asserted alongside review's records, because the next reviewer should not have to find it again.
+
+**Both new fixtures had to be isolated, and that is the recurring lesson of this unit in
+miniature.** Either condition on the conjunction branch alone rejects review's record, so neither
+could be shown to matter until a record existed where only one applies. That is the eighth and
+ninth time a condition on this unit could not be proven until a fixture was built to separate it
+from its sibling.
+
+**Four stale or dead authorities removed**, all found by review rather than by me: a comment
+citing `RESEARCH_OBJECT` after it was deleted, a comment recording a residual that had been
+closed, a dead `sharesHazardSubject()`, and a gate 1 comment that claimed every clause the event
+gate rejects is barred from lending. That last one was simply false — a resolved clause lends by
+design, because required positive 2 depends on it. **Comments are claims about the code and go
+stale exactly like a board entry.**
+
+
+### 2026-10-29 — review round 5: a ruling settled what four rounds of mechanism could not
+
+**The most useful thing in five rounds was not a defect report, it was a ruling.** H07 composition
+had been my guess four times over — a deny-list, a category match, a preposition test, a
+protective-in-force rule — and each one was reachable. Review ruled instead on what composition
+*means*: a shared subject, an explicit clause structure, or a bare locality continuation may
+establish it, and category alone may not. That is three implementable cases, and implementing them
+as given closed **both** the category false positive and the open-shelter false negative at once.
+
+The open-shelter record composes on a shared **subject**: `shelters` is in the title and again in
+the summary clause that introduces the flood claim. The animal-shelter adversary has no such
+witness. I had been looking for a property of the lending clause, and the property was a
+relationship between two clauses.
+
+**Clause splitting now captures the conjunction**, so a clause knows its field and whether an
+explicit conjunction joined it to the clause before. That is what separates required positive 2's
+`but` from a sentence boundary between two unrelated assertions — the distinction the ruling
+turns on.
+
+**§4's observation sentence took four mechanisms.** An object vocabulary (open-ended), word order
+(wrong in both directions), a token window (recognized only noun phrases shaped like my own
+examples, so `a magnitude 4 earthquake` failed on `magnitude`), and finally **phrase headedness**:
+the hazard must head the noun phrase the verb takes. The first three asked about distance; only
+the fourth asks about the phrase the sentence actually contains.
+
+**The seventh capture found a false positive the corpus could not.** NWS headlines are present
+tense, so an expired warning reads *Flash Flood Warnings Expire*, and bare `expire` was missing.
+The same record's active flooding threat had its locality in *mauka areas of Maui*, which local
+forecasts write constantly. Both are vocabulary, both are fixtured, and the mauka fixture had to
+be **isolated** — the capture record also carries *Hawaii Island*, which is a locality fragment in
+its own right, so it could not show that `mauka` mattered.
+
+**Capture bookkeeping, corrected.** There are **eight** valid captures. A ninth reported figure
+was never a capture: the script had crashed and I read a stale file. Captures 5, 7 and 8 each
+found a defect the deterministic corpus did not, which is the whole argument for H15 existing.
+
+
+### 2026-10-29 — review round 4, and a capture I reported without running
+
+**First, a reporting failure of mine.** I reported a fifth capture in-session with figures that
+came from a stale file: the capture script had crashed on a renamed helper and I had run it with
+`2>/dev/null`, so the crash was invisible and the previous run's ledger was still on disk. The
+figures were re-derived from a run with errors visible, and that run found **two false negatives
+the suppressed one would never have shown**. Suppressing stderr on an evidence-producing script is
+the error, not the crash.
+
+| Blocker | The record | Ruling |
+|---|---|---|
+| H22 | `Tsunami advisory remains in effect.` / `Maui wildfire attorney fee caps debated.` | The positive rules matched categories, not the same event |
+| H22 | `Wildfire threatens homes.` / `Maui nonprofit animal shelter open for adoptions.` | The open-shelter residual is **not** acceptable |
+| §4 | `USGS detected an earthquake near Hilo.` | Word order is not the discriminator either |
+| §4 | `Kīlauea lava chemistry findings reported by researchers.` | — in the other direction |
+
+**What replaced the word-order rule.** Whether the hazard HEADS the verb's noun phrase. "detected
+an earthquake near Hilo" closes the phrase right after the hazard; "reported lava chemistry
+changes" carries two more nouns, so `lava` modifies `changes`. Both sides of the verb are covered,
+so `earthquake swarm detected` and `detected earthquake swarm` both qualify. Three mechanisms have
+now been tried for this one contract sentence — an object vocabulary, word order, and phrase
+headedness — and the third is the first that is about the grammar the sentence describes.
+
+**The two capture defects, both live hazard records.** A flash flood warning in force for Hawaii
+Island and cancelled for East Maui was being deleted whole, because a cancellation was scoped only
+through in-force phrases; a protective SUBJECT now consults its own locality. And a northwest-swell
+record lost its locality when protective lending was removed, because its title carries the place
+and the word `swell` while its summary carries the ocean context that satisfies the row — which
+is precisely H07 complementary evidence. A lender naming the **same hazard subject** recovers it
+and rejects every adversarial record from all four rounds.
+
+**A mechanism deleted for being unprovable.** `claimLocality` stopped its scan at the next
+claim-bearing token. Once the protective subject consulted its own locality, all six two-locality
+records decided the same way without it and no mutation could show the stop list mattered. Deleted
+rather than kept. **That is the seventh decision on this unit that nothing could prove**, and the
+first one I removed before review had to ask.
+
+**A claim of mine that was simply wrong.** The board said a green mutation run cannot distinguish
+"every case caught" from "every case silently produced nothing". It can: the harness is
+fail-closed, an empty child output cannot satisfy the conjunction, and the run exits nonzero. The
+entry is corrected in place and says what it used to say. The real gap is narrower — a RED
+attempt cannot say **why** it was red — and review ruled that this does not gate the PR.
+
+**A second wrong label retracted, for the same reason as the first two.** The open-animal-shelter
+residual is withdrawn. Three retractions now, all of the same shape: I recorded something honestly
+and then treated the record as permission. The rule stands: **a residual is a finding, not a
+permission.**
+
+
+### 2026-10-29 — review round 3: the deny-lists came out
+
+Four blockers, seven discriminating records, all reproduced before anything changed. **Three of
+the four were the same mistake in three places:** a deny-list standing in for a semantic rule.
+
+| Mechanism | How it failed | What replaced it |
+|---|---|---|
+| `REMOTE_LOCALITY` | A bounded list of captured place names left `Alberta` reachable | **Deleted.** Locality is a positive rule: the anchor must belong to the qualifying claim |
+| `RESEARCH_OBJECT` | Open-ended in both directions — `evidence` missing, `measurements` wrongly rejecting a real observation | **Deleted.** Word order: an observation qualifies on the hazard that PRECEDES it |
+| `CONTINUATION_OPENERS` | A leading preposition made `In Maui, the council meets today` a continuation | **Closed allowlist** of fragment tokens, so a fragment is defined by what it may contain |
+| the `after` break | Separated `remains closed` from `flooding`, so neither clause qualified | **Removed.** A preposition joins a claim to its cause |
+
+**The lesson, and it is the one I should have drawn two rounds earlier.** Every time a rule was
+stated as *“and not these particular words”* it was reachable by a word not on the list, and every
+time it was stated as *“only when the text does this”* it held. Three rounds of review were spent
+finding members of three deny-lists. The positive rules are also shorter: gate 1 is four named
+cases, where it used to be a list of thirty places plus three exceptions.
+
+**What gate 1 is now.** An anchor inside the qualifying clause and outside any hazard denial; or a
+clause carrying the HAZARD lending to a qualifying protective action; or a clause naming a
+protective action **in force** lending to a qualifying hazard; or a bare locality fragment
+continuing the clause before it. `in force` is the load-bearing word — a cancelled advisory and
+an animal shelter expanding capacity both name a protective subject and neither is about the
+hazard.
+
+**A second wrong label retracted.** The bounded `REMOTE_LOCALITY` residual was recorded as
+accepted; review declined it, correctly, and this is the second time a residual I wrote down
+honestly was simply not mine to accept. The pattern is now explicit: **a residual is a finding,
+not a permission.** Round 2 retracted one for the same reason.
+
+**One more duplicated authority.** `hasHawaiiAnchor()` became dead code while the gate matched
+anchors through a separate expression, so the whole-token property the H04 fixtures assert was no
+longer reachable from production. Both are built on one position helper now. **Six duplicated
+decisions across three rounds**, every one invisible to a green suite and every one surfaced by a
+mutation scoring `MISSED`.
+
+**A fourth capture** is identical to the second and third — 170 items, zero feed failures, 15
+hazard before and 8 after, the same eight retained and the same single locality-only residual — so
+deleting the deny-list and tightening locality substantially did not cost a single real record.
+
+
+### 2026-10-29 — review round 2: four more blockers, and one of them was my own wrong label
+
+| Blocker | The record | Ruling |
+|---|---|---|
+| H06/H22 | `California wildfire threatens homes.` / `Flood advisory for Maui cancelled.` | A deny-list cannot establish that an anchor supports the assertion. **“Same hazard” was in my comment and not in the code** |
+| §4 | `Earthquake detected near Hilo`, `Lava observed at Kīlauea` | Observation of a physical hazard IS qualifying; deleting the observation verbs was wrong |
+| H20 | `The evacuation order, lifted for Lahaina, remains in effect for Olowalu.` | **Must be true.** Implementation difficulty does not authorize pinning a false negative into the corpus |
+| H19/H21 | `Fatal shooting investigated in a Hawaiʻi lava field.` | The contract stands: keep the hazard evidence observable and reject at the event gate |
+
+**The one I most need to remember.** I recorded a wrong expected label as an accepted residual,
+with a table of alternatives to justify it. The table was honest and the conclusion was not mine to
+draw: the contract says the record is true, so “my three designs all fail” is a reason to find a
+fourth design, not a reason to assert false. The fourth design was locality — a resolution and an
+in-force phrase that point at different places are different claims — and review had already said
+so in one sentence. **Recording a residual honestly is not the same as being allowed to have it.**
+
+**The §4 lesson runs the other way from round 1.** In round 1 I removed the observation verbs to
+reject research reporting, which fixed the family and broke the contract's own category: §4 names
+observation as qualifying. The verb was never the discriminator — the OBJECT is. `lava observed at
+Kīlauea` and `researchers reported lava chemistry changes` use the same kind of verb, and only one
+names a finding. Both a `research` stop-word and a verb deletion were tried and both broke a
+required record; `RESEARCH_OBJECT` keeps `data`, `models` and `trends` out on purpose, because
+radar data detecting rotation is an observation and not a paper.
+
+**Gate separation, which is the structural result of this round.** Gate 2 asks whether hazard
+vocabulary is present; the event gate asks whether anything is happening. Folding the
+permanent-feature subtraction into gate 2 collapsed the two and quietly changed H01–H18 evidence
+semantics — which is why the lava-field negative stopped reaching the third gate and why the
+amendment's proof of H19 was weaker than it looked. The subtraction now applies only to the
+positions that can support an EVENT.
+
+**Two more duplicated decisions of mine, found by the same `MISSED` verdicts as last round.** Once
+gate 1 needed the qualifying clauses, the event gate was derived twice — in `classifyHazard` and
+again inside `hasLocalAnchor` — so removing either changed no answer. It is computed once and
+handed over. **That is five duplicated decisions across two rounds**, every one of them invisible
+to a green suite and every one of them caught by a mutation scoring `MISSED`. The pattern is now
+explicit enough to state as a rule: if two expressions can answer the same question, no mutation
+can prove either is load-bearing.
+
+**A third live capture** is unchanged from the second — 170 items, zero feed failures, 15 hazard
+before and 8 after, the same seven rejections and the same single locality-only residual — so
+restoring the observation verbs added no false positives on real feed text.
+
+
+### 2026-10-29 — review round 1 on the event gate: clause-scoped was not claim-scoped
+
+Read-only review found three contract blockers. All three reproduced exactly as described, which
+is worth recording on its own: they were specified precisely enough to be executable, and the
+first thing done with them was to run them rather than reason about them.
+
+| Blocker | The record | Why the implementation was wrong |
+|---|---|---|
+| H06/H22 | `California wildfire threatens homes.` / `Maui council meets today.` | Locality came from ANY non-denial clause, so unrelated local prose localized a remote hazard |
+| H20 | `Tsunami advisory cancelled, active investigation continues in Hawaii.` | Persistence anywhere in a clause revived a resolution anywhere in it |
+| H21 | `On the anniversary of the Maui wildfire, Honoapiilani Highway remains closed by flood damage.` | History vetoed the clause before its active consequence was considered |
+| §4 | `UH researchers reported new findings about Kilauea lava chemistry.` | `reported` was a hazard-onset verb |
+
+**The structural lesson.** Per-clause was the right shape and the wrong granularity. A clause can
+carry two claims, and every marker — negation, resolution, framing, and the hazard evidence
+itself — has to be associated with the claim it modifies, not with the clause it appears in. The
+`PERSISTENCE` group is gone entirely as a result: it existed only to revive a resolved clause, and
+once resolution is claim-scoped there is nothing to revive — an active claim beside a resolved one
+is simply a different claim.
+
+**The §4 research fix is a verb fix, not a stop-word.** Adding `research` to the indirect frame
+would have rejected the family and also deleted *“HVO researchers report lava continues at
+Kilauea”*, which review explicitly asked to preserve. Removing the passive reporting verbs does
+both: a report *about* a hazard is not the hazard, while what the lava does still counts.
+
+**Two defects in my own work, found while fixing theirs, and neither was reported by the suites.**
+The row-satisfaction test had two copies, so the mutation loosening the `allOf` conjunction changed
+only one of them and was scored `MISSED`. Gate 2 had two copies again for the same reason the
+record-wide gate came out in the first place. Both are now single named helpers. **Duplicated
+decisions are the recurring failure mode on this unit** — three times now, a second copy of a
+decision has meant no mutation could prove either copy was load-bearing.
+
+**Six twin fixtures stopped discriminating,** for the same reason five did in the previous round:
+their assertion verb was removed by the research fix, or sat out of reach of its hazard once
+proximity was required. Every one was repaired rather than deleted. That is eleven fixtures across
+two rounds that were passing without testing anything, and in both rounds the suite was green
+throughout.
+
+**A second capture, taken after the changes, confirmed no regression:** 170 items, zero feed
+failures, 15 hazard before and 8 after, seven changed labels all correct rejections, and the single
+remaining locality-only rejection is the recorded bare-`islands` item. The feed had rotated, so the
+item set is not identical to the first capture — this confirms the changes, it does not re-prove
+the first ledger.
+
+**Rulings accepted from review,** recorded so they are not re-litigated: bare `the islands` stays
+unresolved, because H03 and H04 do not permit publisher identity to repair it; the Olana
+preparedness explainer is false under the current contract unless its text asserts a current
+Hawaiʻi impact; and the latent boundary-split anchor issue may remain recorded.
+
+
+### 2026-10-29 — H19–H24 implemented; the H15/H16 capture ledgers
+
+**What the gate is.** Three named assertion groups — hazard onset, protective action, active
+operational consequence — four named disqualifiers — negation, resolution, history and
+preparedness, indirect aftermath — one persistence group that overrides resolution inside a
+clause, and a permanent-feature subtraction so terrain cannot vouch for a closure. Every one is a
+named list with its own mutation, which is what H23 asks for instead of one expression.
+
+**Why per clause.** Five of the contract's six required positives carry resolved or negated
+language. A record-wide veto on `contained`, `lifted` or `no` scores every negative in the
+amendment and deletes an evacuation order that is still in force. The structure is the decision;
+the vocabulary is secondary.
+
+**One deliberate deletion.** The record-wide hazard-evidence gate is gone. A clause-scoped test
+implies it, so keeping both left two checks where neither could be shown to be load-bearing — a
+mutation removing either changed no answer, because the other still rejected the record. Gate 2
+now lives in one named helper, `clauseHazardEvidence`, and the suite asserts on that helper rather
+than on a copy of it.
+
+**Five green mutations were green for the wrong reason.** The gate-2 cases for word boundaries,
+`swell`, `emergency`, `warning` and compound context all survived the new gate: their fixtures
+asserted no event, so loosening the vocabulary changed no answer. Each now has an
+assertion-bearing twin. The suite had been passing because the fixtures had stopped
+discriminating, which is the same failure mode as the PW-106 tests that asserted only
+“does not throw.”
+
+#### H15 ledger — 2026-10-29 capture, five feeds, 170 items, zero feed failures
+
+Old classifier is `b746dd9`. New is this branch. Same decoded pool, same shipped parser. Eight
+labels changed: **14 hazard items before, 8 after.** Titles are recorded as H15 requires; no feed
+body is stored.
+
+| # | Source | Old → new | Title | Contract rationale |
+|---|---|---|---|---|
+| 1 | Star-Advertiser | false → **true** | Evacuation warning issued for Kipahulu District of Haleakala National Park | H04 locality gap the capture proved. A real Maui evacuation warning that passed the hazard and event gates; `haleakala` and `kipahulu` added with provenance. The old classifier dropped it too |
+| 2 | Star-Advertiser | true → false | Letter: Are representatives up to climate policy challenge? | §4 indirect: an opinion letter. No clause asserts an event. This record is why `likely` was kept OUT of the forecast group |
+| 3 | KHON2 | true → false | Team Rubicon focuses on Maui mitigation work amid hurricane season | H21 long-term recovery, plus a season as a background condition. Both fixed and both fixtured separately |
+| 4 | KITV 4 | true → false | Airbnb.org expands emergency housing support for Hawaiʻi disaster survivors | H21 aid administration. No hazard, protective action or active consequence asserted |
+| 5 | KITV 4 | true → false | Kauai Hurricane Lowell Business Recovery Grant Program no longer accepting applications | H21 aid administration, and the grant program is itself closed |
+| 6 | KITV 4 | true → false | Tropical Storm Olana: Why Hawaiʻi should stay prepared, even without a direct hit | **Recorded as ambiguous, not as a clean rejection.** See Outstanding Verification |
+| 7 | KITV 4 | true → false | No tsunami threat to Hawaii after 7.0M earthquake near Bonin Islands, Japan | H20 and H22, live. The only Hawaiʻi impact is expressly denied, so the remote quake cannot borrow the anchor |
+| 8 | KITV 4 | true → false | No tsunami threat to Hawaii after 7.2M earthquake in Vanuatu in Melanesia | As above. Required negative 1 appeared twice in one capture |
+
+**The eight FINAL hazard items,** with the group that qualified each. Seven were retained and one
+was added, which is what 14 → 8 with one addition and seven removals means; an earlier version of
+this line said "eight retained" and that was wrong: a flash flood warning and
+Hawaiʻi Island flood advisory (protective), the Kipahulu evacuation warning (protective), Maui
+evacuations and closures (protective), a large northwest swell expected to hit (onset), flash
+flooding possible for Maui County (onset), six Molokaʻi schools closed due to flooding
+(consequence), Oʻahu shelters open as the islands brace (onset), and shelters on Oʻahu and Maui for
+heavy rain (onset). Every one is current operational information.
+
+#### H16 ledger — the locality-only list, resolved item by item
+
+Three items had hazard evidence and no locality. H16 forbids averaging them, so each is resolved
+as a proved local anchor, a proved non-Hawaiʻi item, or a blocker:
+
+| Item | Resolution |
+|---|---|
+| Tuesday Evening Forecast — monsoon trough brings flood risk **to the islands** | **Proved local, unresolved.** A real flood watch in effect. Named in Outstanding Verification as a pre-existing H04 gap, referred up rather than fixed inside this claim |
+| Newsom signs order protecting Pacific Coast Highway from El Niño storms | **Proved non-Hawaiʻi.** California. Correctly rejected |
+| Melania Trump says she secured a one-city ceasefire for humanitarian aid | **Proved non-Hawaiʻi.** Correctly rejected |
+
+**The absence I committed to reporting as an absence.** Of the four production consequence
+families in the amendment, this capture contained an instance of **one**: aid administration,
+twice, both correctly rejected. It contained **no** litigation item, **no** supplies item and
+**no** tourism or price item. For those three families the capture is **evidence of nothing**, not
+evidence they are handled. The durable claim for all four rests on the deterministic fixtures and
+their mutations, exactly as the contract's evidence-interpretation section says it must.
+
+**Also found, and not a precision story.** Two of the four capture defects were FALSE NEGATIVES:
+real hazard records the implementation dropped. A review that had looked only at what the new
+classifier removed would have scored this capture as a clean six-item precision win and shipped
+both. That is the failure mode H16 exists to prevent, and it is the fourth time on this project
+that review of behaviour, not a green suite, found the defect.
+
+
+### 2026-10-29 — the H19–H24 implementation claimed; #64 absorbed
+
+#64 merged as `b746dd9` and could not record its own merge, so this claim advances the pointer and
+closes the amendment row. The contract row previously carried #63's run beside a pointer that had
+already moved, which is the same pointer/evidence mismatch #60 corrected; it is fixed here rather
+than left for a later sweep.
+
+**What the third gate has to be, and what it must not be.** H23 forbids an opaque replacement
+expression, an age cutoff and a global stop-word list, and the reason is visible in the corpus: six
+of the amendment's own required positives contain resolved or negated language. A record-wide veto
+on `lifted`, `contained` or `no` would score well on the negatives and delete an evacuation order
+that is still in effect. The gate therefore has to be scoped to the clause that carries each claim,
+which is a structural decision, not a vocabulary one.
+
+**Recorded in advance as a known residual, so it is not discovered as a finding later.** Locality
+is taken from any clause that is not a denial, which is what H22 requires: a resolved title's
+anchor may compose with an active summary, a denied local impact may not localize a remote event.
+A record whose only anchor sits inside a denial while a *different* active claim appears in another
+clause — `No tsunami threat to Hawaii; flash flood warning remains in effect` with no second anchor
+— will classify false. The contract's required positive 5 carries `O‘ahu` in its active clause, so
+the corpus does not decide this case. It is recorded as ambiguous for Codex to rule on rather than
+tuned silently in either direction.
+
 
 ### 2026-10-29 — event-aware hazard contract drafted; implementation remains separate
 
