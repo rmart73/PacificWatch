@@ -83,7 +83,7 @@ against the merged Git blob and checked both canonical news endpoints directly.
 | G1 Pro-safe procedure closeout | **#63 merged as `e17acc0`.** Exact-`main` run `40956767354` passed attempt 1 at 450 pure, 669 DOM and 196 of 196 mutations in a 516-second mutation job. The board now distinguishes the reviewed procedure from its unperformed owner action and retains the unpublished-draft gap for a future touch | Closed. No procedure step, dashboard action or remote-branch deletion occurred |
 | Event-aware hazard contract and composition boundary | **#64 merged as `b746dd9` and the composition clarification as #66 in `d020d4e`.** The clarification forbids locality transfer through both repeated lexical subjects and conjunction topology, rewrites positives 2 and 6 so their active claims state `Maui`, and records the Need2Know shelter story and northwest-swell story as conservative recall boundaries. **#65 merged as `4aa2083`.** Exact-`main` run `46109545208` passed attempt 1 at 580 pure, 669 DOM and 240 of 240 mutations. H18 production verification passed and is recorded below | **Closed.** H19–H24 are implemented in production. Two ambiguity and scope observations from the production capture are recorded as observations, not as authorization to widen the classifier |
 | H19–H24 closeout record | **#67 merged as `ce13613`.** Its exact-`main` run passed attempt 1 at 580 pure, 669 DOM and 240 of 240 mutations with 240 verdict lines; the merge changed `AI-HANDOFF.md` only | Closed. H18 carries forward on byte identity; the superseded intermediate-run sweep is not owed |
-| OlaPono custom production hostname | **Observed 2026-11-27 19:55 HST.** Vercel showed `olapono.nechicoa.app` and `pacific-watch.vercel.app` assigned to Production with Valid Configuration; IONOS showed the new CNAME; the custom homepage and both News endpoints loaded successfully | Connected and verified for the observed paths. The generated hostname remains a fallback; no redirect or removal is authorized |
+| OlaPono custom production hostname | **Observed 2026-11-27 19:55 HST and independently rechecked at 20:34 HST.** Vercel showed `olapono.nechicoa.app` and `pacific-watch.vercel.app` assigned to Production with Valid Configuration; IONOS showed the new CNAME; both hosts served the production HTML blob and both News representations successfully | Connected and verified for the observed paths. #68 records the durable two-host guidance and is awaiting the owner's merge decision; no redirect or removal is authorized |
 
 ### Active claims
 
@@ -110,11 +110,18 @@ already-made C12 15-to-20-minute current-state correction in this claim and the 
 application, configuration, test, workflow or external-service change is authorized. The claim may
 self-retire again on the corrected final documentation head after the evidence remains live.
 
+**Completed and retired again on the corrected final documentation head.** The owner page-weight
+deferral and revisit trigger are restored without the obsolete Hobby figures; both live origins are
+in the CORS probe; the stale `LAUNCH-READINESS.md` plan labels are visible in Outstanding
+Verification; and the claim plus PR body name the earlier C12 current-state correction. Claude's
+stronger two-host production observation survives in Current Work and the Handoff Log. Any further
+edit requires another fresh claim.
+
 ## Active Branches
 
 | Agent | Branch | Purpose |
 |---|---|---|
-| Codex | `codex/olapono-domain-documentation` | Reclaimed for the bounded #68 read-only review corrections; no application or external-service change |
+| Codex | `codex/olapono-domain-documentation` | Corrected final documentation head in the accepted self-retirement review window; any further edit requires a reclaim |
 
 `claude/h19-h24-closeout` merged as #67 and `claude/hazard-event-assertion` as #65; neither is in a
 review window. **No remote branch deletion is authorized.**
@@ -240,6 +247,14 @@ thing it describes moves, and writing a correct entry elsewhere does not update 
 performs #28's expected self-close transition immediately after the merge.
 
 ## Outstanding Verification and Decisions
+
+- **`LAUNCH-READINESS.md` still carries two Hobby-plan assertions that are now historical.** Its G1
+  consequence 1 and G5 severity row describe Hobby as current, while the Vercel dashboard was
+  observed reporting **SaaS Pro** on 2026-11-27. #68 does not rewrite that out-of-scope historical
+  report. A separately claimed report reconciliation should distinguish its original 2026-09
+  finding from current plan state. Until then, do not cite either Hobby statement as a current
+  platform fact. G8's page-weight concern remains independent of plan tier and keeps the durable
+  owner deferral and revisit trigger in `AGENTS.md`.
 
 - **H18 production verification PASSED, and what it proves differs by artifact.** Observed
   **2026-11-27 HST (2026-11-28 UTC)** against the canonical production endpoints and GitHub's
@@ -468,6 +483,35 @@ three failed attempts; it is not open and must not be re-raised. Q011 is done: #
   not the merge itself.
 
 ## Handoff Log
+
+### 2026-11-27 — #68 read-only review corrected the durable guidance
+
+Claude reviewed #68 without a claim or edit and found one blocking documentation gap. Removing the
+obsolete Hobby-capacity block had also removed the owner's separate page-weight deferral, leaving a
+live board instruction to preserve guidance that no longer existed. Codex reclaimed the unit in a
+board-only commit before editing, restored the deferral and its public-promotion/disproportionate-
+growth triggers without restoring any obsolete plan limit, and left the historical 113 KB and
+144 KB figures explicitly historical.
+
+Two non-blocking findings were also accepted. The pre-add source probe now checks CORS from both
+live production origins, not only the preferred hostname. The two places in `LAUNCH-READINESS.md`
+that still present Hobby as current are out of this unit's file scope, so Outstanding Verification
+now warns that they are historical and calls for a separately claimed report reconciliation. The
+already-made C12 current-state correction from a 15- to 20-minute ceiling is now named in the claim
+and PR body rather than appearing as an undeclared side correction.
+
+Claude independently observed both production hosts at **2026-11-27 20:34 HST**. Each served the
+203,411-byte HTML blob `38bfbc3555e8ae25815635d6468808f2974ed7f3`, byte-identical to
+`main:index.html`; on each host `/api/news` returned 30 items with no feed errors and
+`/api/news/hazard` returned one `hazard: true` item with no feed errors. The HTML is byte-proven;
+the API keeps H18's deployment-record-plus-behavior evidence boundary because deployed Function
+source is not downloadable. The same review confirmed that `/robots.txt` and `/sitemap.xml` return
+the full 203,411-byte HTML page as `200 text/html`; that SEO routing issue is documented in the
+separate read-only assessment and was not changed by #68.
+
+The corrected documentation head passed 580 pure assertions, 669 DOM assertions and 240 of 240
+local mutation cases. No application, API, test, configuration, workflow, DNS, Vercel or SSL change
+was made by this review correction.
 
 ### 2026-11-27 — OlaPono custom hostname live; #67 reconciled
 

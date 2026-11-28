@@ -285,9 +285,11 @@ one exception and go through `/api/news` (see below), because the outlet RSS fee
 headers. Same reason `protect.genasys.com` (the evacuation-zone alert system HI counties actually
 use) is a link-out only rather than a live feed — it returns HTML with no CORS.
 
-Before adding a source, `curl -H "Origin: https://olapono.nechicoa.app" <url> -D -` and check for
-`Access-Control-Allow-Origin`. If it's there, fetch it from the browser and add the origin to the CSP
-`connect-src`. If it isn't, it needs a serverless function.
+Before adding a source, run both `curl -H "Origin: https://olapono.nechicoa.app" <url> -D -` and
+`curl -H "Origin: https://pacific-watch.vercel.app" <url> -D -`, then check that
+`Access-Control-Allow-Origin` permits both live production origins. If it does, fetch the source
+from the browser and add its origin to the CSP `connect-src`. If it does not, it needs a serverless
+function.
 
 ## Island station mappings
 
@@ -849,6 +851,12 @@ without a separately claimed decision and fresh verification.
 permanent guarantee. Reverify the plan, current limits and firewall inventory before any decision
 that relies on them. The owner-only procedure in `G1-WAF-PUBLICATION-PROCEDURE.md` remains the
 authority for a controlled WAF re-verification.
+
+**Page weight remains an owner-accepted deferral, independent of plan tier.** Deferred by the
+project owner on **2026-09-06** so the product could work before it was optimized; do not re-raise it
+as a current blocker. Revisit it before public promotion of the site, or when a single change adds
+weight out of proportion to what it delivers. The 113 KB baseline and later 144 KB observation in
+`LAUNCH-READINESS.md` are historical measurements, not claims about the current payload.
 
 Browser storage is origin-scoped. Theme and source preferences, and any user-supplied Anthropic key
 stored in `localStorage`, do not migrate automatically between the generated and custom hostnames.
