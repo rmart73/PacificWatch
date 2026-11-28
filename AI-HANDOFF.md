@@ -105,7 +105,8 @@ dependency-free `test/seo-config.test.js` invoked from the `test` script, and di
 mutation cases for every new decision class.
 
 This unit therefore edits `index.html`, `vercel.json`, `package.json`, `test/mutation-check.js`, the
-new test suite, the three new committed crawler/404 resources and this board. It does **not**
+new test suite, the three new committed crawler/404 resources, the new
+`SEO-IMPLEMENTATION-EVIDENCE.md` record and this board. It does **not**
 authorize an application-behavior, API-payload, classifier, feed, cache, WAF, workflow,
 Vercel-settings, DNS, Search Console, certificate, GitHub-rule or remote-branch change, and **no
 remote branch deletion is authorized**. Visible headings and webcam alt text stay out of scope for
