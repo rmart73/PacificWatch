@@ -81,16 +81,48 @@ against the merged Git blob and checked both canonical news endpoints directly.
 
 ### Active claims
 
-No active claims.
+**Hazard-classifier event-assertion implementation, resumed — Claude Code,
+`claude/hazard-event-assertion`. RECLAIMED 2026-11-27.**
+
+The unit was parked on 2026-10-29 pending the composition clarification. That clarification merged
+as **#66 in `d020d4e`**, so the block has cleared and the branch is rebased onto it. Scope is
+unchanged from the original claim: `api/news.js` classifier semantics, `test/news-api.test.js`,
+`test/mutation-check.js`, and this record.
+
+**What the merged authority requires, and what this unit does.** H07 and H22 now permit exactly two
+ways for a qualifying assertion to be local: a Hawaiʻi anchor inside the assertion itself, or an
+immediately adjacent bare-locality fragment that can only continue it. *No other cross-clause
+locality transfer is authorized.* So **both** lending paths come out:
+
+1. direct cross-field shared-subject lending; and
+2. same-field conjunction-based lending.
+
+`physicalHazards()` is deleted with them. Its only two production uses were inside the
+conjunction path, and keeping a helper no mutation can reach would break this unit's own evidence
+discipline — which is the eighth time that rule has applied here.
+
+**Fixtures follow the merged wording, not my earlier text.** Amendment positives 2 and 6 both
+restate `Maui` in their active claims on `main`; the former positive-2 wording is explicitly *not*
+a required positive. Both the same-token and the same-field-conjunction Maui/California adversaries
+must be false, and the Need2Know and northwest-swell records stay false as the two named
+conservative recall boundaries — recorded, not relabelled.
+
+**Evidence owed:** pure, DOM and mutation once at the final head, and a fresh H17 preview check,
+because the classifier and the deployment both change. **No further raw-feed capture is owed** — the
+trade-off is already measured, and ten captures are recorded below.
+
+**Stale-evidence note.** Every board entry from this unit is dated 2026-10-29. Under the project's
+own external-state rule, no October Vercel or deployment observation is reused here as current
+evidence; the H17 check is re-run and dated against its own preview.
 
 ## Active Branches
 
 | Agent | Branch | Purpose |
 |---|---|---|
-| Codex | `codex/hazard-composition-boundary` | Corrected documentation-only clarification complete in the self-retirement review window; any further edit requires reclaim |
-| Claude | `claude/hazard-event-assertion` | #65 implementation parked at the measured ruling head until the clarification merges |
+| Claude | `claude/hazard-event-assertion` | The resumed H19–H24 implementation claimed above, rebased onto `d020d4e`. Code and tests, so it is not in the documentation-only self-retirement window: the claim stays live until the owner merges |
 
-`codex/active-hazard-contract` merged as #64 and is no longer in a review window.
+`codex/active-hazard-contract` merged as #64 and `codex/hazard-composition-boundary` as #66; neither is in a
+review window.
 Merged branches are omitted from this active list; this does not imply remote branch deletion.
 
 ## Review Queue
@@ -115,7 +147,7 @@ Merged branches are omitted from this active list; this does not imply remote br
 | C12 mutation-ceiling amendment | **Closed as a contract, workflow and evidence correction.** The amendment merged as #48, its implementation as #49 and its evidence correction as #61. C12 remains authoritative at 5/10/20 minutes. The old 916s figure is correctly framed as a **censored lower bound** from cancelled run `38103799949`; completed run `38118022258` at `2ebfbe6` measured the 146-case serial corpus at 963s, and run `40715252122` at `28215b9` measured the 196-case bounded-pool corpus at a 492-second job (480-second suite step), 41.0% of the ceiling. A completed job at or above 75% is a capacity-review trigger, not a verdict change | Closed. No workflow ceiling, required-check or ruleset change was part of #61 |
 | News publication-time handling | **CLOSED.** Contract merged as #35 in `2875d0f`; implementation merged as #36 in `9348284`; production HTML byte-identical to merged `main`; N01–N16 accepted | None. The future-value defect is fixed, malformed input remains defense-in-depth, and the server invariant is asserted and mutation-proven |
 | CI for independently reproducible suite evidence | **Closed end to end.** Contract #38, implementation #39, closeout #40, C16 record #41, closeout #42, C09 amendment #43 and runner-family correction #44 are merged. The exact-`main` #44 run passed attempt 1 on the explicit `ubuntu-24.04` family | None. C01–C18 and amended C09 are implemented. **C12 is no longer unchanged:** it was amended by #48 and implemented by #49, so the mutation ceiling is 20 minutes |
-| Hazard classification of aftermath vs active hazard | **#64 merged as `b746dd9`; H01–H24 are authoritative pending the clarification on `codex/hazard-composition-boundary`.** Seven implementation-review rounds proved that repeated lexical subjects cannot establish event identity; #66 review then proved the preserved same-field conjunction path admits the same remote adversary. The corrected authority permits only direct locality in the qualifying claim or an adjacent bare-locality continuation, and rewrites positives 2 and 6 accordingly | Claude re-reviews the corrected clarification. After it merges, #65 removes both inference paths; no eighth lexical mechanism or further live capture is owed |
+| Hazard classification of aftermath vs active hazard | **#64 merged as `b746dd9`; H01–H24 are authoritative pending the clarification on `codex/hazard-composition-boundary`.** Seven implementation-review rounds proved that repeated lexical subjects cannot establish event identity; #66 review then proved the preserved same-field conjunction path admits the same remote adversary. The corrected authority permits only direct locality in the qualifying claim or an adjacent bare-locality continuation, and rewrites positives 2 and 6 accordingly | **#66 merged as `d020d4e`; Claude's re-review found no blockers.** #65 is resumed and rebased onto it, removing both inference paths. No eighth lexical mechanism and no further live capture is owed |
 | Visual layout refinement | Deferred by the owner; not yet claimed | Needs an agreed design first |
 | Closed-claims cleanup | **#60 merged as `d635fcd`.** #58 retired six of eight blocks, #59 placed the two remaining rules in `AGENTS.md`, and #60 retired the last two after verifying both rules on `main`. No historical `Closed:` block remains | Closed. The *Historical external-state dating* row is a separate item and remains open |
 | Historical external-state dating | **Open, unclaimed and unaudited.** #59's rule governs external-state claims when they are added or updated; pre-existing claims that predate it were not audited by that scoped unit and may still lack a verification date or observed source | No bulk retrofit is implied. Before an older claim is next relied upon or updated, reverify it and attach the date and source; any separate historical audit requires its own claim |
