@@ -84,8 +84,26 @@ against the merged Git blob and checked both canonical news endpoints directly.
 | Event-aware hazard contract and composition boundary | **#64 merged as `b746dd9` and the composition clarification as #66 in `d020d4e`.** The clarification forbids locality transfer through both repeated lexical subjects and conjunction topology, rewrites positives 2 and 6 so their active claims state `Maui`, and records the Need2Know shelter story and northwest-swell story as conservative recall boundaries. **#65 merged as `4aa2083`.** Exact-`main` run `46109545208` passed attempt 1 at 580 pure, 669 DOM and 240 of 240 mutations. H18 production verification passed and is recorded below | **Closed.** H19–H24 are implemented in production. Two ambiguity and scope observations from the production capture are recorded as observations, not as authorization to widen the classifier |
 | H19–H24 closeout record | **#67 merged as `ce13613`.** Its exact-`main` run passed attempt 1 at 580 pure, 669 DOM and 240 of 240 mutations with 240 verdict lines; the merge changed `AI-HANDOFF.md` only | Closed. H18 carries forward on byte identity; the superseded intermediate-run sweep is not owed |
 | OlaPono custom production hostname | **Observed 2026-11-27 19:55 HST and independently rechecked at 20:34 HST.** Vercel showed `olapono.nechicoa.app` and `pacific-watch.vercel.app` assigned to Production with Valid Configuration; IONOS showed the new CNAME; both hosts served the production HTML blob and both News representations successfully | Connected and verified for the observed paths. #68 records the durable two-host guidance and is awaiting the owner's merge decision; no redirect or removal is authorized |
+| SEO technical-indexing acceptance contract | Owner authorized the contract start on **2026-11-28 HST** after Codex and Claude settled the routing, canonical, crawler-resource, API-noindex, copy, testing and live-evidence boundary | Codex owns the contract on `codex/seo-technical-indexing-contract`; Claude reviews it read-only, then claims implementation only after the contract settles |
 
 ### Active claims
+
+**SEO technical-indexing acceptance contract — ChatGPT Codex,
+`codex/seo-technical-indexing-contract`. CLAIMED 2026-11-28 (Hawaiʻi time).**
+
+Documentation-only scope: create the authoritative acceptance contract for canonical identity,
+unknown-path 404 behavior, `robots.txt`, `sitemap.xml`, API-only `X-Robots-Tag`, title and description,
+dependency-free structural tests, discriminating mutation coverage, and before/preview/post-merge
+HTTP evidence. Preserve the agreed boundary that visible headings and webcam alt text are a later
+accessibility unit. Record Claude's user-relayed 2026-11-28 two-host, ten-path production baseline
+as dated external evidence, not as Codex's direct observation. While touching the current board,
+reconcile #68's merge, exact-`main` run, branch-table state and the distinct 19:55/20:34 HST
+observations already queued for the next claimed board reconciliation.
+
+This branch may edit only `AI-HANDOFF.md` and the new contract document. It does not authorize an
+application, API, test, package, workflow, `vercel.json`, Vercel, DNS, Search Console, SSL-product,
+GitHub-rule or remote-branch change. No remote branch deletion is authorized. Claude reviews the
+contract read-only; implementation requires its own later claim after the contract is settled.
 
 **OlaPono custom-domain documentation and #67 reconciliation — ChatGPT Codex,
 `codex/olapono-domain-documentation`. CLAIMED 2026-11-27 (Hawaiʻi time).**
@@ -121,6 +139,7 @@ edit requires another fresh claim.
 
 | Agent | Branch | Purpose |
 |---|---|---|
+| Codex | `codex/seo-technical-indexing-contract` | Authoritative documentation-only contract; Claude reviews read-only before any implementation claim |
 | Codex | `codex/olapono-domain-documentation` | Corrected final documentation head in the accepted self-retirement review window; any further edit requires a reclaim |
 
 `claude/h19-h24-closeout` merged as #67 and `claude/hazard-event-assertion` as #65; neither is in a
