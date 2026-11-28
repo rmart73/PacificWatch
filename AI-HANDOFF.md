@@ -8,9 +8,10 @@ That archive is historical evidence, not an active claim board.
 
 ## Current Work
 
-Updated **2026-11-27, Hawaiʻi time**. GitHub PR state, the Vercel Domains dashboard, IONOS DNS and
-the three canonical custom-domain paths were checked at that date. External state is recorded as
-the dated observation it is, not as a permanent guarantee.
+Updated **2026-11-28, Hawaiʻi time**. GitHub PR state and the user-relayed two-host, ten-path
+production baseline were checked at that date; the Vercel Domains dashboard, IONOS DNS and initial
+custom-domain browser paths were checked on 2026-11-27 as attributed below. External state is
+recorded as the dated observation it is, not as a permanent guarantee.
 
 Production observations below are
 attributed to the user-relayed Claude report, except the #21 deploy check, the **#26 closeout
@@ -83,7 +84,8 @@ against the merged Git blob and checked both canonical news endpoints directly.
 | G1 Pro-safe procedure closeout | **#63 merged as `e17acc0`.** Exact-`main` run `40956767354` passed attempt 1 at 450 pure, 669 DOM and 196 of 196 mutations in a 516-second mutation job. The board now distinguishes the reviewed procedure from its unperformed owner action and retains the unpublished-draft gap for a future touch | Closed. No procedure step, dashboard action or remote-branch deletion occurred |
 | Event-aware hazard contract and composition boundary | **#64 merged as `b746dd9` and the composition clarification as #66 in `d020d4e`.** The clarification forbids locality transfer through both repeated lexical subjects and conjunction topology, rewrites positives 2 and 6 so their active claims state `Maui`, and records the Need2Know shelter story and northwest-swell story as conservative recall boundaries. **#65 merged as `4aa2083`.** Exact-`main` run `46109545208` passed attempt 1 at 580 pure, 669 DOM and 240 of 240 mutations. H18 production verification passed and is recorded below | **Closed.** H19–H24 are implemented in production. Two ambiguity and scope observations from the production capture are recorded as observations, not as authorization to widen the classifier |
 | H19–H24 closeout record | **#67 merged as `ce13613`.** Its exact-`main` run passed attempt 1 at 580 pure, 669 DOM and 240 of 240 mutations with 240 verdict lines; the merge changed `AI-HANDOFF.md` only | Closed. H18 carries forward on byte identity; the superseded intermediate-run sweep is not owed |
-| OlaPono custom production hostname | **Observed 2026-11-27 19:55 HST and independently rechecked at 20:34 HST.** Vercel showed `olapono.nechicoa.app` and `pacific-watch.vercel.app` assigned to Production with Valid Configuration; IONOS showed the new CNAME; both hosts served the production HTML blob and both News representations successfully | Connected and verified for the observed paths. #68 records the durable two-host guidance and is awaiting the owner's merge decision; no redirect or removal is authorized |
+| OlaPono custom production hostname | **Observed 2026-11-27 19:55 HST through the owner's browser.** Vercel showed `olapono.nechicoa.app` and `pacific-watch.vercel.app` assigned to Production with Valid Configuration; IONOS showed the new CNAME; the custom homepage and both News representations loaded successfully | Connected and verified for those observed surfaces. The generated hostname remains a fallback; no redirect or removal is authorized |
+| Custom-domain documentation and independent two-host verification | **#68 merged as `7ad636f`.** Exact-`main` run `46120681854` passed attempt 1 at 580 pure, 669 DOM and 240 of 240 mutations with 240 verdict lines in a 521-second mutation job. Separately, Claude observed both hosts at **2026-11-27 20:34 HST** serving the production HTML blob and both News representations | Closed. The two observation scopes stay distinct; the merge changed markdown only and H18 carries forward |
 | SEO technical-indexing acceptance contract | Owner authorized the contract start on **2026-11-28 HST** after Codex and Claude settled the routing, canonical, crawler-resource, API-noindex, copy, testing and live-evidence boundary | Codex owns the contract on `codex/seo-technical-indexing-contract`; Claude reviews it read-only, then claims implementation only after the contract settles |
 
 ### Active claims
@@ -105,45 +107,15 @@ application, API, test, package, workflow, `vercel.json`, Vercel, DNS, Search Co
 GitHub-rule or remote-branch change. No remote branch deletion is authorized. Claude reviews the
 contract read-only; implementation requires its own later claim after the contract is settled.
 
-**OlaPono custom-domain documentation and #67 reconciliation — ChatGPT Codex,
-`codex/olapono-domain-documentation`. CLAIMED 2026-11-27 (Hawaiʻi time).**
-
-Documentation-only scope: `AI-HANDOFF.md`, `AGENTS.md` and
-`G1-WAF-PUBLICATION-PROCEDURE.md`. Record the owner-created
-`olapono.nechicoa.app` production hostname from the dated Vercel, IONOS and live-endpoint
-observations; make current operational examples use that hostname while retaining
-`pacific-watch.vercel.app` as the generated fallback; reconcile #67's merge and exact-`main`
-verdict; and retire the superseded twelve-run carry-forward row under Codex's accepted ruling.
-
-No application, API, test, contract, workflow, GitHub rule, Vercel setting, DNS record or remote
-branch is changed by this unit. Historical evidence keeps the hostname it actually observed;
-there is no bulk rewrite. The claim may self-retire on its final documentation head after the
-current authorities are consistent and the evidence remains live.
-
-**RECLAIMED 2026-11-27 20:45 HST after Claude's read-only review.** Narrow review-correction scope:
-restore the durable owner deferral for page weight without restoring superseded Hobby limits; make
-the pre-add CORS probe exercise both live production origins; record the stale Hobby assertions in
-`LAUNCH-READINESS.md` as outstanding rather than editing that out-of-scope report; and name the
-already-made C12 15-to-20-minute current-state correction in this claim and the PR body. No
-application, configuration, test, workflow or external-service change is authorized. The claim may
-self-retire again on the corrected final documentation head after the evidence remains live.
-
-**Completed and retired again on the corrected final documentation head.** The owner page-weight
-deferral and revisit trigger are restored without the obsolete Hobby figures; both live origins are
-in the CORS probe; the stale `LAUNCH-READINESS.md` plan labels are visible in Outstanding
-Verification; and the claim plus PR body name the earlier C12 current-state correction. Claude's
-stronger two-host production observation survives in Current Work and the Handoff Log. Any further
-edit requires another fresh claim.
-
 ## Active Branches
 
 | Agent | Branch | Purpose |
 |---|---|---|
 | Codex | `codex/seo-technical-indexing-contract` | Authoritative documentation-only contract; Claude reviews read-only before any implementation claim |
-| Codex | `codex/olapono-domain-documentation` | Corrected final documentation head in the accepted self-retirement review window; any further edit requires a reclaim |
 
-`claude/h19-h24-closeout` merged as #67 and `claude/hazard-event-assertion` as #65; neither is in a
-review window. **No remote branch deletion is authorized.**
+`codex/olapono-domain-documentation` merged as #68, `claude/h19-h24-closeout` as #67 and
+`claude/hazard-event-assertion` as #65; none is in a review window. **No remote branch deletion is
+authorized.**
 
 `codex/active-hazard-contract` merged as #64 and `codex/hazard-composition-boundary` as #66; neither is in a
 review window.
@@ -163,6 +135,7 @@ Merged branches are omitted from this active list; this does not imply remote br
 | G1 abuse/cost bounding implementation | **CLOSED.** #26 merged as `9e2cfec` and verified in production; G01–G18 accepted | None. G03 confirmed against production traffic |
 | G1 owner-only WAF procedure after the Pro upgrade | **#62 merged as `45fb2e4`; review closed with no defects.** Revision 7 retains the separate preview-only rule, recognizes both production hostnames and makes the isolation gate exercise both. Phase 0 still re-derives plan, rule inventory, preview and protection scope before any external action | Closed as documentation. The procedure has not been executed; the 2026-11-27 domain and plan observation did not inspect the firewall inventory. Execution requires fresh owner authorization |
 | G1 unpublished temporary-rule draft cleanup | **Closed in Revision 7.** Abort now discards an unpublished temporary-rule change and verifies it is absent from both inventory and pending changes; it never publishes a draft merely to remove it | Documentation only. No dashboard action or WAF re-verification occurred |
+| SEO technical-indexing acceptance contract | **Drafted under the active Codex claim.** It defines SEO01–SEO25 across canonical identity, crawler resources, genuine 404s, API-only `noindex`, metadata, dependency-free structural tests, mutation proof and live platform evidence | Claude reviews read-only. No implementation claim starts until the contract is settled and merged |
 | Hazard classifier false positives | **CLOSED at H01–H18.** Contract merged as #32, implementation as #33 in `afff98b`, production verified, and the Nolo noise is gone. The separate aftermath/consequence distinction is now specified by the H19–H24 amendment below | None for H01–H18; do not conflate the accepted implementation with the proposed event-assertion change |
 | Hazard-classifier closeout record | #34 merged in `77ed33c`; documentation-only deploy independently verified | Closed |
 | Deleted merged remote branch vs the AGENTS convention | #45 merged in `a14d31f`; the durable `AGENTS.md` rule requires captured immutable IDs and accepts direct ancestry, merged-PR ancestry across the squash boundary, or exact historical tree equality | Closed. **No deletion authorized** |
@@ -176,9 +149,10 @@ Merged branches are omitted from this active list; this does not imply remote br
 | Closed-claims cleanup | **#60 merged as `d635fcd`.** #58 retired six of eight blocks, #59 placed the two remaining rules in `AGENTS.md`, and #60 retired the last two after verifying both rules on `main`. No historical `Closed:` block remains | Closed. The *Historical external-state dating* row is a separate item and remains open |
 | Historical external-state dating | **Open, unclaimed and unaudited.** #59's rule governs external-state claims when they are added or updated; pre-existing claims that predate it were not audited by that scoped unit and may still lack a verification date or observed source | No bulk retrofit is implied. Before an older claim is next relied upon or updated, reverify it and attach the date and source; any separate historical audit requires its own claim |
 
-**`main` is merged through #67.** Its exact-`main` run `46112324933` passed attempt 1 at head
-`ce13613` with 580 pure, 669 DOM and 240 of 240 mutations, 240 verdict lines and a 493-second
-mutation job. The merge changed `AI-HANDOFF.md` only, so H18 carries forward unchanged.
+**`main` is merged through #68 as `7ad636f`.** Exact-`main` run `46120681854` passed attempt 1
+with 580 pure, 669 DOM and 240 of 240 mutations, 240 verdict lines and a 521-second mutation job
+(43.4% of C12's 20-minute ceiling). The merge changed only `AGENTS.md`, `AI-HANDOFF.md` and
+`G1-WAF-PUBLICATION-PROCEDURE.md`; no non-Markdown path changed, so H18 carries forward unchanged.
 
 **`main` was previously merged through #65.** Its exact-`main` run `46109545208` passed attempt 1
 at head `4aa2083` with 580 pure, 669 DOM and 240 of 240 mutations in a 503-second mutation job.
@@ -502,6 +476,39 @@ three failed attempts; it is not open and must not be re-raised. Q011 is done: #
   not the merge itself.
 
 ## Handoff Log
+
+### 2026-11-28 — technical-indexing contract claimed; #68 closed forward
+
+The owner authorized Codex to start the SEO technical-indexing contract after the read-only audit
+and the Codex/Claude ruling exchange settled the unit boundary. Claim commit `6e92fe5` was published
+before the contract file existed. The contract is documentation-only; Claude reviews it read-only,
+then claims implementation separately only after the contract settles and merges.
+
+The contract records Claude's user-relayed **2026-11-28 HST** production baseline across both
+hostnames and ten paths. Sixteen of twenty responses were the same 203,411-byte application shell:
+`/`, `/index.html`, both missing crawler-resource paths and four unknown probe paths on each host all
+returned `200 text/html`. The four API responses were JSON, and `X-Robots-Tag` was absent on all
+twenty responses. The six paths per host that should stop serving the shell transferred 1,220,466
+bytes per host, 2,440,932 across both. That is search, transfer-cost and abuse-surface evidence,
+**not G1 credit**, because the static probes do not invoke `/api/news` or fan out upstream.
+
+Two apparent preservation requirements were corrected while writing the contract. A broad HTML
+rewrite's literal `/api/` negative lookahead is not load-bearing once the broad rewrite is removed;
+the contract protects the semantic result instead: neither API path nor an arbitrary unknown path
+may be rewritten to the app. And the existing mutation cases `bare trailing ? allowed through
+again` and `405 made cacheable` mutate `api/news.js`, not `vercel.json`; the implementation must add
+direct config assertions and mutations rather than credit those handler cases for edge routing.
+
+The same board touch closes #68 forward. #68 squash-merged as `7ad636f` at 2026-11-27 21:19:37
+HST. Exact-`main` run `46120681854`, attempt 1, passed at 580 pure, 669 DOM and 240 of 240 mutations
+with 240 verdict lines; the mutation job used 521 seconds, 43.4% of C12. Deployment `8126131651`
+reported success. The merge changed only the three claimed Markdown files. The branch remains
+retained at `6eea973`; no deletion was authorized.
+
+The custom-domain evidence is no longer flattened. The **19:55 HST** observation is the owner's
+browser plus Vercel/IONOS dashboard state and the custom-host paths. Claude's independent
+**20:34 HST** observation is the two-host blob and endpoint comparison. Both are historical facts
+from their named sources, not interchangeable proof.
 
 ### 2026-11-27 — #68 read-only review corrected the durable guidance
 
