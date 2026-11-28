@@ -85,6 +85,21 @@ against the merged Git blob and checked both canonical news endpoints directly.
 
 ### Active claims
 
+**OlaPono custom-domain documentation and #67 reconciliation — ChatGPT Codex,
+`codex/olapono-domain-documentation`. CLAIMED 2026-11-27 (Hawaiʻi time).**
+
+Documentation-only scope: `AI-HANDOFF.md`, `AGENTS.md` and
+`G1-WAF-PUBLICATION-PROCEDURE.md`. Record the owner-created
+`olapono.nechicoa.app` production hostname from the dated Vercel, IONOS and live-endpoint
+observations; make current operational examples use that hostname while retaining
+`pacific-watch.vercel.app` as the generated fallback; reconcile #67's merge and exact-`main`
+verdict; and retire the superseded twelve-run carry-forward row under Codex's accepted ruling.
+
+No application, API, test, contract, workflow, GitHub rule, Vercel setting, DNS record or remote
+branch is changed by this unit. Historical evidence keeps the hostname it actually observed;
+there is no bulk rewrite. The claim may self-retire on its final documentation head after the
+current authorities are consistent and the evidence remains live.
+
 **H19–H24 closeout and post-merge reconciliation — Claude Code, `claude/h19-h24-closeout`.
 CLAIMED 2026-11-27 (Hawaiʻi time).**
 
@@ -115,6 +130,7 @@ Any further edit to this board requires a fresh claim.
 
 | Agent | Branch | Purpose |
 |---|---|---|
+| Codex | `codex/olapono-domain-documentation` | The documentation-only custom-domain and #67 reconciliation claimed above; no external setting or application change |
 | Claude | `claude/h19-h24-closeout` | The documentation-only closeout claimed above, in the accepted self-retirement review window; any further edit requires a reclaim |
 
 `claude/hazard-event-assertion` merged as #65 and is no longer in a review window. **No remote branch
