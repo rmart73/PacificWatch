@@ -8,9 +8,9 @@ That archive is historical evidence, not an active claim board.
 
 ## Current Work
 
-Updated **2026-11-27, Hawaiʻi time**. PR state was checked through GitHub at that date. The
-preceding reconciliation was 2026-10-29, and two statements survived it that the resumed claim
-below contradicted — they are corrected in this pass.
+Updated **2026-11-27, Hawaiʻi time**. GitHub PR state, the Vercel Domains dashboard, IONOS DNS and
+the three canonical custom-domain paths were checked at that date. External state is recorded as
+the dated observation it is, not as a permanent guarantee.
 
 Production observations below are
 attributed to the user-relayed Claude report, except the #21 deploy check, the **#26 closeout
@@ -68,7 +68,7 @@ against the merged Git blob and checked both canonical news endpoints directly.
 | October 9 Phase 1 engineering brief | #46 merged; the brief is preserved on `main` as the shared authority for PW-101 through PW-106 | Closed. Implementation proceeds unit by unit under separate claims |
 | October Phase 1 PW-101/PW-102 — alert navigation and source links | **#47 merged as `93afdee`.** Exact-`main` run passed attempt 1 at 425 pure, 549 DOM and 157 of 157 mutations, and production serves the merged HTML blob. Two read-only review rounds found four defects, all in behaviour rather than in the one-line-per-fix diffs | Closed. Browser rows remain `NOT TESTED` |
 | October Phase 1 PW-106 — consolidated validation | **#54 merged as `97e610f`.** Exact-`main` run passed attempt 1 at 450 pure, 661 DOM and 192 of 192 mutations; production serves the merged HTML blob | Closed. The browser matrix remains explicitly incomplete as recorded below |
-| OlaPono product rename | **#55 merged as `1263545`.** PR head `8000530` passed attempt 1 at 450 pure, 669 DOM and 196 of 196 mutations; the exact-`main` run passed all three jobs and production is byte-identical to the merged blob. Desktop and 390px checks found no clipping, wrapping or layout regression | Closed. `nechicoa.app` remains reserved and unconnected; historical and infrastructure identifiers were deliberately left alone |
+| OlaPono product rename | **#55 merged as `1263545`.** PR head `8000530` passed attempt 1 at 450 pure, 669 DOM and 196 of 196 mutations; the exact-`main` run passed all three jobs and production is byte-identical to the merged blob. Desktop and 390px checks found no clipping, wrapping or layout regression | Closed. The later custom-domain connection is recorded separately; historical and infrastructure identifiers remain unchanged |
 | Durable claim-retirement rule | **#57 merged as `51878da`.** Exact-`main` run `40735446185` passed attempt 1 at 450 pure, 669 DOM and 196 of 196 mutations. The rule now treats retiring a claim as a content change, names the Review Queue and Outstanding Verification as the live homes for unresolved material, and limits self-retirement to documentation-only units | Closed. Claude's read-only review raised two completeness findings, both implemented before merge |
 | Closed-claims cleanup | **#60 merged as `d635fcd`.** #58 retired six of eight blocks after verifying every unique item survives in its authority, #59 placed the two missing rules in `AGENTS.md`, and #60 retired the final two. Exact-`main` run `40911418550` passed attempt 1 at 450 pure, 669 DOM and 196 of 196 mutations in a 516-second mutation job | Closed. Active claims now contains no historical `Closed:` blocks. The *Historical external-state dating* row remains a separate open item |
 | Durable working rules follow-through | **#59 merged as `8db47f3`.** Exact-`main` run `40822299845` passed attempt 1 at 450 pure, 669 DOM and 196 of 196 mutations. Three rules are now in `AGENTS.md`: ownership is not transferred by working on another agent's branch, security reports separate evidence from inference, and external-state claims carry their verification date and source | Closed. Claude's read-only review passed the rules and raised one non-blocking gap, which was corrected before merge |
@@ -82,43 +82,49 @@ against the merged Git blob and checked both canonical news endpoints directly.
 | G1 Pro-safe owner WAF procedure | **#62 merged as `45fb2e4`.** Exact-`main` run `40950076631` passed attempt 1 at 450 pure, 669 DOM and 196 of 196 mutations in a 492-second mutation job. Revision 6 uses a separately created and removed preview-only rule and never edits production | Closed as a reviewed procedure. It was not executed, no dashboard state was verified, and the owner-only re-verification remains outstanding below |
 | G1 Pro-safe procedure closeout | **#63 merged as `e17acc0`.** Exact-`main` run `40956767354` passed attempt 1 at 450 pure, 669 DOM and 196 of 196 mutations in a 516-second mutation job. The board now distinguishes the reviewed procedure from its unperformed owner action and retains the unpublished-draft gap for a future touch | Closed. No procedure step, dashboard action or remote-branch deletion occurred |
 | Event-aware hazard contract and composition boundary | **#64 merged as `b746dd9` and the composition clarification as #66 in `d020d4e`.** The clarification forbids locality transfer through both repeated lexical subjects and conjunction topology, rewrites positives 2 and 6 so their active claims state `Maui`, and records the Need2Know shelter story and northwest-swell story as conservative recall boundaries. **#65 merged as `4aa2083`.** Exact-`main` run `46109545208` passed attempt 1 at 580 pure, 669 DOM and 240 of 240 mutations. H18 production verification passed and is recorded below | **Closed.** H19–H24 are implemented in production. Two ambiguity and scope observations from the production capture are recorded as observations, not as authorization to widen the classifier |
+| H19–H24 closeout record | **#67 merged as `ce13613`.** Its exact-`main` run passed attempt 1 at 580 pure, 669 DOM and 240 of 240 mutations with 240 verdict lines; the merge changed `AI-HANDOFF.md` only | Closed. H18 carries forward on byte identity; the superseded intermediate-run sweep is not owed |
+| OlaPono custom production hostname | **Observed 2026-11-27 19:55 HST and independently rechecked at 20:34 HST.** Vercel showed `olapono.nechicoa.app` and `pacific-watch.vercel.app` assigned to Production with Valid Configuration; IONOS showed the new CNAME; both hosts served the production HTML blob and both News representations successfully | Connected and verified for the observed paths. #68 records the durable two-host guidance and is awaiting the owner's merge decision; no redirect or removal is authorized |
 
 ### Active claims
 
-**H19–H24 closeout and post-merge reconciliation — Claude Code, `claude/h19-h24-closeout`.
-CLAIMED 2026-11-27 (Hawaiʻi time).**
+**OlaPono custom-domain documentation and #67 reconciliation — ChatGPT Codex,
+`codex/olapono-domain-documentation`. CLAIMED 2026-11-27 (Hawaiʻi time).**
 
-Documentation-only: `AI-HANDOFF.md` and nothing else. #65 merged as `4aa2083`, so this unit records
-what the merged PR could not record about itself and then retires the implementation claim below.
+Documentation-only scope: `AI-HANDOFF.md`, `AGENTS.md` and
+`G1-WAF-PUBLICATION-PROCEDURE.md`. Record the owner-created
+`olapono.nechicoa.app` production hostname from the dated Vercel, IONOS and live-endpoint
+observations; make current operational examples use that hostname while retaining
+`pacific-watch.vercel.app` as the generated fallback; reconcile #67's merge and exact-`main`
+verdict; and retire the superseded twelve-run carry-forward row under Codex's accepted ruling.
 
-**What it records:** the merge and its exact-`main` verdict; the H18 production verification, with
-the evidence/inference boundary kept intact; the two ambiguity and scope observations the
-production capture produced; and a decision about the twelve-run carry-forward, which is flagged
-for Codex rather than closed unilaterally.
+No application, API, test, contract, workflow, GitHub rule, Vercel setting, DNS record or remote
+branch is changed by this unit. Historical evidence keeps the hostname it actually observed;
+there is no bulk rewrite. The claim may self-retire on its final documentation head after the
+current authorities are consistent and the evidence remains live.
 
-**What it does not do:** touch `api/`, `test/`, the contract, the workflow or any Vercel setting;
-widen the classifier for either observed family; or delete a remote branch.
+**RECLAIMED 2026-11-27 20:45 HST after Claude's read-only review.** Narrow review-correction scope:
+restore the durable owner deferral for page weight without restoring superseded Hobby limits; make
+the pre-add CORS probe exercise both live production origins; record the stale Hobby assertions in
+`LAUNCH-READINESS.md` as outstanding rather than editing that out-of-scope report; and name the
+already-made C12 15-to-20-minute current-state correction in this claim and the PR body. No
+application, configuration, test, workflow or external-service change is authorized. The claim may
+self-retire again on the corrected final documentation head after the evidence remains live.
 
-Both this claim and the implementation claim it supersedes are retired below, on this unit's
-final head, which the documentation-only rule permits.
-
-**Both claims are retired on this unit's final documentation head.** The implementation claim is
-retired because #65 merged as `4aa2083` and its evidence is preserved above: the exact-`main`
-verdict, the H18 record with its evidence boundary, and the two observations. This closeout claim
-retires with it, which the documentation-only rule permits. **Nothing unresolved was retired** —
-the Pūpūkea vocabulary question, the fuel-spill scope question and the twelve-run carry-forward are
-all live in Outstanding Verification, which is where unresolved material belongs.
-
-Any further edit to this board requires a fresh claim.
+**Completed and retired again on the corrected final documentation head.** The owner page-weight
+deferral and revisit trigger are restored without the obsolete Hobby figures; both live origins are
+in the CORS probe; the stale `LAUNCH-READINESS.md` plan labels are visible in Outstanding
+Verification; and the claim plus PR body name the earlier C12 current-state correction. Claude's
+stronger two-host production observation survives in Current Work and the Handoff Log. Any further
+edit requires another fresh claim.
 
 ## Active Branches
 
 | Agent | Branch | Purpose |
 |---|---|---|
-| Claude | `claude/h19-h24-closeout` | The documentation-only closeout claimed above, in the accepted self-retirement review window; any further edit requires a reclaim |
+| Codex | `codex/olapono-domain-documentation` | Corrected final documentation head in the accepted self-retirement review window; any further edit requires a reclaim |
 
-`claude/hazard-event-assertion` merged as #65 and is no longer in a review window. **No remote branch
-deletion is authorized.**
+`claude/h19-h24-closeout` merged as #67 and `claude/hazard-event-assertion` as #65; neither is in a
+review window. **No remote branch deletion is authorized.**
 
 `codex/active-hazard-contract` merged as #64 and `codex/hazard-composition-boundary` as #66; neither is in a
 review window.
@@ -136,8 +142,8 @@ Merged branches are omitted from this active list; this does not imply remote br
 | Stage 3 closeout record | #31 merged in `565f686`; documentation-only deploy independently verified | Closed |
 | Observation-truthfulness contract (Q007, Q008) | Merged as #23 in `a3f9897`; re-reviewed with all three findings resolved | Closed; the contract is authoritative |
 | G1 abuse/cost bounding implementation | **CLOSED.** #26 merged as `9e2cfec` and verified in production; G01–G18 accepted | None. G03 confirmed against production traffic |
-| G1 owner-only WAF procedure after the Pro upgrade | **#62 merged as `45fb2e4`; review closed with no defects.** Revision 6 replaces the Hobby-era in-place production-rule edit with a separately created and removed preview-only rule. Phase 0 dates and captures the actual plan, rule inventory, preview and protection scope before any external action | Closed as documentation. The procedure has not been executed and current dashboard state remains unverified; execution requires fresh owner authorization |
-| G1 unpublished temporary-rule draft cleanup | **Open, low-severity future-touch clarification.** Revision 6 removes a published temporary rule on every exit, but a rule created and abandoned before Publish could remain as an unenforcing draft and trigger a confusing leftover-rule stop in a later Phase 0 | When the procedure is next edited, explicitly discard an unpublished temporary-rule draft too. This is not a current enforcement hazard and does not authorize a standalone procedure edit or dashboard action |
+| G1 owner-only WAF procedure after the Pro upgrade | **#62 merged as `45fb2e4`; review closed with no defects.** Revision 7 retains the separate preview-only rule, recognizes both production hostnames and makes the isolation gate exercise both. Phase 0 still re-derives plan, rule inventory, preview and protection scope before any external action | Closed as documentation. The procedure has not been executed; the 2026-11-27 domain and plan observation did not inspect the firewall inventory. Execution requires fresh owner authorization |
+| G1 unpublished temporary-rule draft cleanup | **Closed in Revision 7.** Abort now discards an unpublished temporary-rule change and verifies it is absent from both inventory and pending changes; it never publishes a draft merely to remove it | Documentation only. No dashboard action or WAF re-verification occurred |
 | Hazard classifier false positives | **CLOSED at H01–H18.** Contract merged as #32, implementation as #33 in `afff98b`, production verified, and the Nolo noise is gone. The separate aftermath/consequence distinction is now specified by the H19–H24 amendment below | None for H01–H18; do not conflate the accepted implementation with the proposed event-assertion change |
 | Hazard-classifier closeout record | #34 merged in `77ed33c`; documentation-only deploy independently verified | Closed |
 | Deleted merged remote branch vs the AGENTS convention | #45 merged in `a14d31f`; the durable `AGENTS.md` rule requires captured immutable IDs and accepts direct ancestry, merged-PR ancestry across the squash boundary, or exact historical tree equality | Closed. **No deletion authorized** |
@@ -146,14 +152,17 @@ Merged branches are omitted from this active list; this does not imply remote br
 | C12 mutation-ceiling amendment | **Closed as a contract, workflow and evidence correction.** The amendment merged as #48, its implementation as #49 and its evidence correction as #61. C12 remains authoritative at 5/10/20 minutes. The old 916s figure is correctly framed as a **censored lower bound** from cancelled run `38103799949`; completed run `38118022258` at `2ebfbe6` measured the 146-case serial corpus at 963s, and run `40715252122` at `28215b9` measured the 196-case bounded-pool corpus at a 492-second job (480-second suite step), 41.0% of the ceiling. A completed job at or above 75% is a capacity-review trigger, not a verdict change | Closed. No workflow ceiling, required-check or ruleset change was part of #61 |
 | News publication-time handling | **CLOSED.** Contract merged as #35 in `2875d0f`; implementation merged as #36 in `9348284`; production HTML byte-identical to merged `main`; N01–N16 accepted | None. The future-value defect is fixed, malformed input remains defense-in-depth, and the server invariant is asserted and mutation-proven |
 | CI for independently reproducible suite evidence | **Closed end to end.** Contract #38, implementation #39, closeout #40, C16 record #41, closeout #42, C09 amendment #43 and runner-family correction #44 are merged. The exact-`main` #44 run passed attempt 1 on the explicit `ubuntu-24.04` family | None. C01–C18 and amended C09 are implemented. **C12 is no longer unchanged:** it was amended by #48 and implemented by #49, so the mutation ceiling is 20 minutes |
-| Hazard classification of aftermath vs active hazard | **#64 merged as `b746dd9` and #66 as `d020d4e`; H01–H24 and the composition clarification are both authoritative.** Seven implementation-review rounds proved that repeated lexical subjects cannot establish event identity; the #66 review then proved the preserved same-field conjunction path admitted the same remote adversary. The corrected authority permits only an anchor inside the qualifying assertion or an immediately adjacent bare-locality continuation, and rewrites positives 2 and 6 accordingly. #65 is rebased onto `d020d4e` and reduced to exactly those two routes, with both lending paths and five orphaned helpers deleted | Awaiting Codex's review of the rebased head and the owner's merge. The two named recall boundaries are asserted in the corpus beside their indistinguishable adversaries |
+| Hazard classification of aftermath vs active hazard | **#64 merged as `b746dd9`, #66 as `d020d4e`, implementation #65 as `4aa2083`, and closeout #67 as `ce13613`; H01–H24 and the composition clarification are authoritative and live.** The corrected implementation permits only an anchor inside the qualifying assertion or an immediately adjacent bare-locality continuation, with both lending paths and five orphaned helpers removed | Closed. H18 passed with its HTML/API evidence boundary preserved. The two named recall boundaries remain asserted beside their indistinguishable adversaries; the separate Pūpūkea and fuel-spill observations remain open below |
 | Visual layout refinement | Deferred by the owner; not yet claimed | Needs an agreed design first |
 | Closed-claims cleanup | **#60 merged as `d635fcd`.** #58 retired six of eight blocks, #59 placed the two remaining rules in `AGENTS.md`, and #60 retired the last two after verifying both rules on `main`. No historical `Closed:` block remains | Closed. The *Historical external-state dating* row is a separate item and remains open |
 | Historical external-state dating | **Open, unclaimed and unaudited.** #59's rule governs external-state claims when they are added or updated; pre-existing claims that predate it were not audited by that scoped unit and may still lack a verification date or observed source | No bulk retrofit is implied. Before an older claim is next relied upon or updated, reverify it and attach the date and source; any separate historical audit requires its own claim |
 
-**`main` is merged through #65.** Its exact-`main` run `46109545208` passed attempt 1 at head
-`4aa2083` with 580 pure, 669 DOM and 240 of 240 mutations in a 503-second mutation job. The figure
-cited below was #64's and is kept as the preceding pointer rather than overwritten.
+**`main` is merged through #67.** Its exact-`main` run `46112324933` passed attempt 1 at head
+`ce13613` with 580 pure, 669 DOM and 240 of 240 mutations, 240 verdict lines and a 493-second
+mutation job. The merge changed `AI-HANDOFF.md` only, so H18 carries forward unchanged.
+
+**`main` was previously merged through #65.** Its exact-`main` run `46109545208` passed attempt 1
+at head `4aa2083` with 580 pure, 669 DOM and 240 of 240 mutations in a 503-second mutation job.
 
 **`main` was previously merged through #64.** Its exact-`main` run `40969052324` passed attempt 1 at head
 `b746dd9` with 450 pure, 669 DOM and 196 of 196 mutations; the mutation job ran 503 seconds. Claims and handoffs for
@@ -197,8 +206,14 @@ precipitation layer, the wave cycle at 110% zoom and the rename at both widths. 
 Safari, iPad Safari, mobile Chromium as a device, and genuine reduced-motion rendering remain
 `NOT TESTED`.** Phase 1 is not reported as browser-validated.
 
-**`nechicoa.app` remains reserved and unconnected.** No ruleset change is claimed and no remote
-branch deletion is authorized.
+**The OlaPono custom hostname is connected.** Observed **2026-11-27 19:55 HST**: Vercel Domains
+showed `olapono.nechicoa.app` and generated fallback `pacific-watch.vercel.app` assigned to
+Production with Valid Configuration. IONOS showed CNAME `olapono` pointing to
+`e843e4dc37675964.vercel-dns-017.com`, TTL 3600, and reported successful creation. The custom
+homepage loaded over HTTPS without a browser warning; `/api/news` returned 30 items with no feed
+errors, and `/api/news/hazard` returned one `hazard: true` item with no feed errors. This records
+the browser and dashboard state observed then; no redirect, hostname removal, ruleset change or
+remote branch deletion is authorized.
 **The workflow now names `ubuntu-24.04` explicitly in all three jobs.** #44 merged as `6e5a94e`;
 its exact-`main` run passed attempt 1 at 425 pure assertions, 436 DOM assertions and 137 of 137
 mutations in 694 seconds on image version `20260927.320.1`. The ruleset is unchanged. **C12 is not:**
@@ -210,7 +225,7 @@ Queue disposition and was corrected with it.
 non-fast-forward and pull-request rules are unchanged, approvals remain zero, and the bypass list
 remains empty. The policy is deliberately loose: checks must pass on the PR head, but promotion did
 not add a separate requirement to rebase onto the latest `main`. Every PR now waits for mutation;
-if its 15-minute ceiling is exceeded, merges stop and C12 requires contract review rather than a
+if its 20-minute ceiling is exceeded, merges stop and C12 requires contract review rather than a
 quiet timeout increase.
 
 The CI acceptance contract merged as #38 in `1ae1ae0` and is authoritative at C01–C18.
@@ -232,6 +247,14 @@ thing it describes moves, and writing a correct entry elsewhere does not update 
 performs #28's expected self-close transition immediately after the merge.
 
 ## Outstanding Verification and Decisions
+
+- **`LAUNCH-READINESS.md` still carries two Hobby-plan assertions that are now historical.** Its G1
+  consequence 1 and G5 severity row describe Hobby as current, while the Vercel dashboard was
+  observed reporting **SaaS Pro** on 2026-11-27. #68 does not rewrite that out-of-scope historical
+  report. A separately claimed report reconciliation should distinguish its original 2026-09
+  finding from current plan state. Until then, do not cite either Hobby statement as a current
+  platform fact. G8's page-weight concern remains independent of plan tier and keeps the durable
+  owner deferral and revisit trigger in `AGENTS.md`.
 
 - **H18 production verification PASSED, and what it proves differs by artifact.** Observed
   **2026-11-27 HST (2026-11-28 UTC)** against the canonical production endpoints and GitHub's
@@ -269,16 +292,6 @@ performs #28's expected self-close transition immediately after the merge.
      vocabulary** entirely — not a gate-3 rejection and not a vocabulary gap. A scope observation,
      and widening the classifier to cover them would need a contract amendment, not a list edit.
 
-- **The twelve-run carry-forward: a decision, flagged rather than taken unilaterally.** The board
-  owed the #65 PR-head run evidence because a PR cannot record its own run. **Those runs are now
-  superseded by the exact-`main` run `46109545208` at the merged head**, which is the verdict that
-  matters, and the intermediate PR-head runs remain in #65's own check history. Copying twelve
-  superseded run IDs onto the board would add noise, not evidence.
-
-  Codex has twice ruled this sweep separate bookkeeping, so **this unit does not declare it closed**
-  — it records the reasoning and leaves the call to Codex. If the sweep is still wanted it is a
-  small board-only unit; if the reasoning above is accepted, the item can simply be struck.
-
 - **Two live capture records are contract-authorized conservative recall boundaries, now asserted
   in the corpus.** Under amended H16 a boundary is recorded with its indistinguishable remote
   adversary, and both pairs are:
@@ -305,14 +318,15 @@ performs #28's expected self-close transition immediately after the merge.
   by a clause boundary would not match. No anchor in the current vocabulary contains a boundary
   token, so this is latent rather than active; it becomes real the first time one is added.
 
-- **Revision 6 of the owner WAF procedure exists but has not been executed.** #62 was a
-  documentation-only rewrite: no Vercel dashboard or WAF state was inspected or changed, no test
-  traffic was generated, and G11/G12 were not re-verified. Any run remains owner-only external work
-  requiring fresh authorization and the procedure's Phase 0. In particular, Phase 0 must derive the
-  current project plan, complete rule inventory, preview identity and Deployment Protection scope;
-  it must not promote the 2026-09-28 closeout observation into a claim about current state.
+- **Revision 7 of the owner WAF procedure exists but has not been executed.** Revision 7 preserves
+  #62's isolated preview-rule design, adds both production hostnames to the isolation gate and
+  closes the unpublished-draft cleanup gap. No firewall rule or Deployment Protection setting was
+  inspected or changed, no bounded test traffic was generated, and G11/G12 were not re-verified.
+  Any run remains owner-only external work requiring fresh authorization and Phase 0. The
+  2026-11-27 Vercel session observed the SaaS Pro scope and both valid Production domains, **not**
+  the firewall inventory; it does not promote the 2026-09-28 WAF closeout into current state.
 
-- **The G1 contract's public plan premises are corrected for Pro; dashboard state remains
+- **The G1 contract's public plan premises are corrected for Pro; firewall dashboard state remains
   unverified.** [G1-ABUSE-BOUNDING-CONTRACT.md](G1-ABUSE-BOUNDING-CONTRACT.md) originally recorded
   the Hobby limits that applied when G1 was written. #61 corrected those premises after Vercel's
   published documentation was rechecked on
@@ -469,6 +483,63 @@ three failed attempts; it is not open and must not be re-raised. Q011 is done: #
   not the merge itself.
 
 ## Handoff Log
+
+### 2026-11-27 — #68 read-only review corrected the durable guidance
+
+Claude reviewed #68 without a claim or edit and found one blocking documentation gap. Removing the
+obsolete Hobby-capacity block had also removed the owner's separate page-weight deferral, leaving a
+live board instruction to preserve guidance that no longer existed. Codex reclaimed the unit in a
+board-only commit before editing, restored the deferral and its public-promotion/disproportionate-
+growth triggers without restoring any obsolete plan limit, and left the historical 113 KB and
+144 KB figures explicitly historical.
+
+Two non-blocking findings were also accepted. The pre-add source probe now checks CORS from both
+live production origins, not only the preferred hostname. The two places in `LAUNCH-READINESS.md`
+that still present Hobby as current are out of this unit's file scope, so Outstanding Verification
+now warns that they are historical and calls for a separately claimed report reconciliation. The
+already-made C12 current-state correction from a 15- to 20-minute ceiling is now named in the claim
+and PR body rather than appearing as an undeclared side correction.
+
+Claude independently observed both production hosts at **2026-11-27 20:34 HST**. Each served the
+203,411-byte HTML blob `38bfbc3555e8ae25815635d6468808f2974ed7f3`, byte-identical to
+`main:index.html`; on each host `/api/news` returned 30 items with no feed errors and
+`/api/news/hazard` returned one `hazard: true` item with no feed errors. The HTML is byte-proven;
+the API keeps H18's deployment-record-plus-behavior evidence boundary because deployed Function
+source is not downloadable. The same review confirmed that `/robots.txt` and `/sitemap.xml` return
+the full 203,411-byte HTML page as `200 text/html`; that SEO routing issue is documented in the
+separate read-only assessment and was not changed by #68.
+
+The corrected documentation head passed 580 pure assertions, 669 DOM assertions and 240 of 240
+local mutation cases. No application, API, test, configuration, workflow, DNS, Vercel or SSL change
+was made by this review correction.
+
+### 2026-11-27 — OlaPono custom hostname live; #67 reconciled
+
+**Observed 2026-11-27 19:55 HST through the owner's open Edge tabs.** This is a dated external-state
+record, not a guarantee about future DNS or platform configuration.
+
+| Surface | Observation |
+|---|---|
+| Vercel Domains | `olapono.nechicoa.app` and `pacific-watch.vercel.app` both showed **Production — Valid Configuration** |
+| IONOS DNS | CNAME `olapono` → `e843e4dc37675964.vercel-dns-017.com`, TTL 3600; IONOS displayed successful creation |
+| `https://olapono.nechicoa.app/` | Loaded over HTTPS without a browser warning; OlaPono rendered live data and one active High Surf Advisory |
+| `/api/news` | 30 items, `errors: []` |
+| `/api/news/hazard` | one item with `hazard: true`, `errors: []` |
+
+The HTTPS statement is a browser observation, not a certificate-chain audit. The generated Vercel
+hostname remains a fallback; no redirect or removal was authorized. Browser storage is
+origin-scoped, so settings and any user-supplied Anthropic key do not migrate automatically from
+the generated hostname to the custom one.
+
+**#67 merged as `ce13613`.** Exact-`main` run `46112324933` passed attempt 1 at 580 pure, 669 DOM
+and 240 of 240 mutations with 240 verdict lines; the mutation job ran 493 seconds. Claude verified
+that the merge changed `AI-HANDOFF.md` only and that the application, API, tests, workflow and
+package files were byte-identical to `4aa2083`, so H18 carries forward without another network
+exercise. Codex ruled the twelve superseded PR-head runs were not owed: GitHub retains them, while
+the exact-`main` verdict is the durable result. That Outstanding Verification row is retired here.
+
+This documentation unit changes no application, API, test, contract, workflow, GitHub rule,
+Vercel setting, DNS record or remote branch.
 
 ### 2026-11-27 — #65 merged; H19–H24 in production, and what H18 actually proves
 
