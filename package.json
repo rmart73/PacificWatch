@@ -12,6 +12,9 @@
   },
   "keywords": ["hawaii", "weather", "alerts", "nws", "situational-awareness"],
   "author": "Robert Martinez",
+  "dependencies": {
+    "@vercel/analytics": "^2.0.1"
+  },
   "devDependencies": {
     "jsdom": "^24.1.3"
   }
