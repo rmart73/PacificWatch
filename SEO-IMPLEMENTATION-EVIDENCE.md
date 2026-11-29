@@ -100,17 +100,99 @@ query defense, and it holds. The bare trailing `?` on an alias returns a cached 
 resolves it to the same cache key as the unsuffixed alias, so the function is never invoked and its
 guard never runs; no query parameter is actually present in that request.
 
-## 2. Immutable preview before merge
+## 2. Implementation decisions
+
+### 2.1 Routing: the catch-all is removed rather than narrowed
+
+The contract does not prescribe the mechanism and expressly declines to require preserving the
+negative lookahead. Committing `robots.txt`, `sitemap.xml` and `404.html` as real files makes the
+filesystem authoritative for those paths, so the catch-all rewrite was removed entirely rather than
+rewritten. One deletion produces every required outcome:
+
+- `/` and `/index.html` keep returning the committed application HTML;
+- `/robots.txt` and `/sitemap.xml` serve their own committed bytes;
+- the four named non-API probes fall through to `404.html`;
+- `/api` stops serving the application shell, which closes Finding 1;
+- `/` and `/index.html` keep their **different** cache headers with no special handling, because the
+  `source: "/index.html"` header block matches the request path rather than a rewrite destination.
+  That is also why `/` received the platform default while it was still being rewritten, and why
+  removing the rewrite does not change it.
+
+No other file in the repository referenced the rewrite.
+
+`X-Robots-Tag: noindex` is scoped to `source: "/api/(.*)"`. That covers both canonical API paths and
+both trailing-slash aliases from Finding 2, and deliberately does not match `/api`, which is now a
+non-API 404 and must not carry the directive under SEO09.
+
+### 2.2 One contract conflict, implemented under a stated assumption
+
+Section 3 and SEO12 require both API-namespace probes to return a genuine `404`. Finding 2 shows
+that `/api/news/` is not an unknown path: it is a live alias served by the news function through the
+same cache entry. Returning `404` for it would remove a currently working API representation, which
+SEO17 and the non-goals forbid.
+
+This unit therefore implements the following reading, which Codex owns and may overrule:
+
+- `/api/does-not-exist` and `/api/news/nope` are genuinely unknown API paths and return `404`;
+- `/api/news/` and `/api/news/hazard/` are known aliases that keep their `200` JSON and **gain**
+  `X-Robots-Tag: noindex`.
+
+The second point is an acceptance gain rather than a concession. Those alias URLs are indexable
+duplicates of both API endpoints today, and the `/api/(.*)` scope deindexes them.
+
+The error behind this conflict was Claude's. The review note that produced the `/api/news/` probe
+asserted that the path matched neither the query-strip transform nor the function. Only the first
+half of that was true.
+
+### 2.3 SEO08 acknowledged
+
+The implementation owner acknowledges the durable rule: any future unit that adds, removes,
+redirects or changes an indexable pathname also owns `sitemap.xml`, the canonical-path inventory and
+their pure and mutation assertions, in the same claimed unit. This unit adds no pathname route and
+no undocumented path.
+
+### 2.4 Deliberately not done
+
+`AGENTS.md` is not edited by this unit. Three decisions here are the kind a later agent could
+mistake for a defect and "fix": the absent rewrite, the absence of an `/api/` disallow rule, and the
+trailing-slash aliases depending on the handler guard rather than the edge transform. All three are
+asserted by `test/seo-config.test.js`, proven by mutation, and stated in the contract. Whether they
+also warrant a row in the `AGENTS.md` load-bearing table is left to Codex, whose claim boundary over
+that file is unsettled.
+
+## 3. Dependency-free and mutation verification
+
+Measured locally on the implementation head, with nothing installed for the pure run:
+
+| Measure | Before | After |
+|---|---|---|
+| pure `npm test` summary lines | 4 | **5** |
+| pure assertions | 580 (200 + 308 + 35 + 37) | **708** (200 + 308 + 35 + 37 + **128**) |
+| DOM behaviour | 669 | **671** |
+| mutation corpus | 240 | **281** (41 new, every one `suite: 'seo'`) |
+
+The local mutation run reported **281 of 281 mutations caught**, 281 verdict lines, zero `MISSED`,
+zero `ANCHOR LOST`, zero `AMBIGUOUS`, exit 0. It took 600 seconds, 50% of C12's 20-minute ceiling,
+on a slower machine than the runner; the authoritative figure is the hosted run on the final pushed
+head.
+
+One pre-existing case was retargeted rather than added. `the browser title keeps the retired name`
+anchored on `<title>OlaPono</title>`, which this unit replaces, so it would have reported
+`ANCHOR LOST`. It now mutates the product name inside the new search title, which keeps the rename
+it was written to protect load-bearing. The visible header assertion is untouched, because SEO25
+keeps visible markup out of this unit.
+
+## 4. Immutable preview before merge
 
 `NOT CAPTURED` — recorded on the final pushed implementation head, per the contract's twelve-path
 preview requirement.
 
-## 3. Production after an owner-approved merge
+## 5. Production after an owner-approved merge
 
 `NOT CAPTURED` — recorded after the owner merges, across both hostnames on the exact `main`
 deployment.
 
-## 4. Search Console
+## 6. Search Console
 
 `NOT DONE` — registration and submission are owner-only actions and are not inferred from HTTP
 behavior.
