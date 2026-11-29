@@ -2,7 +2,7 @@
 
 This document is the implementation record required by
 [`SEO-TECHNICAL-INDEXING-CONTRACT.md`](SEO-TECHNICAL-INDEXING-CONTRACT.md). It owns the raw
-per-host, per-path HTTP comparison for the SEO01–SEO26 unit: the unchanged-production baseline, the
+per-host, per-path HTTP comparison for the SEO01–SEO27 unit: the unchanged-production baseline, the
 immutable-preview matrix taken before merge, and the post-merge production matrix.
 
 Every table records an observation at a stated date against a stated host. None of it is a
