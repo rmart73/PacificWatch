@@ -219,7 +219,12 @@ check('sitemap.xml has no mismatched closing tag', sitemapNesting.mismatched, 0)
 check('sitemap.xml has exactly the expected one-URL structure', text.sitemap.replace(/\s+/g, ' ').trim(), EXPECTED_SITEMAP);
 
 /* --- 6. The 404 document is small, inert and self-describing (SEO11) ----------------- */
-check('404.html is within its committed byte bound', raw.notfound.length <= NOT_FOUND_MAX_BYTES, true);
+/* The bound is on the committed and served file. `core.autocrlf=true` means the Windows worktree
+   is CRLF while the blob and every Linux checkout are LF, so measuring the local file would
+   report 1,691 here and 1,636 in CI and in production. Normalised bytes are the contract's
+   subject and are platform-independent. */
+const notFoundBytes = Buffer.byteLength(text.notfound, 'utf8');
+check('404.html is within its committed byte bound', notFoundBytes <= NOT_FOUND_MAX_BYTES, true);
 check('404.html loads no script', /<script/i.test(text.notfound), false);
 check('404.html loads no external stylesheet or resource', /<link\b/i.test(text.notfound), false);
 check('404.html references no remote origin', /https?:\/\//i.test(text.notfound), false);

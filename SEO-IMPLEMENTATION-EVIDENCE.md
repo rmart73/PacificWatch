@@ -71,9 +71,10 @@ as a fixed blob digest.
 **Finding 1 — `/api` serves the application shell.** The catch-all rewrite source excludes `api/`
 with a trailing slash, so the bare `/api` does not match the exclusion and is rewritten to
 `index.html`. It returns 200 with the full 203,411-byte shell on both hosts. This is a seventh
-shell-serving path per host, and the contract's twelve-path matrix would not have caught it, because
-`/api` is neither an enumerated unknown non-API path nor one of the two API-namespace probes. It
-falls squarely inside SEO12's semantic invariant: an unknown path rewritten to the application.
+shell-serving path per host. Neither the contract's original twelve-path matrix nor the amended
+fourteen-path matrix enumerates it, because `/api` is neither an enumerated unknown non-API path
+nor one of the two API-namespace probes. It falls squarely inside SEO12's semantic invariant: an
+unknown path rewritten to the application.
 
 **Finding 2 — both canonical API paths have working trailing-slash aliases.** `/api/news/` returns
 the news payload and `/api/news/hazard/` returns the hazard payload, each with 200, JSON media type
@@ -124,25 +125,30 @@ No other file in the repository referenced the rewrite.
 both trailing-slash aliases from Finding 2, and deliberately does not match `/api`, which is now a
 non-API 404 and must not carry the directive under SEO09.
 
-### 2.2 One contract conflict, implemented under a stated assumption
+### 2.2 One contract conflict, resolved by amendment
 
-Section 3 and SEO12 require both API-namespace probes to return a genuine `404`. Finding 2 shows
-that `/api/news/` is not an unknown path: it is a live alias served by the news function through the
-same cache entry. Returning `404` for it would remove a currently working API representation, which
-SEO17 and the non-goals forbid.
+Section 3 and SEO12 of the contract as merged in #69 required both API-namespace probes to return a
+genuine `404`. Finding 2 showed that `/api/news/` is not an unknown path: it is a live alias served
+by the news function through the same cache entry. Returning `404` for it would have removed a
+working API representation, which decision 8 and the non-goals forbid.
 
-This unit therefore implements the following reading, which Codex owns and may overrule:
+The implementation could not resolve that by interpretation, and said so rather than quietly
+choosing a reading. Codex ruled that the authority had to change, the owner authorized a narrow
+amendment, and it merged as **#71 in `a7a1a7a`**. The contract is now authoritative at
+**SEO01–SEO27**, with:
 
-- `/api/does-not-exist` and `/api/news/nope` are genuinely unknown API paths and return `404`;
-- `/api/news/` and `/api/news/hazard/` are known aliases that keep their `200` JSON and **gain**
-  `X-Robots-Tag: noindex`.
+- `/api/news/nope` as the second unknown API-namespace probe;
+- decision 3.1 recording both aliases as observed `200` JSON behavior **preserved, not ratified** as
+  permanent public API;
+- both aliases required to carry API-scoped `noindex`;
+- SEO27 giving alias preservation its own acceptance identity; and
+- a fourteen-path preview surface and twenty-eight-response post-merge matrix.
 
-The second point is an acceptance gain rather than a concession. Those alias URLs are indexable
-duplicates of both API endpoints today, and the `/api/(.*)` scope deindexes them.
-
-The error behind this conflict was Claude's. The review note that produced the `/api/news/` probe
-asserted that the path matched neither the query-strip transform nor the function. Only the first
-half of that was true.
+The error behind the conflict was Claude's. A review note asserted that `/api/news/` matched neither
+the query-strip transform nor the function; only the first half was true, and Codex adopted a sound
+requirement from that wrong premise. The amended contract records that attribution rather than
+silently correcting itself, because the pre-implementation capture requirement is what caught it and
+that is worth leaving legible.
 
 ### 2.3 SEO08 acknowledged
 
@@ -174,20 +180,22 @@ Their proof is not uniform, and an earlier revision of this document wrongly cla
 Whether any of them also warrants a row in the `AGENTS.md` load-bearing table is left to a later,
 separately claimed reconciliation.
 
-### 2.5 The contract amendment this unit cannot make
+### 2.5 The amendment this unit did not make itself
 
-Codex ruled that preserving both aliases is the correct scope-isolation choice, and that the merged
-contract nonetheless requires `/api/news/` to be a genuine `404`, so the contradiction cannot be
-resolved by interpretation. A narrow authoritative amendment is required before #70 can be
-approved, and it should replace the mistaken unknown probe with `/api/news/nope`, record both
-aliases as observed behaviour preserved rather than ratified as permanent public API, require both
-to receive API-scoped `noindex`, extend the preview and post-merge matrices to cover them, and
-preserve Finding 3.
+The amendment above was deliberately **not** made on the implementation branch. This unit's claim
+did not authorize editing the contract, and Codex was explicit that the correction needed its own
+claim and the owner's authorization. It was claimed separately on
+`claude/seo-contract-amendment`, reviewed read-only and clean, and merged as #71 before this branch
+rebased onto it.
 
-This unit's claim does not authorize editing the contract, so it does not. The implementation and
-its assertions already match the amendment's substance as Codex described it; if the amendment
-lands differently, the alias assertions and the preview matrix follow it rather than the other way
-around.
+That sequencing also kept the evidence honest: Codex corrected an earlier plan to capture a
+"nominal final" preview matrix before the amendment, on the grounds that the authoritative surface
+was about to change from twelve paths to fourteen. The matrix in section 4 was taken only after the
+amendment merged and this branch rebased.
+
+`AGENTS.md` remains untouched by both units, as Codex directed. Whether the absent rewrite, the
+crawlable API namespace and the alias behavior warrant rows in its load-bearing table is left to a
+later, separately claimed reconciliation.
 
 ## 3. Dependency-free and mutation verification
 
@@ -212,16 +220,23 @@ anchored on `<title>OlaPono</title>`, which this unit replaces, so it would have
 it was written to protect load-bearing. The visible header assertion is untouched, because SEO25
 keeps visible markup out of this unit.
 
-### 3.2 Hosted verdict
+### 3.2 Hosted verdicts
 
-Run `46205305351` on head `d072198`, attempt 1, all three required jobs successful: 708 pure across
-five summary lines, 671 DOM, and 281 of 281 mutations caught with zero `MISSED`, `ANCHOR LOST` or
-`AMBIGUOUS`. The mutation job ran 494 seconds, 41.2% of the ceiling — faster on the runner than
-locally, with a corpus 17% larger than the previous 240.
+Each head took exactly one attempt-1 verdict, and no rerun replaced a first verdict.
 
-That verdict covers the head it names. The head carrying the review fixes below receives its own
-attempt-1 verdict, which is the one SEO20 is satisfied by, and no rerun replaces a first verdict.
+| Head | Run | Verdict |
+|---|---|---|
+| `d072198` first complete implementation | `46205305351` | attempt 1, all three jobs: 708 pure / 671 DOM / 281 of 281, mutation job 494s (41.2% of ceiling) |
+| `e40980d` review fixes | `46210804002` | attempt 1, all three jobs: 724 pure / 671 DOM / 286 of 286, mutation job 496s (41.3%) |
+| `a6a2c47` rebased onto the amended contract | `46213643447` | attempt 1, all three jobs: **724 pure across five summary lines / 671 DOM / 286 of 286 mutations**, mutation job 512s (42.7%) |
 
+`a6a2c47` is the head SEO20 is satisfied by unless a later commit supersedes it, in which case the
+later head takes its own single attempt-1 verdict.
+
+For completeness, the two merges this unit closed forward also passed on exact `main`: #69 as
+`cbe71bb` on run `46192081412`, and #71 as `a7a1a7a` on run `46212792760`. The latter measured
+`main`'s untouched baseline of 580 pure across four summary lines, 669 DOM and 240 of 240 mutations,
+which is itself the proof that a documentation-only amendment changed nothing executable.
 ### 3.3 Findings from Codex's preliminary review of #70
 
 Three findings, all confirmed against the suite before being fixed: each proposed mutant was run
@@ -261,8 +276,153 @@ re-audited against the new labels rather than assumed.
 
 ## 4. Immutable preview before merge
 
-`NOT CAPTURED` — recorded on the final pushed implementation head, per the contract's twelve-path
-preview requirement.
+### 4.1 Capture
+
+| | |
+|---|---|
+| Implementation head | `a6a2c47865c95317f2ea5c9d538df42fe8fac7ac` |
+| Immutable preview host | `pacific-watch-nhyhmsop8-saa-s16.vercel.app` |
+| Deployment | `8138705311`, state `success` |
+| Captured | **2026-11-29 02:02Z = 2026-11-28 16:02 HST** |
+| Access method | `x-vercel-protection-bypass` request header. The value was entered at a non-echoing prompt, held in one shell variable, passed to `curl` through a stdin config file so it never entered `argv`, and cleared on exit. It is recorded nowhere, and no cookie, token or client IP is recorded either |
+| Hosted verdict at this head | Run `46213643447`, attempt 1, all three jobs successful: 724 pure across five summary lines, 671 DOM, 286 of 286 mutations caught |
+
+The contract enumerates fourteen paths. `/api` is captured as a **fifteenth, supplementary** path
+because the pre-implementation capture found it serving the application shell (Finding 1) and the
+contract's fourteen do not include it.
+
+### 4.2 Fifteen-path matrix
+
+`X-Robots-Tag` is `noindex` on **every** response below. Section 4.4 explains why that is a
+protection-layer artifact rather than evidence about this unit's configuration.
+
+| Path | Status | Redirects | Content-Type | Bytes | Cache-Control | Body |
+|---|---|---|---|---|---|---|
+| `/` | 200 | 0 | `text/html` | 203,867 | `public, max-age=0, must-revalidate` | app document **+163 injected bytes** (§4.3) |
+| `/index.html` | 200 | 0 | `text/html` | 203,867 | `no-cache, no-store, must-revalidate`, `Pragma: no-cache`, `Expires: 0` | identical digest to `/` |
+| `/robots.txt` | 200 | 0 | `text/plain` | 286 | `public, max-age=0, must-revalidate` | **byte-identical to blob** |
+| `/sitemap.xml` | 200 | 0 | `application/xml` | 172 | `public, max-age=0, must-revalidate` | **byte-identical to blob** |
+| `/api/news` | 200 | 0 | `application/json` | 14,438 | `public` | live news payload |
+| `/api/news/hazard` | 200 | 0 | `application/json` | 1,498 | `public` | live hazard payload |
+| `/api/news/` | 200 | 0 | `application/json` | 14,438 | `public` | alias, live news payload |
+| `/api/news/hazard/` | 200 | 0 | `application/json` | 1,498 | `public` | alias, live hazard payload |
+| `/api/does-not-exist` | **404** | 0 | `text/plain` | 79 | `public, max-age=0, must-revalidate` | platform NOT_FOUND |
+| `/api/news/nope` | **404** | 0 | `text/plain` | 79 | `public, max-age=0, must-revalidate` | platform NOT_FOUND |
+| `/this-page-does-not-exist` | **404** | 0 | `text/html` | 1,636 | `public, max-age=0, must-revalidate` | **committed `404.html`, byte-identical** |
+| `/random/deep/junk` | **404** | 0 | `text/html` | 1,636 | `public, max-age=0, must-revalidate` | **committed `404.html`, byte-identical** |
+| `/index.php` | **404** | 0 | `text/html` | 1,636 | `public, max-age=0, must-revalidate` | **committed `404.html`, byte-identical** |
+| `/wp-admin` | **404** | 0 | `text/html` | 1,636 | `public, max-age=0, must-revalidate` | **committed `404.html`, byte-identical** |
+| `/api` *(supplementary)* | **404** | 0 | `text/plain` | 79 | `public, max-age=0, must-revalidate` | platform NOT_FOUND |
+
+Zero redirects on all fifteen paths. All four 404 probe bodies share one digest,
+`ceba3791046a6ec41138c2b3fb5a7a7f85d93c0832c54b5fe5b1389a97e4ffdc`, which is the committed
+`404.html`. The two HTML entry paths share one digest,
+`4a7f700814a9959d47344e091ac18f984d0c6637b3558690c6aa994279f20cfb`. `robots.txt` is
+`9ce0385b…`, `sitemap.xml` is `7d3c4df8…`. The platform NOT_FOUND body embeds a per-request
+identifier, so its three digests differ while its byte count is stable; it is recorded as a
+semantic class, never as a fixed blob.
+
+All five security headers were observed on `/` at their exact configured values, including the
+complete Content-Security-Policy with `connect-src` retaining `https://api.anthropic.com` and
+`frame-src` retaining `https://embed.ventusky.com`.
+
+### 4.3 Blob identity for every served and configuration file this unit changes
+
+| File | Blob at `a6a2c47` | Committed bytes | Served on preview |
+|---|---|---|---|
+| `index.html` | `ca9e4e44541be6d9d626985c2e10885f60b8aa4a` | 203,704 | 203,867 — **not identical**, see below |
+| `vercel.json` | `09b080e0e6885916526c9ce4a86d493de321b3f5` | 1,677 | not served |
+| `package.json` | `5cac6db56122eda23cab5ca2dfb77feb2ddb7188` | 749 | not served |
+| `404.html` | `181b896335dfe32ab107f80213f4c795b706090d` | 1,636 | **byte-identical** |
+| `robots.txt` | `f6f086ca1dfbfaf21457079230cf9d2263cff262` | 286 | **byte-identical** |
+| `sitemap.xml` | `6e40917ec527ea97482e3ddc0688cb6f967c1310` | 172 | **byte-identical** |
+
+Test files are not served and are listed for completeness:
+`test/seo-config.test.js` `0e91f259a43d8ed5d867d07ba5db9eb4de9fe124`,
+`test/mutation-check.js` `4b782fd01746f1cf6e11bba529af359692fee46f`,
+`test/dom-behavior.test.js` `2d785e1723e02ed0535babfac66dd604b57ffa60`.
+
+**Byte counts here are blob bytes, not working-tree bytes.** `core.autocrlf=true` and there is no
+`.gitattributes`, so blobs are LF while a Windows checkout is CRLF. Vercel builds on Linux, so what
+it serves equals the blob. `404.html` is **1,636 bytes committed and served**; the same file reads
+1,691 bytes in a Windows working tree, and that larger figure is not what the 4,096-byte bound
+governs.
+
+### 4.4 Two preview-only artifacts, and what they prevent the preview from proving
+
+**Artifact 1 — `X-Robots-Tag: noindex` appears on all fifteen responses, exactly once each.** This
+unit scopes the directive to `source: "/api/(.*)"`, which cannot match `/`, `/index.html`,
+`/robots.txt`, `/sitemap.xml` or the four non-API probes. The directive on those paths therefore
+does not come from this configuration; the deployment-protection layer adds it so protected
+previews are not indexed. The pre-implementation baseline corroborates this: with no `noindex`
+anywhere in `vercel.json`, unprotected production returned `ABSENT` on all twenty responses.
+
+Consequence, stated rather than worked around:
+
+- **`NOT PROVABLE ON PREVIEW`** — that no HTML path, crawler resource or non-API 404 carries
+  `noindex`. That is the negative half of SEO09 and a required preview bullet of SEO21.
+- **`NOT ISOLATED ON PREVIEW`** — that the directive on the four API paths comes from this unit's
+  header block. Only one header is present per response, so the configured value and the injected
+  value are indistinguishable here.
+
+Both are deferred to the post-merge production matrix, where no protection layer intervenes. The
+configuration side is proved independently by `test/seo-config.test.js`, which asserts the scope
+covers both canonical API paths and both aliases and covers none of the non-API paths, with
+mutations for removal, global-scope application and narrowing past the aliases.
+
+**Artifact 2 — the preview's HTML is not byte-identical to the committed blob.** `/` and
+`/index.html` serve 203,867 bytes against a 203,704-byte blob. The difference is exactly one
+appended line, Vercel's preview toolbar script:
+
+```text
+<script async data-explicit-opt-in="true" data-deployment-id="dpl_…" src="https://vercel.live/_next-live/feedback/feedback.js"></script>
+```
+
+Consequence: **`NOT PROVABLE ON PREVIEW`** — HTML byte identity against the merged blob. Production
+served the blob exactly in the pre-implementation baseline, so this is preview-only and the
+post-merge matrix owns that proof. The injection is appended after `</html>` and does not alter the
+canonical, title or description, each of which was verified present and exact in the served
+document.
+
+### 4.5 What the preview does prove
+
+- SEO02, SEO13 — both HTML paths return `200` with zero redirects and retain their **distinct**
+  freshness semantics, `/` on the platform default and `/index.html` on the configured no-store
+  values with `Pragma` and `Expires`.
+- SEO03 — the preview advertises the production canonical rather than its own hostname.
+- SEO05 — the served document carries the exact title and description.
+- SEO06, SEO07 — both crawler resources return their own committed bytes with correct media types,
+  byte-identical to their blobs.
+- SEO10, SEO11 — all four named probes return `404` and serve the committed `404.html` byte for
+  byte at 1,636 bytes, well inside the bound.
+- SEO12 — no unknown path and neither API path resolves to the application shell. **`/api` returns
+  `404` instead of the 203,411-byte shell it served at baseline**, closing Finding 1.
+- SEO16 — all five security headers and the exact CSP are present.
+- SEO27 — both trailing-slash aliases still return `200` with their canonical payloads.
+- SEO14 — the crawler-resource and 404 cache headers are recorded as observed. They are the
+  platform default rather than the rewrite-generated baseline, which is the expected consequence of
+  those paths no longer serving `index.html` and is not treated as a regression.
+
+### 4.6 Corrections this capture forced
+
+Two statements made earlier in this unit were wrong, both from the same root cause.
+
+**The `404.html` byte figure.** It was reported as 1,691 bytes. That is the Windows working-tree
+size; the committed and served size is **1,636**. The suite now measures the LF-normalised content,
+so it reports 1,636 on every platform instead of 1,691 locally and 1,636 in CI, which is what the
+contract's "as committed and as served" bound actually governs.
+
+**The line-ending claim.** This unit asserted that every blob in the repository is CRLF, verified
+with `grep -c $'\r'`. In this Git Bash that expression returns the **total line count regardless of
+content**, because the escape never reaches `grep` and an empty pattern matches every line. Every
+check built on it was vacuous, including one run against `git cat-file -p` output that appeared to
+confirm CRLF blobs. The reliable comparison is `git cat-file -s HEAD:<path>` against
+`wc -c < <path>`: equal means LF both sides, and a difference of exactly the line count means an LF
+blob with a CRLF checkout. The repository is the latter.
+
+Neither error changed any committed artefact or any acceptance outcome. Both are recorded because a
+byte figure taken from the wrong side of the checkout boundary would have been quoted as served
+evidence.
 
 ## 5. Production after an owner-approved merge
 
