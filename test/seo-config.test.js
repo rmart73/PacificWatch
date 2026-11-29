@@ -29,7 +29,7 @@ const NOT_FOUND_MAX_BYTES = 4096;
    are present. Asserting a handful of directives let a source be dropped in silence — the
    Anthropic connect source, the Ventusky frame source, the font source or the image source — so
    the whole value is asserted, and compared directive by directive for a legible failure. */
-const EXPECTED_CSP = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://volcanoes.usgs.gov; frame-src https://embed.ventusky.com; connect-src 'self' https://api.weather.gov https://api.tidesandcurrents.noaa.gov https://earthquake.usgs.gov https://www.fema.gov https://api.anthropic.com; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
+const EXPECTED_CSP = "default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.vercel-insights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://volcanoes.usgs.gov; frame-src https://embed.ventusky.com; connect-src 'self' https://api.weather.gov https://api.tidesandcurrents.noaa.gov https://earthquake.usgs.gov https://www.fema.gov https://api.anthropic.com https://*.vercel-insights.com; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
 
 /* Counting opening tags and extracting <loc> would pass a sitemap missing </urlset>. A one-URL
    sitemap is small enough to assert whole, with whitespace normalised. */
@@ -378,7 +378,7 @@ check('package.json is valid JSON', pkg !== null, true);
 const testScript = (pkg && pkg.scripts && pkg.scripts.test) || '';
 check('npm test invokes this suite', testScript.includes('node test/seo-config.test.js'), true);
 check('npm test installs nothing', /npm\s+(i|install)|npx/.test(testScript), false);
-check('no runtime dependency is declared', Object.keys((pkg && pkg.dependencies) || {}).length, 0);
+check('runtime dependencies are only analytics', Object.keys((pkg && pkg.dependencies) || {}).join(','), '@vercel/analytics');
 check('jsdom stays a dev dependency only', Object.keys((pkg && pkg.devDependencies) || {}).join(','), 'jsdom');
 
 console.log('\n' + pass + ' passed, ' + fail + ' failed');
