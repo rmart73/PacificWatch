@@ -236,6 +236,47 @@ The existing global security-header block must not receive `X-Robots-Tag`. Apply
 `/(.*)` would deindex the application while tests that inspect only API responses could still pass.
 The live path matrix therefore proves both the positive API cases and negative HTML/resource cases.
 
+
+#### 6.1 Preview deployments cannot evidence this decision
+
+**Amended 2026-11-28.** Everything in decision 6 states **required production behavior** and is
+unchanged by this amendment. What changes is which surface may be used to evidence it.
+
+Vercel adds `X-Robots-Tag: noindex` to Preview Deployments automatically. Its response-header
+documentation says so directly:
+
+> "We add this header automatically with a value of `noindex` to prevent search engines from
+> crawling your Preview Deployments and outdated Production Deployments, which could cause them to
+> penalize your site for duplicate content."
+
+The fourteen-path preview capture confirmed the effect: the directive appeared on every captured
+path, including `/`, `/index.html`, `/robots.txt`, `/sitemap.xml` and all four non-API probes, none
+of which an `/api/*`-scoped header rule can match. Exactly one such header is present per response,
+so a configured value and the platform value are indistinguishable there.
+
+Two consequences follow, and they are limits on evidence rather than on the implementation:
+
+- a preview **cannot prove the negative half** of this decision — that no HTML path, crawler
+  resource or non-API 404 carries the directive; and
+- a preview **cannot attribute the positive half** to the application's own configuration.
+
+The documentation also records two ways to prevent the header on a preview: assigning a production
+domain to the branch, or disabling it in `vercel.json`. So the boundary is **not** unobservable in
+principle. It is not provable **without a configuration or domain change that this unit does not
+authorize**, and the non-goals forbid both. Any future unit that wants preview-side proof of this
+decision owns that change, its authorization and its evidence.
+
+This contract attributes the header to Preview Deployment platform behavior and deliberately makes
+no claim about whether Deployment Protection is a precondition. The cited documentation does not
+address that, and no requirement here depends on the answer.
+
+Accordingly, before merge the application-controlled scope is carried by the dependency-free
+configuration assertions and their discriminating mutations — removal, application at the global
+`/(.*)` scope, weakening to an indexable value, and narrowing the scope until it misses the
+trailing-slash aliases. Operational proof of the boundary belongs to the post-merge production
+matrix.
+
+
 ### 7. Page metadata is exact and non-authoritative
 
 The rendered document title is exactly:
@@ -383,19 +424,17 @@ The preview must prove:
 
 - both HTML paths are `200`, contain the exact metadata and advertise the production canonical;
 - crawler resources have their required status, media type and content;
-- the two canonical API paths are JSON, preserve their application semantics and carry API-only
-  `noindex`;
+- the two canonical API paths are JSON and preserve their application semantics;
 - both unknown API-namespace paths are genuine `404`, never serve the application shell and are
   recorded with whatever API-scoped robot header and 404 body Vercel actually serves;
-- both trailing-slash aliases return `200` JSON with unchanged payload semantics and carry the
-  API-scoped `noindex`, per decision 3.1;
+- both trailing-slash aliases return `200` JSON with unchanged payload semantics, per decision 3.1;
 - all four unknown paths are `404`, serve the committed small body and never the app shell;
-- neither HTML path nor any non-API resource carries `noindex`;
+- the automatic Preview Deployment `X-Robots-Tag: noindex` is **recorded as the platform artifact it
+  is**, on every path where it appears, per decision 6.1. The preview is not required, and must not
+  be read, to prove that non-API responses lack the directive or that API responses receive it from
+  this configuration;
 - `/` and `/index.html` retain their distinct observed freshness semantics; and
 - security headers remain present on every path to which the global rule applies.
-
-The crawler-resource and 404 cache headers are recorded, not compared to their rewrite-generated
-baseline values. A surprising new value is reviewed for safety, but difference alone is expected.
 
 ### Production after an owner-approved merge
 
@@ -404,6 +443,20 @@ deployment. That is twenty-eight responses. Associate the evidence with the exac
 successful deployment record. Prove the served root HTML against the merged `index.html` blob,
 while preserving the H18 boundary: a successful exact-SHA deployment record plus behavior supports
 API deployment identity; downloaded JSON does not prove the deployed Function source blob.
+
+Current production is not a Preview Deployment, so the platform adds no automatic `noindex` there.
+This matrix therefore owns the **operational** proof of decision 6, in both directions, on both
+hosts:
+
+- the four API representations — `/api/news`, `/api/news/hazard`, `/api/news/` and
+  `/api/news/hazard/` — **carry** `X-Robots-Tag: noindex`; and
+- `/`, `/index.html`, `/robots.txt`, `/sitemap.xml` and every non-API `404` **do not**.
+
+Both halves are required results, not observations. **If either is wrong in production, acceptance
+stops and an immediate revert PR is opened rather than recording the discrepancy and continuing.**
+A deindexed application and an indexable API are each a live defect, and neither waits for a later
+unit.
+
 
 Record after-bytes for the six changed paths per host and compare them with the 1,220,466-byte
 per-host baseline. This measurement is evidence, not a fixed pass threshold beyond the explicit
@@ -436,8 +489,8 @@ require separate owner action. They are not inferred from correct HTTP responses
 | SEO18 | The SEO/config suite runs under `npm test` with nothing installed and adds no runtime dependency. | Clean dependency-free run, `package.json` inspection and package-script mutation. |
 | SEO19 | Every new decision class is load-bearing under the existing complete mutation verdict. | Final mutation log: one verdict per declared case, complete `X of X`, zero `MISSED`, zero `ANCHOR LOST`, zero `AMBIGUOUS`. |
 | SEO20 | The final implementation head receives one attempt-1 hosted verdict under the existing required jobs and C12 ceiling. | GitHub check records tied to the exact head; no rerun replaces the first verdict. |
-| SEO21 | The immutable preview proves all platform-behavior bullets across the fourteen enumerated paths. | Dated matrix with exact host, access method, headers, bytes and body class; no secret or IP retained. |
-| SEO22 | Post-merge production verification repeats all fourteen paths on both hosts and associates them with the exact successful deployment. | Twenty-eight-response matrix, merge SHA, deployment record and HTML blob comparison. |
+| SEO21 | The immutable preview proves the platform-behavior bullets it can prove across the fourteen enumerated paths, and records the automatic Preview Deployment `noindex` as a platform artifact. | Dated matrix with exact host, access method, headers, bytes and body class; no secret or IP retained. Per decision 6.1 the preview does not evidence the `noindex` boundary; configuration assertions and discriminating mutations carry the application-controlled scope before merge. |
+| SEO22 | Post-merge production verification repeats all fourteen paths on both hosts, associates them with the exact successful deployment, and proves the decision 6 header boundary **operationally in both directions**: the four API representations carry `noindex`, and HTML, crawler resources and non-API 404s do not. | Twenty-eight-response matrix, merge SHA, deployment record and HTML blob comparison. A wrong boundary in production stops acceptance and opens an immediate revert PR. |
 | SEO23 | The six changed paths per host no longer transfer six copies of the application shell, with before/after bytes reported without claiming G1 credit. | Measured production comparison against 1,220,466 bytes per host. |
 | SEO24 | Search Console submission and observed indexing are not claimed by repository or HTTP evidence. | Explicit `NOT DONE` until separately authorized owner action records dated Search Console evidence. |
 | SEO25 | Visible headings, webcam alt text and other accessibility/content work remain unchanged. | Diff inspection; those findings stay queued for a separate visible-markup unit. |
