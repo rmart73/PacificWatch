@@ -280,21 +280,26 @@ re-audited against the new labels rather than assumed.
 
 | | |
 |---|---|
-| Implementation head | `a6a2c47865c95317f2ea5c9d538df42fe8fac7ac` |
-| Immutable preview host | `pacific-watch-nhyhmsop8-saa-s16.vercel.app` |
-| Deployment | `8138705311`, state `success` |
-| Captured | **2026-11-29 02:02Z = 2026-11-28 16:02 HST** |
+| Implementation head | `fd0c257ba9caa9dc1ae01fc393bfa285d63634f0`, rebased onto `main` at `0c9cf7d` |
+| Immutable preview host | `pacific-watch-ngrb8ebxf-saa-s16.vercel.app` |
+| Deployment | `8140415671`, state `success` |
+| Captured | **2026-11-29 04:57:54Z = 2026-11-28 18:57 HST** |
 | Access method | `x-vercel-protection-bypass` request header. The value was entered at a non-echoing prompt, held in one shell variable, passed to `curl` through a stdin config file so it never entered `argv`, and cleared on exit. It is recorded nowhere, and no cookie, token or client IP is recorded either |
-| Hosted verdict at this head | Run `46213643447`, attempt 1, all three jobs successful: 724 pure across five summary lines, 671 DOM, 286 of 286 mutations caught |
 
-The contract enumerates fourteen paths. `/api` is captured as a **fifteenth, supplementary** path
-because the pre-implementation capture found it serving the application shell (Finding 1) and the
-contract's fourteen do not include it.
+This capture was taken **after** both contract amendments merged, against the fourteen-path surface
+decision 6.1 and SEO21 now define. An earlier capture on 2026-11-28 16:02 HST, against pre-amendment
+head `a6a2c47`, is superseded as acceptance evidence; it is what revealed the automatic preview
+`noindex` and so produced the second amendment, and its substance is preserved in sections 4.4
+and 4.6.
+
+`/api` is captured as a **fifteenth, supplementary** path because the pre-implementation capture
+found it serving the application shell (Finding 1) and the contract's fourteen do not include it.
 
 ### 4.2 Fifteen-path matrix
 
-`X-Robots-Tag` is `noindex` on **every** response below. Section 4.4 explains why that is a
-protection-layer artifact rather than evidence about this unit's configuration.
+`X-Robots-Tag` is `noindex` on **every** response below. Per decision 6.1 that is recorded as the
+Vercel Preview Deployment platform artifact it is, and is not read as evidence about this unit's
+configuration. Section 4.4 sets out exactly what it does and does not permit the preview to show.
 
 | Path | Status | Redirects | Content-Type | Bytes | Cache-Control | Body |
 |---|---|---|---|---|---|---|
@@ -302,10 +307,10 @@ protection-layer artifact rather than evidence about this unit's configuration.
 | `/index.html` | 200 | 0 | `text/html` | 203,867 | `no-cache, no-store, must-revalidate`, `Pragma: no-cache`, `Expires: 0` | identical digest to `/` |
 | `/robots.txt` | 200 | 0 | `text/plain` | 286 | `public, max-age=0, must-revalidate` | **byte-identical to blob** |
 | `/sitemap.xml` | 200 | 0 | `application/xml` | 172 | `public, max-age=0, must-revalidate` | **byte-identical to blob** |
-| `/api/news` | 200 | 0 | `application/json` | 14,438 | `public` | live news payload |
-| `/api/news/hazard` | 200 | 0 | `application/json` | 1,498 | `public` | live hazard payload |
-| `/api/news/` | 200 | 0 | `application/json` | 14,438 | `public` | alias, live news payload |
-| `/api/news/hazard/` | 200 | 0 | `application/json` | 1,498 | `public` | alias, live hazard payload |
+| `/api/news` | 200 | 0 | `application/json` | 13,717 | `public` | live news payload |
+| `/api/news/hazard` | 200 | 0 | `application/json` | 1,515 | `public` | live hazard payload |
+| `/api/news/` | 200 | 0 | `application/json` | 13,717 | `public` | alias, live news payload |
+| `/api/news/hazard/` | 200 | 0 | `application/json` | 1,515 | `public` | alias, live hazard payload |
 | `/api/does-not-exist` | **404** | 0 | `text/plain` | 79 | `public, max-age=0, must-revalidate` | platform NOT_FOUND |
 | `/api/news/nope` | **404** | 0 | `text/plain` | 79 | `public, max-age=0, must-revalidate` | platform NOT_FOUND |
 | `/this-page-does-not-exist` | **404** | 0 | `text/html` | 1,636 | `public, max-age=0, must-revalidate` | **committed `404.html`, byte-identical** |
@@ -316,11 +321,14 @@ protection-layer artifact rather than evidence about this unit's configuration.
 
 Zero redirects on all fifteen paths. All four 404 probe bodies share one digest,
 `ceba3791046a6ec41138c2b3fb5a7a7f85d93c0832c54b5fe5b1389a97e4ffdc`, which is the committed
-`404.html`. The two HTML entry paths share one digest,
-`4a7f700814a9959d47344e091ac18f984d0c6637b3558690c6aa994279f20cfb`. `robots.txt` is
-`9ce0385b…`, `sitemap.xml` is `7d3c4df8…`. The platform NOT_FOUND body embeds a per-request
-identifier, so its three digests differ while its byte count is stable; it is recorded as a
-semantic class, never as a fixed blob.
+`404.html`; `robots.txt` is `9ce0385b…` and `sitemap.xml` is `7d3c4df8…`. All three digests are
+**unchanged from the superseded 16:02 HST capture**, because those blobs did not change between the
+two heads.
+
+The two API payload byte counts moved between captures, 14,438 to 13,717 and 1,498 to 1,515. That is
+live upstream content, and the contract already treats API sizes as observational rather than future
+expected constants. The platform NOT_FOUND body embeds a per-request identifier, so its byte count
+is stable while its digests differ; it is recorded as a semantic class, never as a fixed blob.
 
 All five security headers were observed on `/` at their exact configured values, including the
 complete Content-Security-Policy with `connect-src` retaining `https://api.anthropic.com` and
