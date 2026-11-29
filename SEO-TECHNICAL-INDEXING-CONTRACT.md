@@ -144,7 +144,10 @@ those API paths. The two trailing-slash aliases are not unknown paths and are go
 
 The immutable preview must prove Vercel serves that committed body with status `404` on all four
 named non-API probes. Serving the body with `200` fails. A platform-generated body that bypasses the
-committed file on one of those probes also fails.
+committed file on one of those probes also fails. That preview requirement is the
+application-routing proof and is **not** relaxed by anything below. On production, where a platform
+mitigation layer may reach a probe before routing does, **decision 3.2** governs what may be
+recorded and what it may be read to prove.
 
 The routing implementation is not prescribed. Static-file precedence, a narrowed rewrite, route
 ordering or another dependency-free Vercel configuration may satisfy the outcome. The contract does
@@ -178,6 +181,43 @@ confirmation that the edge transform and the handler guard do not substitute for
 is why decision 8 forbids crediting either as coverage for the other. A bare trailing `?` on an
 alias returns a cached `200` without invoking the function, because the CDN resolves it to the same
 cache key; no query parameter is present in that request.
+
+### 3.2 A platform mitigation response may intercept a probe before routing
+
+**Amended 2026-11-29.** Decision 3's outcome is unchanged. What this adds is a distinction between
+two evidence classes that the post-merge production verification forced into the open.
+
+On the exact `main` deployment `8149534714`, `/index.php` and `/wp-admin` returned **`403` with a
+59-byte `Forbidden` body** on both production hostnames, carrying `X-Vercel-Mitigated: deny`, rather
+than the committed `404.html`. Vercel's firewall reaches those two paths before routing does. The
+other two non-API probes, `/this-page-does-not-exist` and `/random/deep/junk`, returned the
+committed `404` body byte-identically on both hosts.
+
+The immutable preview proved the **application-routing** result for all four probes. Production
+proved that **platform mitigation** intercepts two of them first. Both are true, and neither
+substitutes for the other:
+
+- the **immutable preview continues to require all four** named non-API probes to return the
+  committed `404` body. This is the application-routing proof and decision 3 is unweakened for it;
+- **production may record an earlier `403`** in place of that `404` **only** when the response
+  carries `X-Vercel-Mitigated: deny`, is non-`200`, serves neither the application shell nor
+  `X-Robots-Tag: noindex`, and remains small;
+- such a `403` is **WAF or platform evidence, not application-routing evidence**, and must never be
+  cited as proof that routing returns the committed body; and
+- **both probe classes are retained.** The WAF-neutral probes and the common attack probes stay as
+  they are. The attack probes are **not** replaced with paths the firewall ignores merely to
+  manufacture four production `404`s — that would discard the mitigation signal rather than record
+  it.
+
+A production `403` that fails any condition in the second bullet — a `200`, an application shell, a
+`noindex`, a large body, or a missing mitigation header — is **not** covered by this decision and is
+a failure of decision 3.
+
+**This decision does not establish anything about the WAF's configuration.** The observed responses
+prove live mitigation on four requests at one recorded time. They do not establish the rule
+inventory, which rule matched, the intended rule identity, the dashboard configuration or the
+publication procedure, and the owner-only WAF procedure is **not** marked executed on their
+strength. Any claim about those belongs to a unit that inspects them directly.
 
 ### 4. `robots.txt` is host-agnostic and keeps API responses crawlable
 
@@ -462,9 +502,31 @@ A deindexed application and an indexable API are each a live defect, and neither
 unit.
 
 
+The four non-API probes are governed by **decision 3.2** on this surface. A probe intercepted by
+platform mitigation records an earlier `403` under the conditions that decision sets, and that
+response is WAF evidence rather than application-routing evidence. The routing result for all four
+remains the immutable preview's to prove.
+
 Record after-bytes for the six changed paths per host and compare them with the 1,220,466-byte
 per-host baseline. This measurement is evidence, not a fixed pass threshold beyond the explicit
 4,096-byte 404 bound and the prohibition on serving the application shell.
+
+**Attribution is split rather than reported as one number**, because the six paths did not all stop
+serving the shell for the same reason:
+
+- the paths attributable **directly to the routing change** — `/robots.txt`, `/sitemap.xml`,
+  `/this-page-does-not-exist` and `/random/deep/junk` — are reported with their own before and after
+  totals;
+- the paths **intercepted by platform mitigation** — `/index.php` and `/wp-admin` — are reported
+  separately, noting that the routing change alone would also have ended shell service on them, as
+  the preview demonstrates, so the mitigation is the proximate cause on this surface and not the
+  only sufficient one; and
+- the **combined measured saving** is reported as its own figure, distinct from both.
+
+A single combined number would credit the routing change with a saving that platform mitigation
+delivered on two paths, which is the kind of claim this contract already declines to make elsewhere
+by forbidding G1 credit for this measurement.
+
 
 Search Console submission and indexing results happen only after production verification and
 require separate owner action. They are not inferred from correct HTTP responses.
@@ -495,7 +557,7 @@ require separate owner action. They are not inferred from correct HTTP responses
 | SEO20 | The final implementation head receives one attempt-1 hosted verdict under the existing required jobs and C12 ceiling. | GitHub check records tied to the exact head; no rerun replaces the first verdict. |
 | SEO21 | The immutable preview proves the platform-behavior bullets it can prove across the fourteen enumerated paths, and records the automatic Preview Deployment `noindex` as a platform artifact. | Dated matrix with exact host, access method, headers, bytes and body class; no secret or IP retained. Per decision 6.1 the preview does not evidence the `noindex` boundary; configuration assertions and discriminating mutations carry the application-controlled scope before merge. |
 | SEO22 | Post-merge production verification repeats all fourteen paths on both hosts, associates them with the exact successful deployment, and proves the decision 6 header boundary **operationally in both directions**: the four API representations carry `noindex`, and HTML, crawler resources and non-API 404s do not. | Twenty-eight-response matrix, merge SHA, deployment record and HTML blob comparison. A wrong boundary in production stops acceptance and opens an immediate revert PR. |
-| SEO23 | The six changed paths per host no longer transfer six copies of the application shell, with before/after bytes reported without claiming G1 credit. | Measured production comparison against 1,220,466 bytes per host. |
+| SEO23 | The six changed paths per host no longer transfer six copies of the application shell, with before/after bytes reported under **split attribution** per decision 3.2 — the paths the routing change ended, the paths platform mitigation intercepts, and the combined saving each stated separately — and without claiming G1 credit. | Measured production comparison against 1,220,466 bytes per host. |
 | SEO24 | Search Console submission and observed indexing are not claimed by repository or HTTP evidence. | Explicit `NOT DONE` until separately authorized owner action records dated Search Console evidence. |
 | SEO25 | Visible headings, webcam alt text and other accessibility/content work remain unchanged. | Diff inspection; those findings stay queued for a separate visible-markup unit. |
 | SEO26 | The SEO/config suite contributes to the pure job's measured total rather than executing silently. | `npm test` moves from the 580-assertion/four-suite baseline to a recorded `580 + N` total across five standard summary lines, with zero failures. |
