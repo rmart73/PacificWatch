@@ -1910,7 +1910,7 @@ const mutations = [
   { name: 'the CSP loses its frame-ancestors restriction',
     from: '; frame-ancestors \'none\'"',
     to:   '"',
-    expect: ['the CSP keeps frame-ancestors \'none\''], suite: 'seo', target: 'config' },
+    expect: ['the CSP keeps frame-ancestors unchanged'], suite: 'seo', target: 'config' },
 
   /* API-only noindex. Removing it leaves the duplicate API URLs indexable; moving it to the
      global block deindexes the application while an API-only check still passes, which is the
@@ -2080,7 +2080,45 @@ const mutations = [
   { name: 'the custom hostname is introduced into package.json',
     from: '  "author": "Robert Martinez",',
     to:   '  "author": "Robert Martinez",\n  "homepage": "https://olapono.nechicoa.app/",',
-    expect: ['package.json does not name the custom hostname'], suite: 'seo', target: 'pkg' }
+    expect: ['package.json does not name the custom hostname'], suite: 'seo', target: 'pkg' },
+
+  /* ---- Findings from Codex's preliminary review of #70 --------------------------------
+
+     Each of these three mutants passed the suite as first written, so each names a property the
+     suite claimed to hold and did not actually prove. */
+
+  /* F1. Asserting selected CSP directives let any unlisted source be dropped in silence. The
+     Anthropic connect source is the one the application needs least visibly and would miss
+     longest. */
+  { name: 'an unasserted CSP source is removed',
+    from: ' https://api.anthropic.com; object-src',
+    to:   '; object-src',
+    expect: ['the CSP keeps connect-src unchanged'], suite: 'seo', target: 'config' },
+
+  /* F1, the other shape: a whole directive disappearing rather than one source inside it. */
+  { name: 'an unasserted CSP directive is removed',
+    from: ' frame-src https://embed.ventusky.com;',
+    to:   '',
+    expect: ['the CSP declares exactly the expected directives'], suite: 'seo', target: 'config' },
+
+  /* F2. The header scope is narrowed just enough to keep both canonical API paths covered while
+     dropping both trailing-slash aliases, which is exactly the regression the alias list exists
+     to catch. A suite that only checked the canonical paths would call this clean. */
+  { name: 'the noindex scope is narrowed past the trailing-slash aliases',
+    from: '      "source": "/api/(.*)",',
+    to:   '      "source": "/api/(news|news/hazard)",',
+    expect: ['covers /api/news/'], suite: 'seo', target: 'config' },
+
+  /* F3. Counting opening tags and reading <loc> passed a sitemap that never closed its urlset. */
+  { name: 'the sitemap loses its closing urlset tag',
+    from: '  </url>\n</urlset>',
+    to:   '  </url>',
+    expect: ['sitemap.xml tags are balanced and properly nested'], suite: 'seo', target: 'sitemap' },
+
+  { name: 'the sitemap carries a mismatched closing tag',
+    from: '</loc>',
+    to:   '</lok>',
+    expect: ['sitemap.xml has no mismatched closing tag'], suite: 'seo', target: 'sitemap' }
 ];
 
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'pw-mutation-'));

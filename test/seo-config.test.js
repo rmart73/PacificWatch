@@ -25,6 +25,16 @@ const EXPECTED_TITLE = 'OlaPono — Hawaiʻi Alerts, Weather & Earthquakes';
 const EXPECTED_DESCRIPTION = 'Track Hawaiʻi National Weather Service alerts, weather observations, tides, earthquakes, hazard news, maps, and links to official emergency sources.';
 const NOT_FOUND_MAX_BYTES = 4096;
 
+/* SEO16 requires the existing CSP value to remain unchanged, not merely that selected directives
+   are present. Asserting a handful of directives let a source be dropped in silence — the
+   Anthropic connect source, the Ventusky frame source, the font source or the image source — so
+   the whole value is asserted, and compared directive by directive for a legible failure. */
+const EXPECTED_CSP = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://volcanoes.usgs.gov; frame-src https://embed.ventusky.com; connect-src 'self' https://api.weather.gov https://api.tidesandcurrents.noaa.gov https://earthquake.usgs.gov https://www.fema.gov https://api.anthropic.com; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
+
+/* Counting opening tags and extracting <loc> would pass a sitemap missing </urlset>. A one-URL
+   sitemap is small enough to assert whole, with whitespace normalised. */
+const EXPECTED_SITEMAP = '<?xml version="1.0" encoding="UTF-8"?> <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"> <url> <loc>https://olapono.nechicoa.app/</loc> </url> </urlset>';
+
 /* The deterministic production-file denominator from the contract. Tests, mutation definitions
    and documentation are deliberately excluded: they may name the expected host in order to prove
    the boundary, and they are not public production artifacts. */
@@ -89,6 +99,21 @@ function tags(html, name) {
   return out;
 }
 
+/* Bounded well-formedness: every element that opens must close, in order. This is not a general
+   XML parser and does not need to be — it exists so that a removed or mismatched closing tag fails
+   instead of passing a tag-counting assertion. */
+function xmlNesting(doc) {
+  const body = String(doc).replace(/<\?[\s\S]*?\?>/g, '').replace(/<!--[\s\S]*?-->/g, '');
+  const stack = [];
+  let mismatched = 0;
+  for (const m of body.matchAll(/<(\/?)([A-Za-z_][\w:.-]*)([^>]*?)(\/?)>/g)) {
+    if (m[4] === '/') continue;
+    if (m[1] === '/') { if (stack.pop() !== m[2]) mismatched++; }
+    else stack.push(m[2]);
+  }
+  return { balanced: mismatched === 0 && stack.length === 0, unclosed: stack.slice(), mismatched: mismatched };
+}
+
 /* Vercel `source` patterns are path-to-regexp. The shapes this repo uses are literal paths and
    raw regex groups, so anchoring the source and reading it as a regex is faithful for them. An
    unrecognised path-to-regexp construct is reported rather than quietly treated as non-matching,
@@ -106,6 +131,12 @@ function sourceMatches(source, pathname) {
 
 /* Paths that must never be turned into the application shell by a rewrite. */
 const API_PATHS = ['/api/news', '/api/news/hazard'];
+/* The two trailing-slash aliases are live representations of the same functions, observed as 200
+   JSON on both production hosts. This unit preserves that behaviour rather than ratifying it as
+   permanent public API, and requires the aliases to carry the API-scoped directive so the
+   duplicate URLs are not indexable. Leaving them out of this list would let the header scope be
+   narrowed past them without failing anything. */
+const API_ALIAS_PATHS = ['/api/news/', '/api/news/hazard/'];
 const UNKNOWN_PATHS = ['/this-page-does-not-exist', '/random/deep/junk', '/index.php', '/wp-admin', '/api', '/api/does-not-exist', '/api/news/nope'];
 const RESOURCE_PATHS = ['/robots.txt', '/sitemap.xml'];
 const NON_API_PATHS = ['/', '/index.html'].concat(RESOURCE_PATHS, ['/this-page-does-not-exist', '/random/deep/junk', '/index.php', '/wp-admin', '/api']);
@@ -181,6 +212,11 @@ check('sitemap.xml guesses no lastmod', /<lastmod>/.test(text.sitemap), false);
 check('sitemap.xml lists no API URL', /\/api\//.test(text.sitemap), false);
 check('sitemap.xml lists no /index.html', /index\.html/.test(text.sitemap), false);
 check('sitemap.xml lists no fragment URL', /<loc>[^<]*#/.test(text.sitemap), false);
+const sitemapNesting = xmlNesting(text.sitemap);
+check('sitemap.xml tags are balanced and properly nested', sitemapNesting.balanced, true);
+check('sitemap.xml closes every element it opens', sitemapNesting.unclosed.join(','), '');
+check('sitemap.xml has no mismatched closing tag', sitemapNesting.mismatched, 0);
+check('sitemap.xml has exactly the expected one-URL structure', text.sitemap.replace(/\s+/g, ' ').trim(), EXPECTED_SITEMAP);
 
 /* --- 6. The 404 document is small, inert and self-describing (SEO11) ----------------- */
 check('404.html is within its committed byte bound', raw.notfound.length <= NOT_FOUND_MAX_BYTES, true);
@@ -221,7 +257,7 @@ const headerBlocks = (config && config.headers) || [];
 /* 7b. No rewrite may turn an API path or an unknown path into the application shell (SEO12).
        This is the semantic invariant. It does not require a negative lookahead, or any rewrite
        at all; it only forbids the outcome. */
-API_PATHS.concat(UNKNOWN_PATHS, RESOURCE_PATHS).forEach(p => {
+API_PATHS.concat(API_ALIAS_PATHS, UNKNOWN_PATHS, RESOURCE_PATHS).forEach(p => {
   const captured = rewrites.filter(rw => rw && typeof rw.source === 'string' && sourceMatches(rw.source, p));
   check('no rewrite captures ' + p, captured.length, 0);
 });
@@ -233,7 +269,7 @@ function blockHeaderNames(block) {
 const robotBlocks = headerBlocks.filter(b => blockHeaderNames(b).includes('x-robots-tag'));
 check('at least one header block sets X-Robots-Tag', robotBlocks.length >= 1, true);
 robotBlocks.forEach(b => {
-  API_PATHS.forEach(p => {
+  API_PATHS.concat(API_ALIAS_PATHS).forEach(p => {
     check('the X-Robots-Tag block "' + b.source + '" covers ' + p, sourceMatches(b.source, p), true);
   });
   NON_API_PATHS.forEach(p => {
@@ -266,11 +302,22 @@ Object.keys(SECURITY_HEADERS).forEach(key => {
 });
 const csp = (globalHeaderList.find(h => String(h.key) === 'Content-Security-Policy') || {}).value;
 check('a Content-Security-Policy is set globally', typeof csp === 'string' && csp.length > 0, true);
-[
-  "default-src 'self'", "object-src 'none'", "base-uri 'none'",
-  "form-action 'none'", "frame-ancestors 'none'"
-].forEach(directive => {
-  check('the CSP keeps ' + directive, String(csp || '').includes(directive), true);
+check('the Content-Security-Policy value is unchanged', String(csp || ''), EXPECTED_CSP);
+/* Directive-by-directive comparison as well, so a failure names what changed instead of printing
+   two long strings side by side. */
+function cspMap(value) {
+  const out = {};
+  String(value || '').split(';').map(s => s.trim()).filter(Boolean).forEach(d => {
+    const parts = d.split(/\s+/);
+    out[parts[0]] = parts.slice(1).join(' ');
+  });
+  return out;
+}
+const cspExpected = cspMap(EXPECTED_CSP);
+const cspActual = cspMap(csp);
+check('the CSP declares exactly the expected directives', Object.keys(cspActual).sort().join(','), Object.keys(cspExpected).sort().join(','));
+Object.keys(cspExpected).forEach(directive => {
+  check('the CSP keeps ' + directive + ' unchanged', cspActual[directive], cspExpected[directive]);
 });
 check('the CSP does not allow a wildcard default source', /default-src[^;]*\*/.test(String(csp || '')), false);
 check('the CSP does not allow unsafe-eval', /unsafe-eval/.test(String(csp || '')), false);
