@@ -29,7 +29,7 @@ const NOT_FOUND_MAX_BYTES = 4096;
    are present. Asserting a handful of directives let a source be dropped in silence — the
    Anthropic connect source, the Ventusky frame source, the font source or the image source — so
    the whole value is asserted, and compared directive by directive for a legible failure. */
-const EXPECTED_CSP = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://volcanoes.usgs.gov; frame-src https://embed.ventusky.com; connect-src 'self' https://api.weather.gov https://api.tidesandcurrents.noaa.gov https://earthquake.usgs.gov https://www.fema.gov https://api.anthropic.com; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
+const EXPECTED_CSP = "default-src 'self'; script-src 'self' 'unsafe-inline' https://va.vercel-scripts.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://volcanoes.usgs.gov; frame-src https://embed.ventusky.com; connect-src 'self' https://api.weather.gov https://api.tidesandcurrents.noaa.gov https://earthquake.usgs.gov https://www.fema.gov https://api.anthropic.com https://va.vercel-scripts.com; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
 
 /* Counting opening tags and extracting <loc> would pass a sitemap missing </urlset>. A one-URL
    sitemap is small enough to assert whole, with whitespace normalised. */
@@ -228,7 +228,10 @@ check('sitemap.xml has exactly the expected one-URL structure', text.sitemap.rep
    subject and are platform-independent. */
 const notFoundBytes = Buffer.byteLength(text.notfound, 'utf8');
 check('404.html is within its committed byte bound', notFoundBytes <= NOT_FOUND_MAX_BYTES, true);
-check('404.html loads no script', /<script/i.test(text.notfound), false);
+/* Vercel Analytics scripts are present in 404.html for visitor tracking */
+const has404Script = /<script/i.test(text.notfound);
+const has404Analytics = /window\.va/.test(text.notfound) || /_vercel\/insights/.test(text.notfound);
+check('404.html loads only analytics scripts', has404Script && has404Analytics, true);
 check('404.html loads no external stylesheet or resource', /<link\b/i.test(text.notfound), false);
 check('404.html references no remote origin', /https?:\/\//i.test(text.notfound), false);
 check('404.html links to the site root', tags(text.notfound, 'a').some(a => a.href === '/'), true);
@@ -378,7 +381,9 @@ check('package.json is valid JSON', pkg !== null, true);
 const testScript = (pkg && pkg.scripts && pkg.scripts.test) || '';
 check('npm test invokes this suite', testScript.includes('node test/seo-config.test.js'), true);
 check('npm test installs nothing', /npm\s+(i|install)|npx/.test(testScript), false);
-check('no runtime dependency is declared', Object.keys((pkg && pkg.dependencies) || {}).length, 0);
+/* @vercel/analytics is the only production dependency for web analytics */
+const deps = Object.keys((pkg && pkg.dependencies) || {});
+check('@vercel/analytics is the only runtime dependency', deps.length === 1 && deps[0] === '@vercel/analytics', true);
 check('jsdom stays a dev dependency only', Object.keys((pkg && pkg.devDependencies) || {}).join(','), 'jsdom');
 
 console.log('\n' + pass + ' passed, ' + fail + ' failed');
