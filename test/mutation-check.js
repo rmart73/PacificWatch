@@ -1931,8 +1931,9 @@ const mutations = [
     expect: ['X-Robots-Tag value directs noindex'], suite: 'seo', target: 'config' },
 
   /* A single-value lookup can never examine a second entry, so the conflict assertion is proved
-     against both spellings of the weakening: a second header entry, and a second directive inside
-     one value. The first of these passed every assertion before the repair. */
+     against each spelling of the weakening separately: a second header entry, a second directive
+     inside one value, and -- below -- a directive a substring check cannot see. The first of these
+     passed every assertion before the repair. */
   { name: 'a conflicting indexable X-Robots-Tag entry is appended to the API block',
     from: '        { "key": "X-Robots-Tag", "value": "noindex" }\n',
     to:   '        { "key": "X-Robots-Tag", "value": "noindex" },\n        { "key": "X-Robots-Tag", "value": "index" }\n',
@@ -1941,6 +1942,16 @@ const mutations = [
   { name: 'a conflicting indexable directive is added inside the X-Robots-Tag value',
     from: '{ "key": "X-Robots-Tag", "value": "noindex" }',
     to:   '{ "key": "X-Robots-Tag", "value": "noindex, index" }',
+    expect: ['weakened by a conflicting directive'], suite: 'seo', target: 'config' },
+
+  /* indexifembedded is the case a substring check cannot see: a regex for the standalone token
+     `index` does not match inside it, so it survived until the inspection became a whole-token
+     comparison. Google documents it as permitting indexing of embedded content "in spite of a
+     noindex rule", which makes it a weakening that outlives the more-restrictive-rule-wins
+     resolution a conflicting `index` would lose to. */
+  { name: 'the noindex directive is weakened with indexifembedded',
+    from: '{ "key": "X-Robots-Tag", "value": "noindex" }',
+    to:   '{ "key": "X-Robots-Tag", "value": "noindex, indexifembedded" }',
     expect: ['weakened by a conflicting directive'], suite: 'seo', target: 'config' },
 
   { name: 'the custom hostname is introduced into vercel.json',

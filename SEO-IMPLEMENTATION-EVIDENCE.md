@@ -208,20 +208,20 @@ With nothing installed for the pure run:
 | pure `npm test` summary lines | 4 | **5** |
 | pure assertions | 580 (200 + 308 + 35 + 37) | **725** (200 + 308 + 35 + 37 + **145**) |
 | DOM behaviour | 669 | **671** |
-| mutation corpus | 240 | **288** (48 new, every one `suite: 'seo'`) |
+| mutation corpus | 240 | **289** (49 new, every one `suite: 'seo'`) |
 
-The mutation run reported **288 of 288 mutations caught**, 288 verdict lines, zero `MISSED`, zero
-`ANCHOR LOST`, zero `AMBIGUOUS`, exit 0. Local wall-clock time is not quoted for this run: a stray
-second copy of the corpus was started by accident and ran concurrently for about two minutes, so the
-elapsed figure reflects CPU contention rather than the suite. The two runs could not corrupt each
-other's results, because the harness allocates its mutant directory with `fs.mkdtempSync`, and the
-authoritative timing against C12's ceiling is the CI mutation job in any case.
+The mutation run reported **289 of 289 mutations caught**, 289 verdict lines, zero `MISSED`, zero
+`ANCHOR LOST`, zero `AMBIGUOUS`, exit 0. Local wall-clock time is not quoted here, because the
+authoritative measurement against C12's ceiling is the CI mutation job on the runner rather than any
+figure from a developer machine.
 
-The two conflicting-directive cases added for F1 behave as intended and discriminate separately. The
-appended second entry fails three assertions — cardinality, the `noindex` requirement and the
-conflict check. The directive added inside a single value fails **exactly one**, the conflict check,
-because one value keeps the cardinality legal. That is the proof the conflict inspection is
-load-bearing on its own rather than riding on the count.
+The three conflicting-directive cases added for F1 and its extension discriminate separately, which
+is the whole point of having three rather than one. The appended second entry fails three assertions
+— cardinality, the `noindex` requirement and the conflict check. A second directive inside one value
+fails **exactly one**, the conflict check, because a single value keeps the cardinality legal.
+`noindex, indexifembedded` fails exactly that same one, and it is the case that proves the
+inspection compares whole tokens: a regex for the standalone token `index` cannot match inside
+`indexifembedded`, which is how the substring form of the check let it through.
 
 
 One pre-existing case was retargeted rather than added. `the browser title keeps the retired name`
@@ -314,10 +314,12 @@ of exactly one, requires *every* value to direct `noindex`, and tests the comple
 conflicting indexable directive. The same mutant now fails three assertions — cardinality, the
 `noindex` requirement and the conflict check.
 
-Two mutations cover the two spellings of the weakening, because a single-value lookup fails only on
-one of them: a second header entry, and a second directive inside one value. The first is the mutant
-above; the second sets the value to `noindex, index`, which keeps the cardinality legal and is
-caught by the conflict check alone.
+Two mutations were added here, because a single-value lookup fails on only one of the two spellings
+reachable at the time: a second header entry, and a second directive inside one value. The first is
+the mutant above; the second sets the value to `noindex, index`, which keeps the cardinality legal
+and is caught by the conflict check alone. A third spelling, `noindex, indexifembedded`, survived
+even this repair and was found by the confirmation pass recorded in section 3.5 — the regex form of
+the check could not see it.
 
 Repairing the `noindex` assertion's label also required updating the `expect` of the pre-existing
 `the noindex directive is weakened to an indexable value` case, which quoted the old label. That is
@@ -349,6 +351,77 @@ a merge recommendation pending that amendment, pointed at the superseded 16:02 H
 the `ab83498` hosted verdict, and listed #69 and #71 as the branch's closures without reflecting
 merged #72. Rewritten to the present authority and evidence. Editing a PR body does not move the
 head, so this did not require a new verdict; F1 and F2 did.
+
+### 3.5 Finding from Codex's final confirmation pass
+
+One finding, a blocking extension of F1. Codex confirmed F1, F2 and F3 resolved, confirmed the
+fifteen-path reproduction tied to `0be5552`, and independently verified run `46248439866` at 725
+pure, 671 DOM and 288 of 288.
+
+**F1b — the repaired conflict check still permitted `indexifembedded`.** The repair of F1 collected
+every `X-Robots-Tag` value but still inspected them by regex, and
+`X-Robots-Tag: "noindex, indexifembedded"` passed: the value contains `noindex`, and a regex for the
+standalone token `index` cannot match inside `indexifembedded`, because the trailing word boundary
+fails against the `i` that follows. Confirmed before fixing, like every finding before it — that
+mutant scored **145 passed, 0 failed** against the suite at `0be5552`.
+
+The inspection is now a **bounded whole-token comparison** rather than substring matching, as Codex
+asked. The value is split on commas, each rule is lower-cased and trimmed, a rule carrying an
+argument is compared on the part before its colon, and the resulting rules are tested against a
+named list of index-permitting directives: `index`, `all` and `indexifembedded`.
+
+**Why this one matters more than a conflicting `index`.** Google's documentation was read rather
+than taken on description, because the previous round had found a cited page not saying quite what
+the citation claimed. It does support the finding, and more strongly than the finding stated.
+Google documents `indexifembedded` as allowing it "to index the content of a page if it's embedded
+in another page through iframes or similar HTML tags, in spite of a noindex rule", and says it "only
+has an effect if it's accompanied by noindex" — so the weakening exists *only* in combination with
+the directive this unit configures. The same page also states that "in the case of conflicting
+robots rules, the more restrictive rule applies", which means a conflicting plain `index` would lose
+to `noindex` anyway, whereas `indexifembedded` is a documented exception that survives it. Any rule
+valid in a robots meta tag is also valid in `X-Robots-Tag`, so it reaches this header.
+
+Two deliberate choices in the token list, recorded because neither follows automatically:
+
+- **`index` is kept even though Google's current page does not document it.** It appears in no rules
+  table on that page, and the page says only that omitting `noindex` may allow indexing. It is
+  nevertheless honoured historically and by other crawlers, and it contradicts the configured intent
+  on its face, so the suite continues to reject it. Removing it would also silently retire an
+  existing mutation case.
+- **`none` is not accepted as a synonym for `noindex`.** It is documented as equivalent to
+  `noindex, nofollow`, so a configuration using it would not be *less* restrictive. The suite still
+  requires the literal directive, because decision 6 names it and because this suite asserts
+  configured values exactly, as it does for the CSP. A change to `none` is therefore reported rather
+  than silently accepted, which is the intended behaviour for an authority over committed
+  configuration.
+
+The repair was checked against eight shapes, not just the one Codex supplied. Caught: `noindex,
+indexifembedded`; `noindex, index`; `noindex, all`; `all` alone, which fails the `noindex`
+requirement as well; a second header entry; and `noindex, INDEXIFEMBEDDED`, proving the comparison
+is case-insensitive. Correctly left passing: `NOINDEX` alone, and `noindex, max-snippet:-1`, which
+is the case that proves a rule carrying an argument is not mistaken for a conflicting directive.
+
+Assertion count is unchanged at 145 and every assertion label is unchanged, so no mutation case's
+`expect` needed updating. That was verified rather than assumed, by the static cross-audit described
+in section 3.6.
+
+### 3.6 A standing check for the section 3.3 failure mode
+
+Section 3.3 records a `MISSED` caused by renaming an assertion label while a mutation case still
+quoted the old one. That failure mode is now checked directly instead of being left to a 289-case
+run to rediscover.
+
+A scratchpad audit extracts every mutation case's `expect` strings and tests each against the
+assertion labels its suite can actually print, reconstructing the harness's own comparison —
+`failed.some(l => l.includes(x))` over trimmed `FAIL` lines, so a label's own leading indentation is
+preserved. It reports **289 cases, 346 expect strings, zero orphans**.
+
+Its first run reported six orphans, all of which were defects in the audit rather than in the
+corpus: it had not decoded `ʻ` and `\"` escapes in the case source, and it had stripped the
+nested DOM labels' leading spaces. A tool that reports false positives is worse than none, so it was
+corrected until it ran clean for the right reason. It is deliberately **not committed**: adding a
+test-authority tool is outside this unit's claim, and it is recorded here as method rather than
+shipped as code.
 
 ## 4. Immutable preview before merge
 

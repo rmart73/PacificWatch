@@ -285,14 +285,39 @@ robotBlocks.forEach(b => {
   });
   /* Every X-Robots-Tag entry in the block is collected, not just the first. A block whose first
      entry is noindex and whose second is index would otherwise pass, because a single-value
-     lookup never examines the conflicting entry. Decision 6 forbids that weakening however it is
-     spelled, so cardinality and the complete value set are both asserted. */
+     lookup never examines the conflicting entry.
+
+     Comparison is by whole directive token, not by substring. `X-Robots-Tag` is a
+     comma-separated rule list, and substring matching cannot tell `index` from
+     `indexifembedded` -- a regex for the standalone token `index` does not match inside
+     `indexifembedded`, so a substring check silently permitted it.
+
+     `indexifembedded` is the sharpest case and the reason the token list matters. Google
+     documents it as allowing "Google ... to index the content of a page if it's embedded in
+     another page through iframes or similar HTML tags, in spite of a noindex rule", and states
+     that it "only has an effect if it's accompanied by noindex". It is therefore a genuine
+     weakening that survives Google's own more-restrictive-rule-wins resolution, which would
+     otherwise let `noindex` override a conflicting `index`. Any rule valid in a robots meta tag
+     is valid in `X-Robots-Tag`, so it reaches this header.
+
+     `index` is kept in the list even though Google's current page does not document it, because
+     it is honoured historically and by other crawlers and it contradicts the configured intent
+     either way. `none` is not accepted as a synonym for `noindex`: decision 6 names the literal
+     directive, and this suite asserts configured values exactly, as it does for the CSP. */
+  const INDEX_PERMITTING = ['index', 'all', 'indexifembedded'];
+  function robotDirectives(value) {
+    /* A rule may carry an argument, as in max-snippet:-1, so compare the part before the colon. */
+    return String(value).split(',')
+      .map(t => t.trim().toLowerCase().split(':')[0].trim())
+      .filter(Boolean);
+  }
   const robotValues = (b.headers || [])
     .filter(h => String((h && h.key) || '').toLowerCase() === 'x-robots-tag')
     .map(h => String((h && h.value) || ''));
+  const robotRules = robotValues.map(robotDirectives);
   check('the block "' + b.source + '" sets X-Robots-Tag exactly once', robotValues.length, 1);
-  check('every X-Robots-Tag value directs noindex', robotValues.length > 0 && robotValues.every(v => /\bnoindex\b/i.test(v)), true);
-  check('no X-Robots-Tag value is weakened by a conflicting directive', robotValues.some(v => /\bindex\b(?!\s*ing)/i.test(v.replace(/noindex/gi, ''))), false);
+  check('every X-Robots-Tag value directs noindex', robotValues.length > 0 && robotRules.every(rs => rs.indexOf('noindex') !== -1), true);
+  check('no X-Robots-Tag value is weakened by a conflicting directive', robotRules.some(rs => rs.some(r => INDEX_PERMITTING.indexOf(r) !== -1)), false);
 });
 /* Applying the directive globally would deindex the application while an API-only test still
    passed, so the global block is asserted directly. */
