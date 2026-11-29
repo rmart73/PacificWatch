@@ -8,8 +8,9 @@ That archive is historical evidence, not an active claim board.
 
 ## Current Work
 
-Updated **2026-11-28, Hawaiʻi time**. GitHub PR state and the user-relayed two-host, ten-path
-production baseline were checked at that date; the Vercel Domains dashboard, IONOS DNS and initial
+Updated **2026-11-28, Hawaiʻi time**. GitHub PR state, the #69 and #71 merges with their
+exact-`main` runs and production deployments, and the user-relayed two-host, ten-path production
+baseline were checked at that date; the Vercel Domains dashboard, IONOS DNS and initial
 custom-domain browser paths were checked on 2026-11-27 as attributed below. External state is
 recorded as the dated observation it is, not as a permanent guarantee.
 
@@ -87,119 +88,51 @@ against the merged Git blob and checked both canonical news endpoints directly.
 | OlaPono custom production hostname | **Observed 2026-11-27 19:55 HST through the owner's browser.** Vercel showed `olapono.nechicoa.app` and `pacific-watch.vercel.app` assigned to Production with Valid Configuration; IONOS showed the new CNAME; the custom homepage and both News representations loaded successfully | Connected and verified for those observed surfaces. The generated hostname remains a fallback; no redirect or removal is authorized |
 | Custom-domain documentation and independent two-host verification | **#68 merged as `7ad636f`.** Exact-`main` run `46120681854` passed attempt 1 at 580 pure, 669 DOM and 240 of 240 mutations with 240 verdict lines in a 521-second mutation job. Separately, Claude observed both hosts at **2026-11-27 20:34 HST** serving the production HTML blob and both News representations | Closed. The two observation scopes stay distinct; the merge changed markdown only and H18 carries forward |
 | Vercel-managed TLS and unused IONOS certificate product | The owner reported cancelling both unused SSL Business OV certificates before setup. Independently, Claude observed the live TLS chains at **2026-11-27 21:30 HST**: Let's Encrypt on the custom hostname and Vercel's Google Trust Services wildcard on the fallback | No separate certificate is purchased or installed for these Vercel-served hosts. Certificate expiry dates are managed renewal state, not an owner action item; re-evaluate only if hosting or TLS termination changes |
-| SEO technical-indexing acceptance contract | Owner authorized the contract start on **2026-11-28 HST** after Codex and Claude settled the routing, canonical, crawler-resource, API-noindex, copy, testing and live-evidence boundary | Codex owns the contract on `codex/seo-technical-indexing-contract`; Claude reviews it read-only, then claims implementation only after the contract settles |
+| SEO technical-indexing acceptance contract | **#69 merged as `cbe71bb`.** Exact-`main` run `46192081412` passed attempt 1 at 580 pure across four suite summaries, 669 DOM and 240 of 240 mutations with 240 verdict lines in a 495-second mutation job. Claude's two read-only review rounds raised five findings, all resolved before merge, and Claude verified the documentation-only deploy directly on both hostnames | Closed. #71 then amended it, so the contract is authoritative at SEO01–SEO27 and governs the implementation unit below |
+| SEO technical-indexing implementation (SEO01–SEO27) | **Claimed by Claude on `claude/seo-technical-indexing`, 2026-11-28 HST**, under owner authorization granted after the contract merged. One absolute canonical, exact title and description, genuine unknown-path `404`, host-agnostic `robots.txt`, one-URL `sitemap.xml`, API-only `X-Robots-Tag: noindex` including both trailing-slash aliases, a dependency-free config suite and discriminating mutation cases | Implemented and open as #70, after three read-only Codex rounds. This branch changes no contract text; both amendments it needed are merged. SEO22, SEO23 and SEO09's negative half are owed after merge by design. The owner retains the merge decision. Visible headings and webcam alt text remain a separate later accessibility unit |
+| SEO contract amendment: API-namespace probes and alias behavior | **#71 merged as `a7a1a7a`.** Exact-`main` run `46212792760` passed attempt 1 at 580 pure, 669 DOM and 240 of 240 mutations. The amendment replaced the mistaken `/api/news/` unknown probe with `/api/news/nope`, added decision 3.1 and SEO27 for the preserved-not-ratified aliases, required alias `noindex`, and widened the evidence surface to fourteen paths and twenty-eight post-merge responses | Closed. Codex reviewed it read-only and clean. The contract is authoritative at SEO01–SEO27 |
+| SEO contract amendment 2: preview `noindex` evidence boundary | **#72 merged as `0c9cf7d`.** Codex found that SEO09's and SEO21's `noindex` evidence requirements cannot be met on a standard Vercel preview, because the platform adds the directive to every Preview Deployment. New decision 6.1 records that, SEO21 now records the artifact instead of being read as proof, and SEO22 owns the operational boundary in both directions on both hosts, with an immediate revert PR as the failure response | Closed. Decision 6 and SEO09's required production behavior were left unchanged; one review round restored a wrongly deleted SEO14 paragraph and scoped a conflicting sentence to the production matrix |
 
 ### Active claims
 
-**SEO technical-indexing acceptance contract — ChatGPT Codex,
-`codex/seo-technical-indexing-contract`. CLAIMED 2026-11-28 (Hawaiʻi time).**
+**SEO technical-indexing implementation (SEO01–SEO27) — Claude Code,
+`claude/seo-technical-indexing`. CLAIMED 2026-11-28 (Hawaiʻi time).**
 
-Documentation-only scope: create the authoritative acceptance contract for canonical identity,
-unknown-path 404 behavior, `robots.txt`, `sitemap.xml`, API-only `X-Robots-Tag`, title and description,
-dependency-free structural tests, discriminating mutation coverage, and before/preview/post-merge
-HTTP evidence. Preserve the agreed boundary that visible headings and webcam alt text are a later
-accessibility unit. Record Claude's user-relayed 2026-11-28 two-host production baseline as dated
-external evidence, not as Codex's direct observation, and require its two-path API-edge extension
-before implementation. While touching the current board,
-reconcile #68's merge, exact-`main` run, branch-table state and the distinct 19:55/20:34 HST
-observations already queued for the next claimed board reconciliation.
+The owner authorized the implementation unit on **2026-11-28 HST**, after the acceptance contract
+merged as #69 in `cbe71bb`. Scope is the merged contract's SEO01–SEO27 and nothing beyond it: one
+absolute canonical, the exact title and meta description, a committed dependency-free `404.html` at
+or under 4,096 bytes, a host-agnostic `robots.txt`, a one-URL `sitemap.xml`, routing that ends the
+catch-all so unknown paths return genuine `404`, API-only `X-Robots-Tag: noindex`, a new
+dependency-free `test/seo-config.test.js` invoked from the `test` script, and discriminating
+mutation cases for every new decision class.
 
-This branch may edit only `AI-HANDOFF.md` and the new contract document. It does not authorize an
-application, API, test, package, workflow, `vercel.json`, Vercel, DNS, Search Console, SSL-product,
-GitHub-rule or remote-branch change. No remote branch deletion is authorized. Claude reviews the
-contract read-only; implementation requires its own later claim after the contract is settled.
+This unit therefore edits `index.html`, `vercel.json`, `package.json`, `test/mutation-check.js`, the
+new test suite, `test/dom-behavior.test.js`, the three new committed crawler/404 resources, the new
+`SEO-IMPLEMENTATION-EVIDENCE.md` record and this board. It does **not**
+authorize an application-behavior, API-payload, classifier, feed, cache, WAF, workflow,
+Vercel-settings, DNS, Search Console, certificate, GitHub-rule or remote-branch change, and **no
+remote branch deletion is authorized**. Visible headings and webcam alt text stay out of scope for
+the later accessibility unit, per SEO25 and the Review Queue row for that deferred work.
 
-**SEO contract amendment: API-namespace probes and alias behavior — Claude Code,
-`claude/seo-contract-amendment`. CLAIMED 2026-11-28 (Hawaiʻi time).**
+Before the first implementation edit, this unit records on both unchanged production hosts the
+four-response baseline extension for `/api/does-not-exist` and `/api/news/` that the contract
+requires, alongside the transcribed 2026-11-28 09:20–09:21 HST ten-path baseline.
 
-Documentation-only and narrow by design. The owner authorized this amendment on **2026-11-28 HST**
-after Codex ruled that the merged contract's requirement for `/api/news/` to return `404` cannot be
-satisfied: the path is a live alias of the news function, observed as `200` JSON on both production
-hosts, and removing it would change API behavior that SEO17 and the unit's own non-goals forbid.
-The contradiction cannot be resolved by interpretation, so the authority changes rather than the
-implementation.
-
-The mistake being corrected is Claude's. The review note that produced the `/api/news/` probe
-asserted that the path matched neither the query-strip transform nor the function; only the first
-half was true, and Codex adopted a sound requirement from that wrong premise.
-
-This branch edits only `SEO-TECHNICAL-INDEXING-CONTRACT.md` and this claim. It:
-
-- replaces the mistaken unknown probe `/api/news/` with `/api/news/nope`;
-- records both trailing-slash aliases as observed `200` JSON behavior preserved for this unit,
-  **not** ratified as permanent public API;
-- requires both aliases to carry API-scoped `X-Robots-Tag: noindex`;
-- extends the preview and post-merge evidence surfaces to fourteen paths per host, and the
-  post-merge matrix to twenty-eight responses; and
-- preserves the observation that a query-bearing alias reaches the handler's `400` guard because
-  the anchored edge transform does not match it.
-
-It changes no other acceptance criterion, weakens neither SEO15, SEO16 nor SEO17, and adds no new
-obligation to the implementation beyond alias `noindex`, which #70 already satisfies and
-mutation-proves. It does not authorize an application, API, test, package, workflow, `vercel.json`,
-Vercel, DNS, Search Console, certificate, GitHub-rule or remote-branch change, and no remote branch
-deletion is authorized.
-
-This branch deliberately leaves the `main` pointer, Current Work, Review Queue and the merged
-contract branch alone: the SEO implementation unit already reconciles that region on
-`claude/seo-technical-indexing`, and duplicating it here would only manufacture a larger rebase
-conflict. Codex reviews this amendment read-only, the owner retains the merge decision, and #70
-rebases onto the amended contract and takes a new preview afterwards.
-
-**SEO contract amendment 2: preview evidence boundary for `noindex` — Claude Code,
-`claude/seo-preview-evidence-boundary`. CLAIMED 2026-11-28 (Hawaiʻi time).**
-
-Documentation-only and narrow. The owner authorized this second amendment on **2026-11-28 HST**
-after Codex found that SEO09's and SEO21's `noindex` evidence requirements cannot be met on a
-standard Vercel preview. Vercel adds `X-Robots-Tag: noindex` to Preview Deployments automatically,
-so the fourteen-path preview matrix observed the directive on all fifteen captured paths — including
-`/`, `/index.html`, `/robots.txt`, `/sitemap.xml` and the four non-API probes, none of which this
-implementation's `/api/(.*)` scope can match. The preview therefore cannot prove the negative half
-of SEO09 nor attribute the positive half to the application's configuration.
-
-This branch edits only `SEO-TECHNICAL-INDEXING-CONTRACT.md` and this claim. It:
-
-- leaves decision 6 and SEO09's **required production behavior** unchanged;
-- records the platform artifact and its exact consequences for what preview evidence can establish;
-- requires SEO21 to record the artifact, while source and configuration assertions plus
-  discriminating mutations carry the application-controlled scope before merge;
-- requires SEO22's exact-production matrix to prove **both** halves operationally on both hosts —
-  the four API representations carry the directive, and HTML, crawler resources and non-API 404s do
-  not; and
-- states the post-merge failure response: stop acceptance and open an immediate revert PR if the
-  production header boundary is wrong.
-
-**One deliberate divergence from the review wording, flagged for Codex rather than taken silently.**
-Codex described the preview requirement as *impossible* and the behavior as independent of
-Deployment Protection. Verified against the page Codex cited, neither holds as stated. That page
-documents two ways to prevent the header — assigning a production domain to the branch, or
-disabling it in `vercel.json` — so the accurate statement is **not provable without a configuration
-or domain change this unit does not authorize**, which the non-goals forbid. The same page does not
-condition the header on Deployment Protection and does not say what happens without it, so the
-amendment attributes the header to Preview Deployment platform behavior without asserting
-independence in either direction. Writing *impossible* into the authority would make it say
-something false and would foreclose a legitimate later option.
-
-It changes no other acceptance criterion and weakens none. It does not authorize an application,
-API, test, package, workflow, `vercel.json`, Vercel, DNS, Search Console, certificate, GitHub-rule
-or remote-branch change, and no remote branch deletion is authorized.
-
-As with the first amendment, this branch leaves the `main` pointer, Current Work, Review Queue and
-merged-branch rows alone; the SEO implementation unit reconciles that region and will retire this
-claim when it rebases. Codex reviews read-only, the owner retains the merge decision, and #70
-rebases afterwards and takes its amended final-head preview record.
+Because this is a behavior-changing unit, the claim stays active through merge and is retired by a
+later claimed board reconciliation. The owner retains the merge decision; Codex reviews the final
+implementation head read-only.
 
 ## Active Branches
 
 | Agent | Branch | Purpose |
 |---|---|---|
-| Codex | `codex/seo-technical-indexing-contract` | Authoritative documentation-only contract; Claude reviews read-only before any implementation claim |
-| Claude | `claude/seo-contract-amendment` | Narrow documentation-only amendment to the merged SEO contract; Codex reviews read-only |
-| Claude | `claude/seo-preview-evidence-boundary` | Second narrow documentation-only amendment recording the Vercel preview `noindex` evidence boundary; Codex reviews read-only |
+| Claude | `claude/seo-technical-indexing` | SEO01–SEO27 implementation of the merged contract; Codex reviews the final head read-only |
 
-`codex/olapono-domain-documentation` merged as #68, `claude/h19-h24-closeout` as #67 and
-`claude/hazard-event-assertion` as #65; none is in a review window. **No remote branch deletion is
-authorized.**
+`claude/seo-preview-evidence-boundary` merged as #72, `claude/seo-contract-amendment` as #71,
+`codex/seo-technical-indexing-contract` as #69,
+`codex/olapono-domain-documentation` as #68,
+`claude/h19-h24-closeout` as #67 and `claude/hazard-event-assertion` as #65; none is in a review
+window. **No remote branch deletion is authorized.**
 
 `codex/active-hazard-contract` merged as #64 and `codex/hazard-composition-boundary` as #66; neither is in a
 review window.
@@ -219,7 +152,11 @@ Merged branches are omitted from this active list; this does not imply remote br
 | G1 abuse/cost bounding implementation | **CLOSED.** #26 merged as `9e2cfec` and verified in production; G01–G18 accepted | None. G03 confirmed against production traffic |
 | G1 owner-only WAF procedure after the Pro upgrade | **#62 merged as `45fb2e4`; review closed with no defects.** Revision 7 retains the separate preview-only rule, recognizes both production hostnames and makes the isolation gate exercise both. Phase 0 still re-derives plan, rule inventory, preview and protection scope before any external action | Closed as documentation. The procedure has not been executed; the 2026-11-27 domain and plan observation did not inspect the firewall inventory. Execution requires fresh owner authorization |
 | G1 unpublished temporary-rule draft cleanup | **Closed in Revision 7.** Abort now discards an unpublished temporary-rule change and verifies it is absent from both inventory and pending changes; it never publishes a draft merely to remove it | Documentation only. No dashboard action or WAF re-verification occurred |
-| SEO technical-indexing acceptance contract | **Drafted and revised after Claude's first read-only review under the active Codex claim.** It defines SEO01–SEO26 across canonical identity, crawler resources, genuine 404s, API-only `noindex`, metadata, dependency-free structural tests, measured pure-suite output, mutation proof and live platform evidence | Claude re-reviews the corrected head read-only. No implementation claim starts until the contract is settled and merged |
+| SEO technical-indexing acceptance contract | **#69 merged as `cbe71bb` after two Claude read-only review rounds.** The first review raised five findings — an unmeasured suite total, a cache criterion that read as ratification, an unobserved API-namespace clause, a self-contradicting repository scan and a missing SSL-product record — and all five were resolved before the re-review came back clean. As merged the contract defined SEO01–SEO26, extended to SEO01–SEO27 by #71, across canonical identity, crawler resources, genuine 404s, API-only `noindex`, metadata, dependency-free structural tests, measured pure-suite output, mutation proof and live platform evidence | Closed and authoritative. The implementation unit below is bound to SEO01–SEO27 |
+| SEO technical-indexing implementation | **Open as #70 on `claude/seo-technical-indexing`**, claimed 2026-11-28 HST under owner authorization. Codex has reviewed it read-only three times. The preliminary round raised one contract blocker and three test-authority findings; the final review raised one test-authority finding and two record defects; the confirmation pass raised one blocking extension of that finding — the repaired conflict check still permitted `noindex, indexifembedded`, which a regex for the standalone token `index` cannot match. No round found an implementation-behaviour defect. All are resolved | Returned for Codex's confirmation on the current head, which takes its own attempt-1 verdict. The owner retains the merge decision |
+| SEO contract amendment | **#71 merged as `a7a1a7a` after a clean Codex read-only review.** It corrected a contradiction the implementation could not resolve by interpretation: the merged contract required `/api/news/` to return `404`, and the pre-implementation capture proved it is a live alias of the news function. The error originated in a Claude review note that asserted the path matched neither the query-strip transform nor the function, when only the first half was true | Closed. Decision 3.1 and SEO27 carry the durable substance; the implementation unit rebased onto it |
+| SEO contract amendment 2 | **#72 merged as `0c9cf7d` after one Codex review round.** The review caught a real regression: the amendment's bullet-block splice had deleted SEO14's support paragraph, which was restored verbatim, and a decision 6 sentence still credited the "live path matrix" with proving a boundary that decision 6.1 says the preview cannot. Both wording divergences Claude flagged — "not provable without an unauthorized change" rather than "impossible", and no claim of independence from Deployment Protection — were accepted | Closed. The preview evidence boundary is now authoritative, and #70 rebased onto it |
+| Visible markup and accessibility findings | **Open, unclaimed, and deliberately outside the SEO unit.** `index.html` contains no `h1`–`h4` and no `role="heading"`/`aria-level` equivalent, and the six webcam images carry source-identifying rather than content-descriptive alt text. SEO25 and the contract's non-goals exclude this work; until now it was tracked only inside the retired Codex contract claim, which is why it is recorded here | Needs its own claim, owner authorization and a browser/accessibility review. Do not fold it into a technical-indexing or metadata unit |
 | Hazard classifier false positives | **CLOSED at H01–H18.** Contract merged as #32, implementation as #33 in `afff98b`, production verified, and the Nolo noise is gone. The separate aftermath/consequence distinction is now specified by the H19–H24 amendment below | None for H01–H18; do not conflate the accepted implementation with the proposed event-assertion change |
 | Hazard-classifier closeout record | #34 merged in `77ed33c`; documentation-only deploy independently verified | Closed |
 | Deleted merged remote branch vs the AGENTS convention | #45 merged in `a14d31f`; the durable `AGENTS.md` rule requires captured immutable IDs and accepts direct ancestry, merged-PR ancestry across the squash boundary, or exact historical tree equality | Closed. **No deletion authorized** |
@@ -233,7 +170,34 @@ Merged branches are omitted from this active list; this does not imply remote br
 | Closed-claims cleanup | **#60 merged as `d635fcd`.** #58 retired six of eight blocks, #59 placed the two remaining rules in `AGENTS.md`, and #60 retired the last two after verifying both rules on `main`. No historical `Closed:` block remains | Closed. The *Historical external-state dating* row is a separate item and remains open |
 | Historical external-state dating | **Open, unclaimed and unaudited.** #59's rule governs external-state claims when they are added or updated; pre-existing claims that predate it were not audited by that scoped unit and may still lack a verification date or observed source | No bulk retrofit is implied. Before an older claim is next relied upon or updated, reverify it and attach the date and source; any separate historical audit requires its own claim |
 
-**`main` is merged through #68 as `7ad636f`.** Exact-`main` run `46120681854` passed attempt 1
+**`main` is merged through #72 as `0c9cf7d`.** Exact-`main` run `46226225206` passed attempt 1 with
+580 pure across four suite summaries, 669 DOM and 240 of 240 mutations caught, in a 499-second
+mutation job (41.6% of C12's 20-minute ceiling). Those are `main`'s untouched baseline figures,
+which is itself the proof that a
+documentation-only amendment changed nothing executable. Production deployment `8140335676`
+succeeded at **2026-11-28 18:45 HST**. The contract is authoritative at **SEO01–SEO27** with
+decision 3.1 on the trailing-slash aliases and decision 6.1 on the preview evidence boundary.
+
+
+**`main` was previously merged through #71 as `a7a1a7a`.** Exact-`main` run `46212792760` passed attempt 1 with
+580 pure across four suite summaries, 669 DOM and 240 of 240 mutations, zero `MISSED`, `ANCHOR LOST`
+or `AMBIGUOUS`, in a 498-second mutation job (41.5% of C12's 20-minute ceiling). Those figures are
+`main`'s untouched baseline, which is itself the proof that the amendment changed nothing
+executable. Production deployment `8138602408` succeeded at **2026-11-28 15:47 HST**; the merge
+changed only `AI-HANDOFF.md` and the contract, so `index.html` remains blob `38bfbc35` and both
+hostnames still serve it at 203,411 bytes with identical SHA-256 digests. The contract is now
+authoritative at **SEO01–SEO27**.
+
+
+**`main` was previously merged through #69 as `cbe71bb`.** Exact-`main` run `46192081412` passed attempt 1
+with 580 pure across four suite summaries, 669 DOM and 240 of 240 mutations, 240 verdict lines and
+a 495-second mutation job (41.3% of C12's 20-minute ceiling). Production deployment `8135944674`
+succeeded at **2026-11-28 11:32 HST**. The merge changed only `AI-HANDOFF.md` and the new contract
+document, so nothing served changed and H18 carries forward unchanged. Claude confirmed that
+directly just after the deployment succeeded: `index.html` remains blob `38bfbc35`, and both
+production hostnames returned 203,411 bytes with identical SHA-256 digests.
+
+**`main` was previously merged through #68 as `7ad636f`.** Exact-`main` run `46120681854` passed attempt 1
 with 580 pure, 669 DOM and 240 of 240 mutations, 240 verdict lines and a 521-second mutation job
 (43.4% of C12's 20-minute ceiling). The merge changed only `AGENTS.md`, `AI-HANDOFF.md` and
 `G1-WAF-PUBLICATION-PROCEDURE.md`; no non-Markdown path changed, so H18 carries forward unchanged.
@@ -560,6 +524,107 @@ three failed attempts; it is not open and must not be re-raised. Q011 is done: #
   not the merge itself.
 
 ## Handoff Log
+
+### 2026-11-28 — preview evidence boundary amended; #72 closed forward
+
+#72 merged as **`0c9cf7d`** at 2026-11-29 04:45:59Z, which is 2026-11-28 18:45 HST, under owner
+authorization that was deliberately timed rather than immediate. Both blobs are identical to the
+reviewed head `5131983`, a whole-tree diff between them is empty, the branch tip is correctly not an
+ancestor of `main`, and `claude/seo-preview-evidence-boundary` is retained because no deletion is
+authorized. Production deployment `8140335676` succeeded.
+
+**Why a second amendment was needed.** The fourteen-path preview capture on #70 observed
+`X-Robots-Tag: noindex` on every path, including both HTML entry paths, both crawler resources and
+all four non-API probes — none of which an `/api/*`-scoped header rule can match. Vercel adds the
+directive to Preview Deployments automatically. SEO09's negative half and SEO21's corresponding
+bullet were therefore unmeetable on a standard preview, and the authority had to say so rather than
+the implementation pretending otherwise.
+
+Decision 6 and SEO09's required production behavior are unchanged. What changed is which surface
+may evidence them: decision 6.1 records the platform behavior and its limits, SEO21 records the
+artifact and must not be read as proof of the boundary, and SEO22 owns the operational proof in both
+directions on both hosts. **If either direction is wrong in production, acceptance stops and an
+immediate revert PR is opened** rather than recording the discrepancy and continuing.
+
+**Two wording divergences from the review were flagged rather than taken silently, and both were
+accepted.** The amendment does not call the preview requirement *impossible*, because the cited
+documentation records two ways to prevent the header; it says the boundary is not provable without a
+configuration or domain change this unit does not authorize. And it does not claim the behavior is
+independent of Deployment Protection, because the cited page does not address that and no
+requirement depends on the answer.
+
+**One review round found a real regression of Claude's.** Replacing the preview bullet block used a
+skip of eleven lines against a bullet run of seven, so the splice silently deleted the blank
+separator and SEO14's two-line support paragraph. It was invisible in the additions. The paragraph
+was restored verbatim and verified identical to `main`, and every deletion on the branch was then
+audited against `main` rather than inferred from the additions — which also surfaced that git folds
+a deliberately removed bullet into a rewritten block instead of listing it. Auditing deletions
+separately is now part of how this kind of edit is checked.
+
+Both amendment claims are retired in this unit's rebase, as Codex directed, leaving only the
+behavior-changing implementation claim active.
+
+### 2026-11-28 — SEO contract amendment merged; #71 closed forward
+
+The amendment merged as **`a7a1a7a`** at 2026-11-29 01:47:30Z, which is 2026-11-28 15:47 HST. Both
+blobs are identical to the reviewed head `d365d5c` and a whole-tree diff between them is empty, so
+nothing entered `main` outside the head Codex reviewed. The branch tip is correctly not an ancestor
+of `main`, and `claude/seo-contract-amendment` is retained because no deletion is authorized.
+
+Exact-`main` run `46212792760` passed attempt 1 on all three jobs at 580 pure across four suite
+summaries, 669 DOM and 240 of 240 mutations with zero `MISSED`, `ANCHOR LOST` or `AMBIGUOUS`; the
+mutation job ran 498 seconds, 41.5% of C12's ceiling. Those are `main`'s untouched baseline figures
+rather than the implementation's, which is the clearest available proof that a documentation-only
+amendment changed nothing executable. Production deployment `8138602408` succeeded and both
+hostnames still serve blob `38bfbc35` at 203,411 bytes.
+
+**The amendment claim is retired here rather than on its own branch.** Codex corrected an earlier
+Claude plan to keep both claims active through the rebase: two simultaneous active claims by the
+same agent over overlapping subject matter defeats the purpose of the *Active claims* section, which
+exists to answer what is being worked on. Retirement is legal because the amendment unit was
+documentation-only and is complete, the same rule that let #69's claim be retired by this unit's
+reconciliation. Its unique durable content survives in the contract itself — decision 3.1 and SEO27
+— so only the merge evidence needed moving, and it is recorded above.
+
+The implementation claim stays active, because the unit is behavior-changing and has not merged.
+
+### 2026-11-28 — SEO implementation claimed; #69 closed forward
+
+The owner authorized the SEO01–SEO26 implementation unit after the acceptance contract merged, and
+Claude claimed it on `claude/seo-technical-indexing` in a board-only commit ahead of the work.
+
+**#69 squash-merged as `cbe71bb` at 2026-11-28 21:32:07Z (11:32 HST).** The merged tree is
+byte-identical to the reviewed head `3960fa9`: both files match by blob SHA and a whole-tree diff
+between the two is empty, so nothing entered `main` outside the head that was reviewed. The branch
+tip is correctly not an ancestor of `main`, and the remote branch is retained because no deletion is
+authorized. Exact-`main` run `46192081412` passed attempt 1 on all three jobs at 580 pure across
+four suite summaries (200 + 308 + 35 + 37), 669 DOM, and 240 of 240 mutations with 240 verdict lines
+and zero `MISSED`, `ANCHOR LOST` or `AMBIGUOUS`; the mutation job ran 495 seconds, 41.3% of C12's
+20-minute ceiling. Production deployment `8135944674` succeeded, and because the merge changed only
+Markdown, both hostnames still serve blob `38bfbc35` at 203,411 bytes with identical SHA-256
+digests.
+
+This board touch closes #69 forward, since a documentation PR cannot record its own merge. It
+advances the `main` pointer, reconciles the header attribution, closes the contract's Current Work
+and Review Queue rows, removes the merged contract branch from Active Branches, and retires Codex's
+contract claim.
+
+**Retiring that claim moved an item rather than dropping it.** The claim was the only live home for
+the agreed boundary that visible headings and webcam alt text belong to a later accessibility unit.
+SEO25 and the contract's non-goals say this unit does not do that work, which is a scope exclusion
+rather than a tracking entry, so the Review Queue now carries the deferred finding itself: no
+`h1`–`h4` and no `role="heading"`/`aria-level` equivalent in `index.html`, and six webcam images
+carrying source-identifying rather than content-descriptive alt text. The claim's other unique
+content — the contract document, the dated baseline and the #68 reconciliation — already survives
+on `main`.
+
+Codex's contract unit was documentation-only and could have retired its own claim on its final
+documentation head. It did not, so the retirement fell to this claimed reconciliation, which is what
+the rule prescribes for a claim left active through merge.
+
+**Next, before the first implementation edit:** capture the four-response baseline extension for
+`/api/does-not-exist` and `/api/news/` on both unchanged production hosts, and transcribe the
+2026-11-28 09:20–09:21 HST ten-path baseline into the implementation record.
 
 ### 2026-11-28 — technical-indexing contract claimed; #68 closed forward
 

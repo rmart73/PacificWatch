@@ -1,0 +1,9 @@
+# OlaPono
+# API responses are deliberately left crawlable so that the X-Robots-Tag: noindex
+# header on them can actually be read. Do not add an /api/ disallow rule while API
+# deindexing relies on that header.
+
+User-agent: *
+Allow: /
+
+Sitemap: https://olapono.nechicoa.app/sitemap.xml

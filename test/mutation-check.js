@@ -26,13 +26,30 @@ const SUITES = {
   health: path.join(__dirname, 'phase1-source-health.test.js'),
   /* The News API suite owns G1. Its subject is api/news.js, not index.html, which is why cases
      naming it must also set target: 'api'. */
-  news: path.join(__dirname, 'news-api.test.js')
+  news: path.join(__dirname, 'news-api.test.js'),
+  /* The SEO/config suite owns canonical identity, crawler resources, routing and the
+     security-header values. Its subjects are committed configuration rather than code. */
+  seo: path.join(__dirname, 'seo-config.test.js')
 };
 const src = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8').replace(/\r\n/g, '\n');
 /* G1 mutations act on the serverless handler rather than the page. A case selects its subject
    with target: 'api'; everything else defaults to the page as before. */
 const apiSrc = fs.readFileSync(path.join(ROOT, 'api', 'news.js'), 'utf8').replace(/\r\n/g, '\n');
-const SUBJECT = { html: { src: src, ext: '.html' }, api: { src: apiSrc, ext: '.js' } };
+/* The SEO/config subjects are committed configuration and crawler resources rather than code.
+   Each carries the extension its suite expects to read, and runCase passes the role name to the
+   suite so that exactly one logical file is substituted per case. */
+function readSubject(rel) {
+  return fs.readFileSync(path.join(ROOT, rel), 'utf8').replace(/\r\n/g, '\n');
+}
+const SUBJECT = {
+  html:     { src: src,    ext: '.html' },
+  api:      { src: apiSrc, ext: '.js' },
+  config:   { src: readSubject('vercel.json'),  ext: '.json' },
+  pkg:      { src: readSubject('package.json'), ext: '.json' },
+  notfound: { src: readSubject('404.html'),     ext: '.html' },
+  robots:   { src: readSubject('robots.txt'),   ext: '.txt' },
+  sitemap:  { src: readSubject('sitemap.xml'),  ext: '.xml' }
+};
 
 const mutations = [
   /* ---- PW-101 / PW-102, October Phase 1 ------------------------------------------------
@@ -117,9 +134,9 @@ const mutations = [
     suite: 'dom' },
 
   { name: 'the browser title keeps the retired name',
-    from: '<title>OlaPono</title>',
-    to:   '<title>Pacific Watch</title>',
-    expect: ['the document title is OlaPono'],
+    from: '<title>OlaPono — Hawaiʻi Alerts, Weather &amp; Earthquakes</title>',
+    to:   '<title>Pacific Watch — Hawaiʻi Alerts, Weather &amp; Earthquakes</title>',
+    expect: ['the document title is the contract search title'],
     suite: 'dom' },
 
   { name: 'the selected title face is removed from the brand role',
@@ -1821,6 +1838,311 @@ const mutations = [
     to:   "    res.status(400).json({ error: 'this endpoint takes no query parameters', url: req.url });",
     expect: ['the refusal does not echo the offending input'],
     suite: 'news', target: 'api' }
+,
+
+  /* ---- SEO technical indexing. Subjects are committed configuration and crawler resources,
+     so each case names its target role and the SEO/config suite catches it. --------------
+
+     These exist because `vercel.json` was previously read by no test and mutated by no case:
+     the rewrite, both query transforms, the CSP and all five security headers could be edited
+     without failing anything. */
+
+  /* Restoring the catch-all is the single most consequential regression this unit can suffer:
+     it silently turns every unknown path back into a 200 copy of the application. */
+  { name: 'the catch-all HTML rewrite is restored',
+    from: '  ],\n  "headers": [',
+    to:   '  ],\n  "rewrites": [\n    { "source": "/((?!api/).*)", "destination": "/index.html" }\n  ],\n  "headers": [',
+    expect: ['no rewrite captures /this-page-does-not-exist'], suite: 'seo', target: 'config' },
+
+  /* The same regression without the API exclusion, which additionally swallows the API paths.
+     An assertion that only watched unknown paths would miss this. */
+  { name: 'a rewrite becomes eligible to capture the API paths',
+    from: '  ],\n  "headers": [',
+    to:   '  ],\n  "rewrites": [\n    { "source": "/(.*)", "destination": "/index.html" }\n  ],\n  "headers": [',
+    expect: ['no rewrite captures /api/news'], suite: 'seo', target: 'config' },
+
+  /* The crawler resources must not become rewrite-eligible either, or robots.txt and
+     sitemap.xml go back to serving the application shell with a 200. */
+  { name: 'a rewrite becomes eligible to capture the crawler resources',
+    from: '  ],\n  "headers": [',
+    to:   '  ],\n  "rewrites": [\n    { "source": "/(robots.txt|sitemap.xml)", "destination": "/index.html" }\n  ],\n  "headers": [',
+    expect: ['no rewrite captures /robots.txt'], suite: 'seo', target: 'config' },
+
+  /* The two query-strip entries. The pre-existing `bare trailing ? allowed through again` and
+     `405 made cacheable` cases mutate api/news.js and prove the handler guard; they never read
+     this file, so without these four cases the edge transforms stay unproven. */
+  { name: 'the news query-strip route is removed',
+    from: '    { "src": "^/api/news$",        "continue": true, "transforms": [ { "type": "request.query", "op": "delete", "target": { "key": { "pre": "" } } } ] },\n',
+    to:   '',
+    expect: ['exactly one query-strip route for news'], suite: 'seo', target: 'config' },
+
+  { name: 'the hazard query-strip transform stops deleting',
+    from: '"src": "^/api/news/hazard$", "continue": true, "transforms": [ { "type": "request.query", "op": "delete"',
+    to:   '"src": "^/api/news/hazard$", "continue": true, "transforms": [ { "type": "request.query", "op": "append"',
+    expect: ['hazard transform deletes'], suite: 'seo', target: 'config' },
+
+  { name: 'the news query-strip route stops continuing the request',
+    from: '{ "src": "^/api/news$",        "continue": true,',
+    to:   '{ "src": "^/api/news$",        "continue": false,',
+    expect: ['news query-strip route continues the request'], suite: 'seo', target: 'config' },
+
+  { name: 'the hazard query-strip transform targets a named key instead of the empty prefix',
+    from: '"src": "^/api/news/hazard$", "continue": true, "transforms": [ { "type": "request.query", "op": "delete", "target": { "key": { "pre": "" } } } ] }',
+    to:   '"src": "^/api/news/hazard$", "continue": true, "transforms": [ { "type": "request.query", "op": "delete", "target": { "key": { "pre": "utm_" } } } ] }',
+    expect: ['hazard transform targets the empty key prefix'], suite: 'seo', target: 'config' },
+
+  /* One security header removed and one value weakened. Both were previously unprovable. */
+  { name: 'a global security header is removed',
+    from: '        { "key": "X-Frame-Options",        "value": "DENY" },\n',
+    to:   '',
+    expect: ['the global block sets X-Frame-Options exactly once'], suite: 'seo', target: 'config' },
+
+  { name: 'a global security header value is emptied',
+    from: '{ "key": "X-Content-Type-Options", "value": "nosniff" }',
+    to:   '{ "key": "X-Content-Type-Options", "value": "" }',
+    expect: ['X-Content-Type-Options keeps its exact value'], suite: 'seo', target: 'config' },
+
+  { name: 'the CSP is loosened with unsafe-eval',
+    from: '"value": "default-src \'self\'; script-src \'self\' \'unsafe-inline\';',
+    to:   '"value": "default-src \'self\'; script-src \'self\' \'unsafe-inline\' \'unsafe-eval\';',
+    expect: ['the CSP does not allow unsafe-eval'], suite: 'seo', target: 'config' },
+
+  { name: 'the CSP loses its frame-ancestors restriction',
+    from: '; frame-ancestors \'none\'"',
+    to:   '"',
+    expect: ['the CSP keeps frame-ancestors unchanged'], suite: 'seo', target: 'config' },
+
+  /* API-only noindex. Removing it leaves the duplicate API URLs indexable; moving it to the
+     global block deindexes the application while an API-only check still passes, which is the
+     exact failure the contract calls out. */
+  { name: 'the API noindex header block is removed',
+    from: '    {\n      "source": "/api/(.*)",\n      "headers": [\n        { "key": "X-Robots-Tag", "value": "noindex" }\n      ]\n    },\n',
+    to:   '',
+    expect: ['at least one header block sets X-Robots-Tag'], suite: 'seo', target: 'config' },
+
+  { name: 'noindex is moved onto the global header scope',
+    from: '      "source": "/api/(.*)",',
+    to:   '      "source": "/(.*)",',
+    expect: ['does not set X-Robots-Tag'], suite: 'seo', target: 'config' },
+
+  { name: 'the noindex directive is weakened to an indexable value',
+    from: '{ "key": "X-Robots-Tag", "value": "noindex" }',
+    to:   '{ "key": "X-Robots-Tag", "value": "all" }',
+    expect: ['X-Robots-Tag value directs noindex'], suite: 'seo', target: 'config' },
+
+  /* A single-value lookup can never examine a second entry, so the conflict assertion is proved
+     against each spelling of the weakening separately: a second header entry, a second directive
+     inside one value, and -- below -- a directive a substring check cannot see. The first of these
+     passed every assertion before the repair. */
+  { name: 'a conflicting indexable X-Robots-Tag entry is appended to the API block',
+    from: '        { "key": "X-Robots-Tag", "value": "noindex" }\n',
+    to:   '        { "key": "X-Robots-Tag", "value": "noindex" },\n        { "key": "X-Robots-Tag", "value": "index" }\n',
+    expect: ['sets X-Robots-Tag exactly once', 'weakened by a conflicting directive'], suite: 'seo', target: 'config' },
+
+  { name: 'a conflicting indexable directive is added inside the X-Robots-Tag value',
+    from: '{ "key": "X-Robots-Tag", "value": "noindex" }',
+    to:   '{ "key": "X-Robots-Tag", "value": "noindex, index" }',
+    expect: ['weakened by a conflicting directive'], suite: 'seo', target: 'config' },
+
+  /* indexifembedded is the case a substring check cannot see: a regex for the standalone token
+     `index` does not match inside it, so it survived until the inspection became a whole-token
+     comparison. Google documents it as permitting indexing of embedded content "in spite of a
+     noindex rule", which makes it a weakening that outlives the more-restrictive-rule-wins
+     resolution a conflicting `index` would lose to. */
+  { name: 'the noindex directive is weakened with indexifembedded',
+    from: '{ "key": "X-Robots-Tag", "value": "noindex" }',
+    to:   '{ "key": "X-Robots-Tag", "value": "noindex, indexifembedded" }',
+    expect: ['weakened by a conflicting directive'], suite: 'seo', target: 'config' },
+
+  { name: 'the custom hostname is introduced into vercel.json',
+    from: '      "source": "/(.*)",',
+    to:   '      "source": "/(.*)",\n      "has": [ { "type": "host", "value": "olapono.nechicoa.app" } ],',
+    expect: ['vercel.json does not name the custom hostname'], suite: 'seo', target: 'config' },
+
+  /* The /index.html freshness headers are preserved deliberately, so preservation must be
+     load-bearing rather than incidental. */
+  { name: 'the /index.html no-store cache header is weakened',
+    from: '{ "key": "Cache-Control", "value": "no-cache, no-store, must-revalidate" }',
+    to:   '{ "key": "Cache-Control", "value": "public, max-age=3600" }',
+    expect: ['/index.html keeps Cache-Control'], suite: 'seo', target: 'config' },
+
+  /* ---- Canonical identity and metadata in index.html ---- */
+
+  { name: 'the canonical link is removed',
+    from: '<link rel="canonical" href="https://olapono.nechicoa.app/">\n',
+    to:   '',
+    expect: ['index.html declares exactly one canonical link'], suite: 'seo', target: 'html' },
+
+  { name: 'the canonical is made relative',
+    from: '<link rel="canonical" href="https://olapono.nechicoa.app/">',
+    to:   '<link rel="canonical" href="/">',
+    expect: ['the canonical href is the exact production canonical'], suite: 'seo', target: 'html' },
+
+  { name: 'the canonical is duplicated',
+    from: '<link rel="canonical" href="https://olapono.nechicoa.app/">',
+    to:   '<link rel="canonical" href="https://olapono.nechicoa.app/">\n<link rel="canonical" href="https://olapono.nechicoa.app/">',
+    expect: ['index.html declares exactly one canonical link'], suite: 'seo', target: 'html' },
+
+  { name: 'the canonical points at the generated fallback host',
+    from: '<link rel="canonical" href="https://olapono.nechicoa.app/">',
+    to:   '<link rel="canonical" href="https://pacific-watch.vercel.app/">',
+    expect: ['the canonical is not the generated fallback host'], suite: 'seo', target: 'html' },
+
+  { name: 'the canonical points at /index.html',
+    from: '<link rel="canonical" href="https://olapono.nechicoa.app/">',
+    to:   '<link rel="canonical" href="https://olapono.nechicoa.app/index.html">',
+    expect: ['the canonical is the root, not /index.html'], suite: 'seo', target: 'html' },
+
+  { name: 'the title reverts to the bare product name',
+    from: '<title>OlaPono — Hawaiʻi Alerts, Weather &amp; Earthquakes</title>',
+    to:   '<title>OlaPono</title>',
+    expect: ['the rendered title is exactly the contract title'], suite: 'seo', target: 'html' },
+
+  { name: 'the meta description is removed',
+    from: '<meta name="description" content="Track Hawaiʻi National Weather Service alerts, weather observations, tides, earthquakes, hazard news, maps, and links to official emergency sources.">\n',
+    to:   '',
+    expect: ['index.html has exactly one non-empty meta description'], suite: 'seo', target: 'html' },
+
+  { name: 'the meta description is truncated',
+    from: 'content="Track Hawaiʻi National Weather Service alerts, weather observations, tides, earthquakes, hazard news, maps, and links to official emergency sources."',
+    to:   'content="Hawaii weather and alerts."',
+    expect: ['the decoded description is exactly the contract description'], suite: 'seo', target: 'html' },
+
+  /* The description must not claim issuing authority. This is the copy constraint the owner and
+     Codex settled, so it is asserted rather than trusted to review. */
+  { name: 'the description claims to verify an all-clear',
+    from: 'content="Track Hawaiʻi National Weather Service alerts',
+    to:   'content="Verified safe and all clear. Track Hawaiʻi National Weather Service alerts',
+    expect: ['the description makes no authority claim'], suite: 'seo', target: 'html' },
+
+  /* ---- robots.txt ---- */
+
+  { name: 'robots.txt disallows the API namespace',
+    from: 'Allow: /',
+    to:   'Allow: /\nDisallow: /api/',
+    expect: ['robots.txt does not disallow the API namespace'], suite: 'seo', target: 'robots' },
+
+  { name: 'robots.txt disallows the whole site',
+    from: 'User-agent: *\nAllow: /',
+    to:   'User-agent: *\nDisallow: /',
+    expect: ['robots.txt does not disallow the whole site'], suite: 'seo', target: 'robots' },
+
+  { name: 'robots.txt advertises the sitemap on the wrong host',
+    from: 'Sitemap: https://olapono.nechicoa.app/sitemap.xml',
+    to:   'Sitemap: https://pacific-watch.vercel.app/sitemap.xml',
+    expect: ['the advertised sitemap is the custom-host sitemap'], suite: 'seo', target: 'robots' },
+
+  { name: 'robots.txt advertises a second sitemap',
+    from: 'Sitemap: https://olapono.nechicoa.app/sitemap.xml',
+    to:   'Sitemap: https://olapono.nechicoa.app/sitemap.xml\nSitemap: https://olapono.nechicoa.app/sitemap-news.xml',
+    expect: ['robots.txt advertises exactly one sitemap'], suite: 'seo', target: 'robots' },
+
+  /* ---- sitemap.xml ---- */
+
+  { name: 'the sitemap gains a second URL',
+    from: '  </url>\n</urlset>',
+    to:   '  </url>\n  <url>\n    <loc>https://olapono.nechicoa.app/index.html</loc>\n  </url>\n</urlset>',
+    expect: ['sitemap.xml has exactly one url entry'], suite: 'seo', target: 'sitemap' },
+
+  { name: 'the sitemap loses the canonical root',
+    from: '<loc>https://olapono.nechicoa.app/</loc>',
+    to:   '<loc>https://olapono.nechicoa.app/index.html</loc>',
+    expect: ['the sole loc is the canonical root'], suite: 'seo', target: 'sitemap' },
+
+  { name: 'the sitemap guesses a lastmod',
+    from: '    <loc>https://olapono.nechicoa.app/</loc>\n',
+    to:   '    <loc>https://olapono.nechicoa.app/</loc>\n    <lastmod>2026-11-28</lastmod>\n',
+    expect: ['sitemap.xml guesses no lastmod'], suite: 'seo', target: 'sitemap' },
+
+  /* ---- 404.html ---- */
+
+  { name: 'the 404 page loses its root link',
+    from: '<a href="/">Go to the OlaPono home page</a>',
+    to:   '<span>Go to the OlaPono home page</span>',
+    expect: ['404.html links to the site root'], suite: 'seo', target: 'notfound' },
+
+  { name: 'the 404 page loads application code',
+    from: '</main>',
+    to:   '</main>\n<script src="/app.js"></script>',
+    expect: ['404.html loads no script'], suite: 'seo', target: 'notfound' },
+
+  { name: 'the 404 page loads an external stylesheet',
+    from: '<title>Page not found — OlaPono</title>',
+    to:   '<title>Page not found — OlaPono</title>\n<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter">',
+    expect: ['404.html loads no external stylesheet or resource'], suite: 'seo', target: 'notfound' },
+
+  /* The bound is the point of the file: a 404 that grows into another application payload
+     defeats the transfer-cost and abuse-surface reason for committing it. */
+  { name: 'the 404 page grows past its byte bound',
+    from: '  <h1>Page not found</h1>',
+    to:   '  <h1>Page not found</h1>\n  <p>' + 'padding '.repeat(330) + '</p>',
+    expect: ['404.html is within its committed byte bound'], suite: 'seo', target: 'notfound' },
+
+  /* A 404 is exactly where a reader is most likely to misread silence as reassurance. */
+  { name: 'the 404 page claims there are no active alerts',
+    from: '  <p>That address does not exist on OlaPono.</p>',
+    to:   '  <p>That address does not exist on OlaPono. There are no active alerts.</p>',
+    expect: ['404.html makes no emergency-state claim'], suite: 'seo', target: 'notfound' },
+
+  { name: 'the custom hostname is introduced into 404.html',
+    from: '<a href="/">Go to the OlaPono home page</a>',
+    to:   '<a href="https://olapono.nechicoa.app/">Go to the OlaPono home page</a>',
+    expect: ['404.html does not name the custom hostname'], suite: 'seo', target: 'notfound' },
+
+  /* ---- package.json ---- */
+
+  { name: 'npm test stops invoking the SEO/config suite',
+    from: ' && node test/seo-config.test.js"',
+    to:   '"',
+    expect: ['npm test invokes this suite'], suite: 'seo', target: 'pkg' },
+
+  { name: 'a runtime dependency is added',
+    from: '  "devDependencies": {',
+    to:   '  "dependencies": { "node-fetch": "^3.3.2" },\n  "devDependencies": {',
+    expect: ['no runtime dependency is declared'], suite: 'seo', target: 'pkg' },
+
+  { name: 'the custom hostname is introduced into package.json',
+    from: '  "author": "Robert Martinez",',
+    to:   '  "author": "Robert Martinez",\n  "homepage": "https://olapono.nechicoa.app/",',
+    expect: ['package.json does not name the custom hostname'], suite: 'seo', target: 'pkg' },
+
+  /* ---- Findings from Codex's preliminary review of #70 --------------------------------
+
+     Each of these three mutants passed the suite as first written, so each names a property the
+     suite claimed to hold and did not actually prove. */
+
+  /* F1. Asserting selected CSP directives let any unlisted source be dropped in silence. The
+     Anthropic connect source is the one the application needs least visibly and would miss
+     longest. */
+  { name: 'an unasserted CSP source is removed',
+    from: ' https://api.anthropic.com; object-src',
+    to:   '; object-src',
+    expect: ['the CSP keeps connect-src unchanged'], suite: 'seo', target: 'config' },
+
+  /* F1, the other shape: a whole directive disappearing rather than one source inside it. */
+  { name: 'an unasserted CSP directive is removed',
+    from: ' frame-src https://embed.ventusky.com;',
+    to:   '',
+    expect: ['the CSP declares exactly the expected directives'], suite: 'seo', target: 'config' },
+
+  /* F2. The header scope is narrowed just enough to keep both canonical API paths covered while
+     dropping both trailing-slash aliases, which is exactly the regression the alias list exists
+     to catch. A suite that only checked the canonical paths would call this clean. */
+  { name: 'the noindex scope is narrowed past the trailing-slash aliases',
+    from: '      "source": "/api/(.*)",',
+    to:   '      "source": "/api/(news|news/hazard)",',
+    expect: ['covers /api/news/'], suite: 'seo', target: 'config' },
+
+  /* F3. Counting opening tags and reading <loc> passed a sitemap that never closed its urlset. */
+  { name: 'the sitemap loses its closing urlset tag',
+    from: '  </url>\n</urlset>',
+    to:   '  </url>',
+    expect: ['sitemap.xml tags are balanced and properly nested'], suite: 'seo', target: 'sitemap' },
+
+  { name: 'the sitemap carries a mismatched closing tag',
+    from: '</loc>',
+    to:   '</lok>',
+    expect: ['sitemap.xml has no mismatched closing tag'], suite: 'seo', target: 'sitemap' }
 ];
 
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'pw-mutation-'));
@@ -1877,7 +2199,7 @@ function runCase(m, i) {
     /* A mutant whose code throws ends its suite early, so stderr carries the evidence and a
        nonzero exit is expected rather than exceptional — both streams are read either way.
        maxBuffer is raised because a passing DOM run alone prints hundreds of lines. */
-    execFile('node', [suite, file], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 },
+    execFile('node', [suite, file, m.target || 'html'], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 },
       (err, stdout, stderr) => {
         try { fs.unlinkSync(file); } catch (e) { /* the run matters, not the cleanup */ }
         const out = (stdout || '') + (stderr || '');
