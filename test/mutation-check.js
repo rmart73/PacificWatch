@@ -2099,7 +2099,7 @@ const mutations = [
   { name: 'a runtime dependency is added',
     from: '  "devDependencies": {',
     to:   '  "dependencies": { "node-fetch": "^3.3.2" },\n  "devDependencies": {',
-    expect: ['no runtime dependency is declared'], suite: 'seo', target: 'pkg' },
+    expect: ['runtime dependencies are only analytics'], suite: 'seo', target: 'pkg' },
 
   { name: 'the custom hostname is introduced into package.json',
     from: '  "author": "Robert Martinez",',
