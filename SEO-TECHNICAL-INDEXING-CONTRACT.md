@@ -234,7 +234,8 @@ decision 3.1 — a scope covering only the two canonical paths does not satisfy 
 
 The existing global security-header block must not receive `X-Robots-Tag`. Applying it at
 `/(.*)` would deindex the application while tests that inspect only API responses could still pass.
-The live path matrix therefore proves both the positive API cases and negative HTML/resource cases.
+The post-merge production path matrix therefore proves both the positive API cases and negative
+HTML/resource cases.
 
 
 #### 6.1 Preview deployments cannot evidence this decision
@@ -435,6 +436,9 @@ The preview must prove:
   this configuration;
 - `/` and `/index.html` retain their distinct observed freshness semantics; and
 - security headers remain present on every path to which the global rule applies.
+
+The crawler-resource and 404 cache headers are recorded, not compared to their rewrite-generated
+baseline values. A surprising new value is reviewed for safety, but difference alone is expected.
 
 ### Production after an owner-approved merge
 
