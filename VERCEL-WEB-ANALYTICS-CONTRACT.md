@@ -1,8 +1,11 @@
 # OlaPono — Vercel Web Analytics Acceptance Contract
 
 **Status:** Owner-authorized; under Claude Code read-only review
+
 **Contract owner:** ChatGPT Codex
+
 **Implementation owner after this contract merges and the owner separately authorizes it:** Claude Code
+
 **Authority date:** 2026-11-29, Hawaiʻi time
 
 ## 1. Objective
@@ -106,6 +109,12 @@ The vendor client currently reads its own `__va_attribution` local-storage names
 does not claim the vendor script never accesses local storage. It requires OlaPono not to supply its
 own local-storage or application values and requires the actual test request to be inspected.
 
+The observed client also contains two conditional capabilities that this unit does not activate.
+`va("enableCookie")` can issue `GET /_vercel/insights/session`, but OlaPono makes no `va()` calls, so
+that request should be absent. A dynamic import of a same-origin flags sibling can occur only when
+the document contains `[data-flag-values]`; `index.html` contains none. Adding either activation is
+a separate behavioral decision, not an incidental extension of this contract.
+
 ### 3.4 Existing SEO and routing behavior is preserved
 
 The canonical, title, description, `robots.txt`, `sitemap.xml`, genuine 404 behavior, API-only
@@ -186,6 +195,11 @@ non-`2xx` response for a documented platform reason, record the method, status a
 as a preview artifact and let VA13 carry the operational transmission proof on production. An
 unexplained rejection or missing request stops the unit for contract review.
 
+Network inspection also records whether `GET /_vercel/insights/session` appears. It is not required
+for page-view acceptance and should be absent because this unit never calls `va("enableCookie")`.
+If it appears, record its status and initiator and investigate the unexpected activation; do not
+mistake it for the required page-view `POST` or treat its status as the VA11 page-view verdict.
+
 ### 5.2 Post-merge production
 
 After an owner-approved merge and successful exact-`main` deployment, repeat the browser Network
@@ -217,7 +231,7 @@ not performed, VA16 is not satisfied.
 | VA09 | Each new mutation case is discriminating; the final hosted corpus has one verdict per declared case and zero failure classes | Mutation log and tally |
 | VA10 | Pure, DOM and mutation jobs pass attempt 1 on the immutable final head | Required GitHub checks |
 | VA11 | The immutable preview loads the client and either returns `200`–`299` for `POST /_vercel/insights/view` without a CSP violation, or records a demonstrated platform rejection that VA13 must supersede | Dated owner-controlled browser Network capture |
-| VA12 | The preview request exposes none of the prohibited secret or application data classes | Dated request URL/body inspection |
+| VA12 | The preview request exposes none of the prohibited secret or application data classes; the report distinguishes the required view `POST` from any unexpected session `GET` | Dated request URL/body and initiator inspection |
 | VA13 | Both production hosts independently load the same-origin client and return `200`–`299` for `POST /_vercel/insights/view` after merge | Dated owner-controlled browser Network captures |
 | VA14 | The exact-`main` deployment is successful and its required jobs pass | Deployment record and GitHub checks |
 | VA15 | The new production HTML blob, size and SHA-256 are tied to merged `main`; the prior digest is historical | Git blob and two-host response comparison |
