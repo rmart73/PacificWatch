@@ -65,12 +65,21 @@ root path's weaker platform-default value. Aligning `/` with the configured `no-
 separate question requiring its own authorization and evidence.
 
 The initial capture did not include an unknown path under the excluded API namespace. Before the
-first implementation edit, the implementation owner must extend the unchanged-production baseline
-on both hosts with `/api/does-not-exist` and `/api/news/`, recording the same fields. The combined
-implementation matrix therefore has twelve paths per host. The implementation record must
-transcribe Claude's saved initial matrix and this four-response extension before changing routing.
+first implementation edit, the implementation owner must extend the unchanged-production baseline on
+both hosts with the unknown API paths `/api/does-not-exist` and `/api/news/nope`, and with the two
+trailing-slash aliases `/api/news/` and `/api/news/hazard/`, recording the same fields. The combined
+implementation matrix therefore has fourteen paths per host. The implementation record must
+transcribe Claude's saved initial matrix and this eight-response extension before changing routing.
 This contract preserves the durable summary; the implementation unit owns the raw per-path
 comparison and its after-state evidence.
+
+**Amended 2026-11-28.** The original text named `/api/news/` as the second unknown API-namespace
+probe. The pre-implementation capture disproved that premise: `/api/news/` is not an unknown path
+but a live alias served by the news function through the same cache entry, returning `200` JSON on
+both production hostnames. This amendment replaces it with `/api/news/nope` and promotes both
+trailing-slash aliases to named evidence paths governed by decision 3.1. The error originated in a
+Claude review note that asserted the path matched neither the query-strip transform nor the
+function; only the first half was true.
 
 ## Decisions
 
@@ -121,9 +130,10 @@ assertions in one claimed unit.
 
 The catch-all behavior ends. Each unknown path in the evidence matrix returns a genuine HTTP `404`
 and never the application shell. The four named non-API probes must serve the committed body below.
-The two unknown API-namespace probes must prove the API exclusion with `404` and no application
-shell; the platform may serve a different 404 body for those API paths. The implementation commits
-a dependency-free `404.html` that:
+The two unknown API-namespace probes, `/api/does-not-exist` and `/api/news/nope`, must prove the
+API exclusion with `404` and no application shell; the platform may serve a different 404 body for
+those API paths. The two trailing-slash aliases are not unknown paths and are governed by decision
+3.1 instead. The implementation commits a dependency-free `404.html` that:
 
 - clearly says the page was not found;
 - identifies OlaPono without making an emergency-status claim;
@@ -141,6 +151,33 @@ ordering or another dependency-free Vercel configuration may satisfy the outcome
 not require preserving a literal negative-lookahead expression that becomes unnecessary when the
 broad rewrite is removed. It requires the semantic invariant: no HTML rewrite captures either API
 path, and no unknown non-API path is rewritten to `index.html`.
+
+### 3.1 Trailing-slash API aliases are preserved, not ratified
+
+The pre-implementation capture established, on both production hostnames, that `/api/news/` and
+`/api/news/hazard/` return `200` with their canonical JSON payloads, served by the same functions
+through the same cache entries. They are existing representations of the API, not unknown paths.
+
+This unit therefore **preserves** that observed behavior. Both aliases continue to return `200` JSON
+with unchanged payload semantics. Making either return `404` would remove a working API
+representation, which decision 8 and this contract's non-goals forbid.
+
+Preservation is scope isolation, not ratification. Nothing here commits the project to supporting
+these aliases as permanent public API. Whether to canonicalize, redirect or retire them is a
+separate question requiring its own claim, authorization and evidence.
+
+Because they are indexable duplicates of both canonical endpoints, both aliases **must** carry the
+API-scoped `X-Robots-Tag: noindex` of decision 6. An implementation whose header scope covers the
+canonical paths but misses the aliases does not satisfy this contract.
+
+The capture also established that the anchored route sources `^/api/news$` and `^/api/news/hazard$`
+do not match the trailing-slash forms, so neither alias receives the edge query-delete transform. A
+query-bearing request to either alias is refused by the handler guard instead: `/api/news/?x=1` and
+`/api/news/hazard/?x=1` both return the handler's `400` no-query-parameters refusal. That is live
+confirmation that the edge transform and the handler guard do not substitute for each other, which
+is why decision 8 forbids crediting either as coverage for the other. A bare trailing `?` on an
+alias returns a cached `200` without invoking the function, because the CDN resolves it to the same
+cache key; no query parameter is present in that request.
 
 ### 4. `robots.txt` is host-agnostic and keeps API responses crawlable
 
@@ -181,7 +218,8 @@ A stale sitemap is not deferred bookkeeping.
 
 ### 6. `noindex` belongs only to API responses
 
-Both `/api/news` and `/api/news/hazard` return:
+Both `/api/news` and `/api/news/hazard`, and both trailing-slash aliases `/api/news/` and
+`/api/news/hazard/`, return:
 
 ```text
 X-Robots-Tag: noindex
@@ -189,8 +227,10 @@ X-Robots-Tag: noindex
 
 The directive may be expressed with equivalent case and whitespace but may not be weakened by
 conflicting values. It is scoped to `/api/*` only. An unknown path within `/api/*` may therefore
-carry the directive. Neither `/` nor `/index.html`, `robots.txt`, `sitemap.xml` nor any unknown
-non-API response receives `X-Robots-Tag: noindex`.
+carry the directive, and the scope must be wide enough to include the two trailing-slash aliases of
+decision 3.1 — a scope covering only the two canonical paths does not satisfy this decision. Neither
+`/` nor `/index.html`, `robots.txt`, `sitemap.xml` nor any unknown non-API response receives
+`X-Robots-Tag: noindex`.
 
 The existing global security-header block must not receive `X-Robots-Tag`. Applying it at
 `/(.*)` would deindex the application while tests that inspect only API responses could still pass.
@@ -310,13 +350,14 @@ the served 404 body. Passing local tests is necessary and insufficient.
 ### Before implementation
 
 The implementation record preserves the relayed 2026-11-28 production baseline in a per-host,
-per-path table and captures `/api/does-not-exist` and `/api/news/` on both unchanged production hosts
+per-path table and captures `/api/does-not-exist`, `/api/news/nope`, `/api/news/` and
+`/api/news/hazard/` on both unchanged production hosts
 before editing configuration. It distinguishes observed response facts from source identity and does
 not infer a deployed Function blob from JSON behavior.
 
 ### Immutable preview before merge
 
-On the final pushed implementation head, use the immutable Vercel preview and record all twelve paths:
+On the final pushed implementation head, use the immutable Vercel preview and record all fourteen paths:
 
 1. `/`
 2. `/index.html`
@@ -324,12 +365,14 @@ On the final pushed implementation head, use the immutable Vercel preview and re
 4. `/sitemap.xml`
 5. `/api/news`
 6. `/api/news/hazard`
-7. `/api/does-not-exist`
-8. `/api/news/`
-9. `/this-page-does-not-exist`
-10. `/random/deep/junk`
-11. `/index.php`
-12. `/wp-admin`
+7. `/api/news/`
+8. `/api/news/hazard/`
+9. `/api/does-not-exist`
+10. `/api/news/nope`
+11. `/this-page-does-not-exist`
+12. `/random/deep/junk`
+13. `/index.php`
+14. `/wp-admin`
 
 For every response record the dated observation, exact immutable host, status, redirect count,
 media type, relevant cache headers, `X-Robots-Tag`, uncompressed body byte count and body identity or
@@ -344,6 +387,8 @@ The preview must prove:
   `noindex`;
 - both unknown API-namespace paths are genuine `404`, never serve the application shell and are
   recorded with whatever API-scoped robot header and 404 body Vercel actually serves;
+- both trailing-slash aliases return `200` JSON with unchanged payload semantics and carry the
+  API-scoped `noindex`, per decision 3.1;
 - all four unknown paths are `404`, serve the committed small body and never the app shell;
 - neither HTML path nor any non-API resource carries `noindex`;
 - `/` and `/index.html` retain their distinct observed freshness semantics; and
@@ -354,11 +399,11 @@ baseline values. A surprising new value is reviewed for safety, but difference a
 
 ### Production after an owner-approved merge
 
-Repeat the twelve-path matrix against **both** production hostnames on the exact `main` deployment.
-That is twenty-four responses. Associate the evidence with the exact merge SHA and successful deployment
-record. Prove the served root HTML against the merged `index.html` blob, while preserving the H18
-boundary: a successful exact-SHA deployment record plus behavior supports API deployment identity;
-downloaded JSON does not prove the deployed Function source blob.
+Repeat the fourteen-path matrix against **both** production hostnames on the exact `main`
+deployment. That is twenty-eight responses. Associate the evidence with the exact merge SHA and
+successful deployment record. Prove the served root HTML against the merged `index.html` blob,
+while preserving the H18 boundary: a successful exact-SHA deployment record plus behavior supports
+API deployment identity; downloaded JSON does not prove the deployed Function source blob.
 
 Record after-bytes for the six changed paths per host and compare them with the 1,220,466-byte
 per-host baseline. This measurement is evidence, not a fixed pass threshold beyond the explicit
@@ -379,10 +424,10 @@ require separate owner action. They are not inferred from correct HTTP responses
 | SEO06 | `robots.txt` is host-agnostic, permits crawling, advertises the custom sitemap once and does not disallow `/api/` or suppress either hostname. | Dependency-free parser, mutations and preview response. |
 | SEO07 | `sitemap.xml` is valid XML with one `<url>` and the sole canonical-root `<loc>`. | Dependency-free parser, add/remove/wrong-host mutations and preview response. |
 | SEO08 | Future indexable-path changes own the sitemap and its assertions. | Durable rule in this contract plus implementation handoff acknowledgement; no undocumented path is added by this unit. |
-| SEO09 | Both News API representations carry `X-Robots-Tag: noindex`; no HTML, crawler-resource or non-API 404 response carries it. | Config test, removal/global-scope mutations and complete preview matrix. |
+| SEO09 | Both News API representations and both trailing-slash aliases carry `X-Robots-Tag: noindex`; no HTML, crawler-resource or non-API 404 response carries it. | Config test, removal, global-scope and scope-narrowing mutations, and complete preview matrix. |
 | SEO10 | The four named probe paths return genuine `404`, serve the committed `404.html` body and never serve `index.html`. | Immutable-preview status/body capture for all four paths. |
 | SEO11 | `404.html` is dependency-free, script/feed-free, contains a root link, makes no emergency-state claim, contains no canonical hostname and is at most 4,096 bytes. | Dependency-free source assertions, content review, served-body comparison and mutations. |
-| SEO12 | No HTML rewrite captures either canonical API path, an unknown API-namespace path or an arbitrary unknown non-API path; hash alert deep links remain unaffected. | Semantic config test, rewrite mutations, existing deep-link DOM suite and twelve-path preview matrix. |
+| SEO12 | No HTML rewrite captures either canonical API path, an unknown API-namespace path or an arbitrary unknown non-API path; hash alert deep links remain unaffected. | Semantic config test, rewrite mutations, existing deep-link DOM suite and fourteen-path preview matrix. |
 | SEO13 | As scope isolation rather than ratification, `/` retains `public, max-age=0, must-revalidate`; `/index.html` retains `no-cache, no-store, must-revalidate` plus `Pragma: no-cache` and `Expires: 0`. | Before and immutable-preview header matrix; repeated after merge on both production hosts. |
 | SEO14 | New crawler-resource and 404 cache headers are recorded without treating departure from rewrite-generated baseline headers as an automatic regression. | Preview evidence and explicit review note for each new resource class. |
 | SEO15 | Both query-strip route objects and their delete transforms remain unchanged. | Parsed-config assertions and direct config mutations; existing API handler cases receive no false credit. |
@@ -391,12 +436,13 @@ require separate owner action. They are not inferred from correct HTTP responses
 | SEO18 | The SEO/config suite runs under `npm test` with nothing installed and adds no runtime dependency. | Clean dependency-free run, `package.json` inspection and package-script mutation. |
 | SEO19 | Every new decision class is load-bearing under the existing complete mutation verdict. | Final mutation log: one verdict per declared case, complete `X of X`, zero `MISSED`, zero `ANCHOR LOST`, zero `AMBIGUOUS`. |
 | SEO20 | The final implementation head receives one attempt-1 hosted verdict under the existing required jobs and C12 ceiling. | GitHub check records tied to the exact head; no rerun replaces the first verdict. |
-| SEO21 | The immutable preview proves all platform-behavior bullets across the twelve enumerated paths. | Dated matrix with exact host, access method, headers, bytes and body class; no secret or IP retained. |
-| SEO22 | Post-merge production verification repeats all twelve paths on both hosts and associates them with the exact successful deployment. | Twenty-four-response matrix, merge SHA, deployment record and HTML blob comparison. |
+| SEO21 | The immutable preview proves all platform-behavior bullets across the fourteen enumerated paths. | Dated matrix with exact host, access method, headers, bytes and body class; no secret or IP retained. |
+| SEO22 | Post-merge production verification repeats all fourteen paths on both hosts and associates them with the exact successful deployment. | Twenty-eight-response matrix, merge SHA, deployment record and HTML blob comparison. |
 | SEO23 | The six changed paths per host no longer transfer six copies of the application shell, with before/after bytes reported without claiming G1 credit. | Measured production comparison against 1,220,466 bytes per host. |
 | SEO24 | Search Console submission and observed indexing are not claimed by repository or HTTP evidence. | Explicit `NOT DONE` until separately authorized owner action records dated Search Console evidence. |
 | SEO25 | Visible headings, webcam alt text and other accessibility/content work remain unchanged. | Diff inspection; those findings stay queued for a separate visible-markup unit. |
 | SEO26 | The SEO/config suite contributes to the pure job's measured total rather than executing silently. | `npm test` moves from the 580-assertion/four-suite baseline to a recorded `580 + N` total across five standard summary lines, with zero failures. |
+| SEO27 | Both trailing-slash API aliases still return `200` with unchanged JSON payload semantics; this unit converts neither into a `404`, a redirect or a canonicalized form. | Preview and post-merge matrices plus the existing API suites. Preservation is recorded as scope isolation, not ratification of permanent public API. |
 
 ## Non-goals
 
