@@ -352,10 +352,34 @@ governs.
 
 **Artifact 1 — `X-Robots-Tag: noindex` appears on all fifteen responses, exactly once each.** This
 unit scopes the directive to `source: "/api/(.*)"`, which cannot match `/`, `/index.html`,
-`/robots.txt`, `/sitemap.xml` or the four non-API probes. The directive on those paths therefore
-does not come from this configuration; the deployment-protection layer adds it so protected
-previews are not indexed. The pre-implementation baseline corroborates this: with no `noindex`
-anywhere in `vercel.json`, unprotected production returned `ABSENT` on all twenty responses.
+`/robots.txt`, `/sitemap.xml` or the four non-API probes, so the header on those paths does not come
+from this configuration.
+
+The cause is **Vercel Preview Deployment platform behavior**, not deployment protection. An earlier
+revision of this section attributed it to the protection layer, which was wrong: the bypass secret
+granted access to the deployment and had no bearing on its response headers. Vercel's response-header
+documentation states that it adds the header automatically, quoted verbatim:
+
+> "We add this header automatically with a value of `noindex` to prevent search engines from
+> crawling your Preview Deployments and outdated Production Deployments, which could cause them to
+> penalize your site for duplicate content."
+
+Two precisions matter for how far that claim should be taken, both from the same page:
+
+- **The documentation does not condition the header on Deployment Protection, and does not say what
+  happens without it.** It mentions protection only to note that `noindex` "only asks search engines
+  not to index a page" and that protection is how to control who may view a preview. So the accurate
+  attribution is "automatic on Preview Deployments"; asserting that it would persist with protection
+  disabled would be an inference this evidence does not support, and is not needed for any
+  conclusion here.
+- **The header is documented as preventable**, by assigning a production domain to the branch, or by
+  "Disabling it manually using `vercel.json`". So the correct statement is not that the boundary is
+  impossible to observe on a preview, but that observing it would require a configuration or domain
+  change **this unit does not authorize** and which would itself need its own claim, authorization
+  and evidence. The non-goals forbid both.
+
+The pre-implementation baseline is consistent with all of this: production is not a preview, and
+with no `noindex` anywhere in `vercel.json` it returned `ABSENT` on all twenty responses.
 
 Consequence, stated rather than worked around:
 
@@ -365,10 +389,12 @@ Consequence, stated rather than worked around:
   header block. Only one header is present per response, so the configured value and the injected
   value are indistinguishable here.
 
-Both are deferred to the post-merge production matrix, where no protection layer intervenes. The
-configuration side is proved independently by `test/seo-config.test.js`, which asserts the scope
-covers both canonical API paths and both aliases and covers none of the non-API paths, with
-mutations for removal, global-scope application and narrowing past the aliases.
+Both are deferred to the post-merge production matrix. Current production is not a Preview
+Deployment, so the platform does not add the header there, which is what makes the boundary
+observable at all. The configuration side is proved independently by `test/seo-config.test.js`,
+which asserts the scope covers both canonical API paths and both aliases and covers none of the
+non-API paths, with mutations for removal, global-scope application and narrowing past the
+aliases.
 
 **Artifact 2 — the preview's HTML is not byte-identical to the committed blob.** `/` and
 `/index.html` serve 203,867 bytes against a 203,704-byte blob. The difference is exactly one
