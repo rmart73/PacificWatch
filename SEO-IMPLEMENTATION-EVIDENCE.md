@@ -206,13 +206,23 @@ With nothing installed for the pure run:
 | Measure | Before | After |
 |---|---|---|
 | pure `npm test` summary lines | 4 | **5** |
-| pure assertions | 580 (200 + 308 + 35 + 37) | **724** (200 + 308 + 35 + 37 + **144**) |
+| pure assertions | 580 (200 + 308 + 35 + 37) | **725** (200 + 308 + 35 + 37 + **145**) |
 | DOM behaviour | 669 | **671** |
-| mutation corpus | 240 | **286** (46 new, every one `suite: 'seo'`) |
+| mutation corpus | 240 | **288** (48 new, every one `suite: 'seo'`) |
 
-The mutation run reported **286 of 286 mutations caught**, 286 verdict lines, zero `MISSED`, zero
-`ANCHOR LOST`, zero `AMBIGUOUS`, exit 0. It took 605 seconds, 50.4% of C12's 20-minute ceiling, on a
-slower machine than the runner.
+The mutation run reported **288 of 288 mutations caught**, 288 verdict lines, zero `MISSED`, zero
+`ANCHOR LOST`, zero `AMBIGUOUS`, exit 0. Local wall-clock time is not quoted for this run: a stray
+second copy of the corpus was started by accident and ran concurrently for about two minutes, so the
+elapsed figure reflects CPU contention rather than the suite. The two runs could not corrupt each
+other's results, because the harness allocates its mutant directory with `fs.mkdtempSync`, and the
+authoritative timing against C12's ceiling is the CI mutation job in any case.
+
+The two conflicting-directive cases added for F1 behave as intended and discriminate separately. The
+appended second entry fails three assertions — cardinality, the `noindex` requirement and the
+conflict check. The directive added inside a single value fails **exactly one**, the conflict check,
+because one value keeps the cardinality legal. That is the proof the conflict inspection is
+load-bearing on its own rather than riding on the count.
+
 
 One pre-existing case was retargeted rather than added. `the browser title keeps the retired name`
 anchored on `<title>OlaPono</title>`, which this unit replaces, so it would have reported
@@ -229,14 +239,23 @@ Each head took exactly one attempt-1 verdict, and no rerun replaced a first verd
 | `d072198` first complete implementation | `46205305351` | attempt 1, all three jobs: 708 pure / 671 DOM / 281 of 281, mutation job 494s (41.2% of ceiling) |
 | `e40980d` review fixes | `46210804002` | attempt 1, all three jobs: 724 pure / 671 DOM / 286 of 286, mutation job 496s (41.3%) |
 | `a6a2c47` rebased onto the amended contract | `46213643447` | attempt 1, all three jobs: **724 pure across five summary lines / 671 DOM / 286 of 286 mutations**, mutation job 512s (42.7%) |
+| `5e3fb51` amended preview record and reproduction | `46227242473` | attempt 1, all three jobs: **724 pure across five summary lines / 671 DOM / 286 of 286 mutations**, mutation job 498s (41.5%) |
 
-`a6a2c47` is the head SEO20 is satisfied by unless a later commit supersedes it, in which case the
-later head takes its own single attempt-1 verdict.
+Each head in that table took one attempt-1 verdict and none was superseded by a rerun. `5e3fb51` was
+the head SEO20 was satisfied by until Codex's final review required the F1 test repair, which moved
+the head again.
+
+**The review-repair head's own verdict is not in this table, and cannot be.** A commit cannot
+contain its own run identifier, so recording it here would either be a guess or force an empty
+follow-up commit whose only purpose is to name the previous one. It is reported in #70's body and in
+the reproduction comment instead, and the rule is the one SEO20 already implies: the final head takes
+exactly one attempt-1 verdict, and if any later commit supersedes it, that later head takes its own.
 
 For completeness, the two merges this unit closed forward also passed on exact `main`: #69 as
 `cbe71bb` on run `46192081412`, and #71 as `a7a1a7a` on run `46212792760`. The latter measured
 `main`'s untouched baseline of 580 pure across four summary lines, 669 DOM and 240 of 240 mutations,
 which is itself the proof that a documentation-only amendment changed nothing executable.
+
 ### 3.3 Findings from Codex's preliminary review of #70
 
 Three findings, all confirmed against the suite before being fixed: each proposed mutant was run
@@ -273,6 +292,63 @@ real assertion is not evidence. Every CSP expectation was then cross-checked aga
 suite actually prints; one was stale and three were already correct. The durable lesson is that
 changing an assertion label invalidates every mutation case quoting it, and the corpus has to be
 re-audited against the new labels rather than assumed.
+
+### 3.4 Findings from Codex's final review of #70
+
+Three findings. One was a real hole in the test authority; two were defects in this record and the
+PR body rather than in the implementation. Codex found no implementation-behaviour defect in the
+canonical metadata, crawler resources, 404 routing, alias preservation, API-only header
+configuration, security headers or query-strip preservation.
+
+**F1 — the conflicting-directive assertion did not inspect conflicting directives.** The check
+selected the *first* `X-Robots-Tag` entry in the block with `.find(...)` and then tested that one
+value twice. A block with two entries, `noindex` followed by `index`, therefore satisfied both
+checks: the first value passes the `noindex` test and passes the conflict test, and the second
+entry is never read. Decision 6 forbids `noindex` being weakened by a conflicting value, so that
+decision was not load-bearing under SEO19.
+
+Confirmed before fixing, in the same way as every finding in 3.3. The mutant `vercel.json` with the
+second entry appended scored **144 passed, 0 failed** against the suite as it stood at `5e3fb51`.
+The suite now collects every `X-Robots-Tag` value in the block, asserts the permitted cardinality
+of exactly one, requires *every* value to direct `noindex`, and tests the complete set for a
+conflicting indexable directive. The same mutant now fails three assertions — cardinality, the
+`noindex` requirement and the conflict check.
+
+Two mutations cover the two spellings of the weakening, because a single-value lookup fails only on
+one of them: a second header entry, and a second directive inside one value. The first is the mutant
+above; the second sets the value to `noindex, index`, which keeps the cardinality legal and is
+caught by the conflict check alone.
+
+Repairing the `noindex` assertion's label also required updating the `expect` of the pre-existing
+`the noindex directive is weakened to an indexable value` case, which quoted the old label. That is
+the lesson from 3.3 applied prospectively instead of being rediscovered by a `MISSED`.
+
+**F2 — this record named the wrong head, in two places.** Section 4.3's table heading said
+`Blob at a6a2c47`, the superseded pre-amendment head, while section 4.1 correctly recorded the
+capture as taken on `fd0c257`. The subsection contradicted its own capture section. Re-deriving
+every hash to fix the heading then surfaced a second instance Codex had not flagged: the test-file
+list also carried `a6a2c47`'s `seo-config.test.js` blob, `0e91f259…`, where `fd0c257` had already
+moved to `43d9b219…`.
+
+Both have one cause. Section 4.3 was written before the rebase onto `0c9cf7d` and was not
+re-verified afterwards. The fix is recorded in 4.3 itself, including the comparison across all three
+heads that establishes the six served and configuration blobs really are identical on each — which
+is what the matrix's provenance depends on, and which had been inferred from unchanged digests
+rather than checked.
+
+The exact-head reproduction comment posted to #70 inherited the same stale test blob and is
+superseded by the reproduction taken on the review-repair head.
+
+F2 also required correcting a comment in `test/seo-config.test.js` that said *"The repo is uniformly
+CRLF"*. That contradicted this document's own verified conclusion. The comment now states what is
+true: committed blobs are LF, this Windows working tree is CRLF, Vercel builds on Linux, and the
+normalisation exists so assertions read the bytes that are committed and served.
+
+**F3 — the PR body was materially stale.** It still asked for a second contract amendment, withheld
+a merge recommendation pending that amendment, pointed at the superseded 16:02 HST capture, quoted
+the `ab83498` hosted verdict, and listed #69 and #71 as the branch's closures without reflecting
+merged #72. Rewritten to the present authority and evidence. Editing a PR body does not move the
+head, so this did not require a new verdict; F1 and F2 did.
 
 ## 4. Immutable preview before merge
 
@@ -336,7 +412,7 @@ complete Content-Security-Policy with `connect-src` retaining `https://api.anthr
 
 ### 4.3 Blob identity for every served and configuration file this unit changes
 
-| File | Blob at `a6a2c47` | Committed bytes | Served on preview |
+| File | Blob at `fd0c257`, the captured head | Committed bytes | Served on preview |
 |---|---|---|---|
 | `index.html` | `ca9e4e44541be6d9d626985c2e10885f60b8aa4a` | 203,704 | 203,867 — **not identical**, see below |
 | `vercel.json` | `09b080e0e6885916526c9ce4a86d493de321b3f5` | 1,677 | not served |
@@ -345,10 +421,30 @@ complete Content-Security-Policy with `connect-src` retaining `https://api.anthr
 | `robots.txt` | `f6f086ca1dfbfaf21457079230cf9d2263cff262` | 286 | **byte-identical** |
 | `sitemap.xml` | `6e40917ec527ea97482e3ddc0688cb6f967c1310` | 172 | **byte-identical** |
 
-Test files are not served and are listed for completeness:
-`test/seo-config.test.js` `0e91f259a43d8ed5d867d07ba5db9eb4de9fe124`,
-`test/mutation-check.js` `4b782fd01746f1cf6e11bba529af359692fee46f`,
-`test/dom-behavior.test.js` `2d785e1723e02ed0535babfac66dd604b57ffa60`.
+Each of those six blobs is byte-for-byte identical at `a6a2c47`, the superseded 16:02 HST capture's
+head, at `fd0c257`, this capture's head, and at the review-repair head that follows this record —
+verified by comparing `git rev-parse <head>:<path>` across all three rather than assumed from the
+unchanged digests. The matrix's provenance therefore holds for every head in this unit, and nothing
+this unit serves changed after the capture.
+
+**This table's heading previously named `a6a2c47`, and its test-file list carried that head's
+`seo-config.test.js` blob.** The hashes above were right and the heading was wrong, which is the
+worse of the two failures: the whole subsection was written before the rebase onto `0c9cf7d` and was
+not re-verified afterwards, so it asserted a provenance it had not checked. Codex's final review
+caught the heading. Re-deriving every hash then caught the stale test blob as well — `0e91f259…` is
+`a6a2c47`'s `seo-config.test.js`, and `fd0c257` had already moved to `43d9b219…`.
+
+Test files are not served, so none of this affects the matrix. They are listed at the
+**review-repair head**, because that review required a repair to `test/seo-config.test.js` and a
+matching one to `test/mutation-check.js` after this capture was taken. A blob hash is a property of
+content and not of a commit, so these are computed with `git hash-object` and are exact even though
+this record cannot name the commit that will contain it:
+
+| Test file | Blob after the review repair | Blob at `fd0c257` |
+|---|---|---|
+| `test/seo-config.test.js` | `e97370fdc7289959e773440e8a40fc1e2e7cf2bd` | `43d9b21921eb5b3f240c1ff108e34067df82271f` |
+| `test/mutation-check.js` | `883670fab20052cf35407a0c438993c68a4f5e8f` | `4b782fd01746f1cf6e11bba529af359692fee46f` |
+| `test/dom-behavior.test.js` | `2d785e1723e02ed0535babfac66dd604b57ffa60` | unchanged by the repair |
 
 **Byte counts here are blob bytes, not working-tree bytes.** `core.autocrlf=true` and there is no
 `.gitattributes`, so blobs are LF while a Windows checkout is CRLF. Vercel builds on Linux, so what

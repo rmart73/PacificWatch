@@ -1928,7 +1928,20 @@ const mutations = [
   { name: 'the noindex directive is weakened to an indexable value',
     from: '{ "key": "X-Robots-Tag", "value": "noindex" }',
     to:   '{ "key": "X-Robots-Tag", "value": "all" }',
-    expect: ['the X-Robots-Tag value directs noindex'], suite: 'seo', target: 'config' },
+    expect: ['X-Robots-Tag value directs noindex'], suite: 'seo', target: 'config' },
+
+  /* A single-value lookup can never examine a second entry, so the conflict assertion is proved
+     against both spellings of the weakening: a second header entry, and a second directive inside
+     one value. The first of these passed every assertion before the repair. */
+  { name: 'a conflicting indexable X-Robots-Tag entry is appended to the API block',
+    from: '        { "key": "X-Robots-Tag", "value": "noindex" }\n',
+    to:   '        { "key": "X-Robots-Tag", "value": "noindex" },\n        { "key": "X-Robots-Tag", "value": "index" }\n',
+    expect: ['sets X-Robots-Tag exactly once', 'weakened by a conflicting directive'], suite: 'seo', target: 'config' },
+
+  { name: 'a conflicting indexable directive is added inside the X-Robots-Tag value',
+    from: '{ "key": "X-Robots-Tag", "value": "noindex" }',
+    to:   '{ "key": "X-Robots-Tag", "value": "noindex, index" }',
+    expect: ['weakened by a conflicting directive'], suite: 'seo', target: 'config' },
 
   { name: 'the custom hostname is introduced into vercel.json',
     from: '      "source": "/(.*)",',

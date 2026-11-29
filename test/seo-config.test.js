@@ -64,8 +64,11 @@ if (mutantPath && mutantRole) {
   }
   raw[mutantRole] = fs.readFileSync(mutantPath);
 }
-/* Line endings are normalised for text assertions only. The repo is uniformly CRLF, and no
-   assertion here is about line endings. */
+/* Line endings are normalised for text assertions only. `core.autocrlf=true` with no
+   `.gitattributes` means committed blobs are LF while this Windows working tree is CRLF, and
+   Vercel builds on Linux, so normalising here makes every assertion read the bytes that are
+   actually committed and served rather than the bytes on this machine. The one byte-count
+   assertion is taken from the normalised text for that reason. */
 const text = {};
 for (const role of Object.keys(raw)) text[role] = raw[role].toString('utf8').replace(/\r\n/g, '\n');
 
@@ -280,9 +283,16 @@ robotBlocks.forEach(b => {
   NON_API_PATHS.forEach(p => {
     check('the X-Robots-Tag block "' + b.source + '" does not cover ' + p, sourceMatches(b.source, p), false);
   });
-  const value = ((b.headers || []).find(h => String(h.key).toLowerCase() === 'x-robots-tag') || {}).value;
-  check('the X-Robots-Tag value directs noindex', /\bnoindex\b/i.test(String(value || '')), true);
-  check('the X-Robots-Tag value is not weakened by a conflicting directive', /\bindex\b(?!\s*ing)/i.test(String(value || '').replace(/noindex/gi, '')), false);
+  /* Every X-Robots-Tag entry in the block is collected, not just the first. A block whose first
+     entry is noindex and whose second is index would otherwise pass, because a single-value
+     lookup never examines the conflicting entry. Decision 6 forbids that weakening however it is
+     spelled, so cardinality and the complete value set are both asserted. */
+  const robotValues = (b.headers || [])
+    .filter(h => String((h && h.key) || '').toLowerCase() === 'x-robots-tag')
+    .map(h => String((h && h.value) || ''));
+  check('the block "' + b.source + '" sets X-Robots-Tag exactly once', robotValues.length, 1);
+  check('every X-Robots-Tag value directs noindex', robotValues.length > 0 && robotValues.every(v => /\bnoindex\b/i.test(v)), true);
+  check('no X-Robots-Tag value is weakened by a conflicting directive', robotValues.some(v => /\bindex\b(?!\s*ing)/i.test(v.replace(/noindex/gi, ''))), false);
 });
 /* Applying the directive globally would deindex the application while an API-only test still
    passed, so the global block is asserted directly. */
