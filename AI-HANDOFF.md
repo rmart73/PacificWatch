@@ -122,6 +122,56 @@ Because this is a behavior-changing unit, the claim stays active through merge a
 later claimed board reconciliation. The owner retains the merge decision; Codex reviews the final
 implementation head read-only.
 
+**SEO post-merge reconciliation: production evidence and the mitigation boundary — Claude Code,
+`claude/seo-postmerge-reconciliation`. CLAIMED 2026-11-29 (Hawaiʻi time).**
+
+Documentation-only. The owner authorized this reconciliation on **2026-11-29 HST** after #70 merged
+as `97e4e79` and the post-merge production verification ran. Codex specified its scope read-only and
+reviews it read-only.
+
+**Why an authority change is needed, and it is narrow.** SEO22 passed in both directions on both
+hosts, and SEO23's saving was measured. But `/index.php` and `/wp-admin` returned **403 with a
+59-byte body** on both production hosts, carrying `X-Vercel-Mitigated: deny`, rather than the
+committed `404.html`. Vercel's firewall intercepts those two paths before routing. Decision 3's
+live-evidence bullet requires all four unknown-path probes to return `404` serving the committed
+body, and production supplies that outcome for two of the four. The immutable preview proved the
+application-routing result for all four; production proved that platform mitigation reaches two of
+them first. Those are different evidence classes and the contract must say so, rather than this
+record claiming literal satisfaction it does not have.
+
+The narrow rule this unit writes, as Codex specified it:
+
+- the **preview** continues to require all four probes to return the committed `404`;
+- **production** may record an earlier `403` **only** when it carries `X-Vercel-Mitigated: deny`, is
+  non-200, serves neither the application shell nor `noindex`, and remains small;
+- that `403` is **WAF/platform evidence, not application-routing evidence**; and
+- both the WAF-neutral probes and the common attack probes are **retained**. The latter are not
+  replaced merely to manufacture four production `404`s.
+
+SEO23 is recorded with **split attribution**: four paths attributable directly to #70, two
+intercepted by the WAF, and the combined measured saving stated separately from both.
+
+**The owner-only WAF procedure is NOT marked executed.** These responses prove live mitigation on
+four requests at one observed time. They do not establish the rule inventory, the intended rule
+identity, the dashboard configuration or the publication procedure, and this unit must not be read
+as evidence of any of those.
+
+This unit also records #70's merge, its exact-`main` verdict and the full production matrix, retires
+the implementation claim above, reconciles the `main` pointer, Current Work, Review Queue, Active
+Branches and Handoff Log, and corrects `SEO-IMPLEMENTATION-EVIDENCE.md` §4.3, whose test-file blobs
+read `e97370fd…` and `883670fa…` — correct at `0be5552`, superseded by `f58c2b0e…` and `713b110b…`
+in merged `main`. That is carry-forward debt of the same class as the review's F2 finding, created
+by the `indexifembedded` round landing after §4.3 was written.
+
+This branch edits only `AI-HANDOFF.md`, `SEO-TECHNICAL-INDEXING-CONTRACT.md` and
+`SEO-IMPLEMENTATION-EVIDENCE.md`. It does **not** authorize an application, API, test, package,
+workflow, `vercel.json`, Vercel-settings, WAF, DNS, Search Console, certificate, GitHub-rule or
+remote-branch change, and **no remote branch deletion is authorized**. No acceptance criterion is
+weakened: SEO22's boundary and SEO09's required production behaviour are untouched, and the new rule
+constrains which surface may evidence the 404 outcome rather than relaxing the outcome itself.
+
+SEO24 stays `NOT DONE` and owner-only. The browser matrix stays `NOT TESTED`. Codex reviews this
+read-only and the owner retains the merge decision.
 ## Active Branches
 
 | Agent | Branch | Purpose |
