@@ -1,0 +1,207 @@
+# OlaPono — Vercel Web Analytics Acceptance Contract
+
+**Status:** Proposed for owner approval and Claude Code read-only review  
+**Contract owner:** ChatGPT Codex  
+**Implementation owner after this contract merges and the owner separately authorizes it:** Claude Code  
+**Authority date:** 2026-11-29, Hawaiʻi time
+
+## 1. Objective
+
+Enable Vercel Web Analytics for OlaPono's single static application page without ending the
+project's dependency-free runtime, weakening its Content Security Policy, scripting the inert
+404 page, or implying that infrastructure availability proves visitor data was collected.
+
+This unit covers the standard page-view signal produced by Vercel's official plain-HTML snippet.
+It does not add custom events, tab or hash-route tracking, user identifiers, consent controls,
+experimentation, Speed Insights, or a new analytics vendor.
+
+## 2. Dated baseline and evidence limits
+
+The following observations establish the starting state. They are dated external state, not
+permanent guarantees:
+
+- The owner reported enabling Web Analytics in the Vercel dashboard on **2026-11-29 HST**.
+- Codex inspected the authenticated project Analytics page on **2026-11-29 HST**. It displayed
+  **Get Started**, **0 visitors**, **0 page views**, and no collected data for the selected period.
+- After the #73 deployment, Codex observed both production hosts return `200` JavaScript for
+  `/_vercel/insights/script.js` at 4,518 bytes. This proves that the Analytics client route was
+  served at those requests; it does not prove that OlaPono loaded it or transmitted a page view.
+- A repository scan found no Analytics bootstrap or script element on `main` at `29a8fa4`.
+  `package.json` had no runtime dependencies, and the CSP already allowed same-origin scripts and
+  connections through `'self'`.
+
+The evidence classes remain distinct:
+
+| Evidence | What it proves | What it does not prove |
+|---|---|---|
+| Script route returns `2xx` JavaScript | Vercel served an Analytics client for that request | The application referenced it, it executed, or data was received |
+| Browser Network shows an accepted `/_vercel/insights/view` request | That browser transmitted the standard page-view request and Vercel accepted the HTTP request | Dashboard aggregation, completeness across visitors, or legal/privacy compliance |
+| Dashboard later shows a page view | Vercel reported receiving and aggregating at least one event for the dated observation | Complete measurement, attribution accuracy, or tracking for blocked clients |
+
+Vercel's statements that Web Analytics uses no third-party cookies and derives a daily visitor
+hash are vendor documentation, not an independent privacy audit. See
+<https://vercel.com/docs/analytics/privacy-policy>.
+
+## 3. Binding implementation decisions
+
+### 3.1 Plain HTML, same-origin, dependency-free
+
+Implementation uses the official Vercel plain-HTML bootstrap exactly once in `index.html`, followed
+by exactly one deferred, same-origin script element whose source is
+`/_vercel/insights/script.js`:
+
+```html
+<script>
+  window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+</script>
+<script defer src="/_vercel/insights/script.js"></script>
+```
+
+The bootstrap precedes the external script. No `async`, integrity guess, external CDN hostname,
+package import, build transform or framework adapter substitutes for this pair. The implementation
+must follow Vercel's current official plain-HTML instructions, but a later vendor-doc change that
+requires a materially different integration stops the unit for contract review rather than being
+silently adopted. Official quickstart: <https://vercel.com/docs/analytics/quickstart>.
+
+`package.json` retains no `dependencies` member with runtime packages, `package-lock.json` retains
+only verification dependencies, and `npm test` continues to work with nothing installed.
+
+### 3.2 CSP and security headers remain exact
+
+The same-origin script and collection path are already permitted by the current `script-src 'self'`
+and `connect-src 'self'`. The implementation does **not** add `va.vercel-scripts.com`,
+`cdn.vercel-insights.com`, a wildcard Vercel origin, `unsafe-eval`, a nonce, or any other CSP source.
+The complete Content Security Policy and the other four security headers remain byte-for-byte equal
+to the contract baseline.
+
+If the immutable preview or production browser evidence shows that the official same-origin
+integration requires an external origin or a CSP relaxation, stop and return for a contract
+decision. Do not widen the policy merely to make a request pass.
+
+### 3.3 Only the application document is instrumented
+
+The snippet appears in `index.html` only. It is absent from `404.html`, API functions, crawler
+resources and every test fixture that could become served content. `404.html` remains script-free,
+self-contained, under 4,096 bytes as served before transport encoding, and free of remote origins.
+
+The unit records standard document-load page views. It does not add manual `va()` calls, custom
+events, tracking for the five in-page views, hash transitions, alert identifiers, island selection,
+search parameters, API responses, feed contents, the Anthropic key or any local-storage value.
+
+### 3.4 Existing SEO and routing behavior is preserved
+
+The canonical, title, description, `robots.txt`, `sitemap.xml`, genuine 404 behavior, API-only
+`noindex` boundary, trailing-slash API aliases, query-strip routes, security headers and both
+production hostnames remain governed by SEO01–SEO27. Analytics does not change their acceptance
+status. The committed HTML blob identity necessarily changes; the prior `d528c6c3…` digest remains
+historical rather than being described as current after deployment.
+
+### 3.5 Draft Vercel Agent PRs are quarantined
+
+Draft PRs **#74** and **#75** were generated outside the project's claim-first workflow and overlap
+the implementation. They are not an implementation base, authority, or evidence source. In
+particular, the implementation must not inherit their runtime dependency, lockfile expansion,
+external CSP origins, scripted 404 page or weakened dependency assertions. Closing or deleting
+either draft or branch is a separate owner decision and is not authorized by this contract.
+
+## 4. Test and mutation authority
+
+The implementation adds dependency-free assertions to the existing pure SEO/config suite. The
+suite must emit its normal numeric summary, remain one of the five measured pure suites, and make
+the following properties independently visible:
+
+1. exactly one Analytics bootstrap and exactly one Analytics script exist in `index.html`;
+2. the bootstrap is the bounded queue initializer, and it precedes the external script;
+3. the external script source is exactly `/_vercel/insights/script.js`, is relative/same-origin and
+   carries `defer`;
+4. no Analytics script or bootstrap exists in `404.html` or another production file;
+5. `package.json` still has no runtime dependencies and the lockfile has no runtime Analytics
+   package;
+6. the CSP and four other security-header values are unchanged exactly;
+7. SEO01–SEO27's crawler, routing, API and 404 assertions remain green; and
+8. no custom event call, manual page-view payload, local-storage read or application/feed datum is
+   introduced by the Analytics integration.
+
+The mutation harness adds one discriminating case for each independently restorable defect at
+minimum: remove the bootstrap, remove the external script, duplicate the pair, reverse their order,
+drop `defer`, change to a wrong same-origin path, change to a cross-origin source, place the snippet
+on `404.html`, add a runtime Analytics dependency, and widen the CSP. Every new case must be shown
+capable of breaking the named assertion; zero `MISSED`, `ANCHOR LOST` and `AMBIGUOUS` is required.
+
+Pure, DOM and mutation totals are recorded before and after. A green suite proves only the
+assertions above, not browser transmission or dashboard collection.
+
+## 5. Live evidence sequence
+
+### 5.1 Immutable final-head preview
+
+After the last implementation commit and before merge, test that exact immutable preview in a real
+browser. A temporary Vercel protection-bypass value may be supplied by the owner and entered only at
+a non-echoing prompt. No bypass value, cookie, token, IP address or authenticated URL may enter the
+repository, command history, PR body, PR comment or test output.
+
+Record the dated deployment id, immutable hostname and final-head commit, then verify:
+
+- the document and `/_vercel/insights/script.js` load successfully;
+- the script response is JavaScript and comes from the same preview origin;
+- Network shows one accepted `/_vercel/insights/view` request for a clean document load;
+- no CSP violation is emitted and the served CSP remains the exact baseline value;
+- the request URL and body contain no Anthropic key, local-storage value, alert/feed body, island,
+  custom event or other application datum; and
+- the 404 page, crawler resources, API `noindex` boundary and representative routing matrix retain
+  their contracted behavior.
+
+Content blockers may prevent Analytics requests. The evidence pass uses a clean browser context
+without such blocking and records that condition; it does not claim all visitor browsers will send.
+If preview protection itself adds platform headers, record them as platform artifacts rather than
+using them to prove production behavior.
+
+### 5.2 Post-merge production
+
+After an owner-approved merge and successful exact-`main` deployment, repeat the browser Network
+proof on **both** `https://olapono.nechicoa.app/` and
+`https://pacific-watch.vercel.app/`. Each host must load its own same-origin script and send an
+accepted same-origin view request without a CSP violation. Re-run the production SEO/API boundary
+checks affected by the new deployment and record the new served `index.html` blob, byte count and
+SHA-256 digest against merged `main`.
+
+The Vercel dashboard observation is a separate, dated owner-visible check. A delayed dashboard row
+does not rewrite the browser evidence, but the implementation is not recorded as end-to-end
+verified until the dashboard shows at least one page view attributable to the test window or the
+gap is explicitly retained under Outstanding Verification.
+
+## 6. Acceptance criteria
+
+| ID | Criterion | Required evidence |
+|---|---|---|
+| VA01 | The owner-authorized dashboard enablement and the zero-data starting state are recorded with date and source | Board and implementation evidence |
+| VA02 | `index.html` contains exactly one bounded bootstrap followed by exactly one deferred `/_vercel/insights/script.js` element | Pure source test and mutation cases |
+| VA03 | The integration is same-origin and adds no runtime package, framework adapter, build step or external analytics origin | Package/lockfile/config assertions and diff review |
+| VA04 | The complete CSP and four other security headers remain exact | Pure config assertion, CSP-widening mutation and live header capture |
+| VA05 | `404.html` remains inert, self-contained, script-free and no more than 4,096 bytes as served before transport encoding | Pure test and preview/production response |
+| VA06 | No custom events, manual navigation tracking, user identifiers or application/feed/local-storage data are sent | Source test, diff review and Network request inspection |
+| VA07 | SEO01–SEO27, both API aliases and the API-only `noindex` boundary remain satisfied | Existing suites plus preview/production matrix |
+| VA08 | Every new pure assertion contributes to the standard summary; before/after totals and five suite summaries are recorded | Hosted pure-job log |
+| VA09 | Each new mutation case is discriminating; the final hosted corpus has one verdict per declared case and zero failure classes | Mutation log and tally |
+| VA10 | Pure, DOM and mutation jobs pass attempt 1 on the immutable final head | Required GitHub checks |
+| VA11 | The immutable preview loads the client and sends an accepted same-origin view request without a CSP violation | Dated browser Network capture |
+| VA12 | The preview request exposes none of the prohibited secret or application data classes | Dated request URL/body inspection |
+| VA13 | Both production hosts independently load the same-origin client and send an accepted same-origin view request after merge | Dated browser Network captures |
+| VA14 | The exact-`main` deployment is successful and its required jobs pass | Deployment record and GitHub checks |
+| VA15 | The new production HTML blob, size and SHA-256 are tied to merged `main`; the prior digest is historical | Git blob and two-host response comparison |
+| VA16 | The dashboard later reports at least one page view from the verification window, or the missing aggregation remains an explicit open verification item | Dated owner-visible dashboard observation |
+| VA17 | Vendor privacy statements are attributed to Vercel and are not presented as an audit or legal conclusion | Evidence record wording |
+| VA18 | Draft PRs #74/#75 are not merged, rebased into, copied from or cited as implementation authority | Git/PR review |
+| VA19 | Temporary preview access material never enters repository or public review artifacts | Repository and PR scan |
+| VA20 | Browser coverage beyond the explicit preview and two-host Network checks remains `NOT TESTED` | Board and evidence record |
+
+## 7. Failure responses and ownership
+
+Stop the implementation and return for contract review if the official integration requires an
+external Analytics origin, runtime dependency, scripted 404 page, CSP relaxation, custom payload,
+or materially different vendor snippet. Do not reinterpret a failing criterion as optional.
+
+After this contract merges, Claude Code may claim the implementation only under separate owner
+authorization. The implementation claim stays active through merge because it changes production
+behavior. Post-merge browser, dashboard and blob evidence must remain attributable and dated; any
+unverified item stays live on the board rather than being inferred from a green suite.
