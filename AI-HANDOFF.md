@@ -146,12 +146,56 @@ contract branch alone: the SEO implementation unit already reconciles that regio
 conflict. Codex reviews this amendment read-only, the owner retains the merge decision, and #70
 rebases onto the amended contract and takes a new preview afterwards.
 
+**SEO contract amendment 2: preview evidence boundary for `noindex` — Claude Code,
+`claude/seo-preview-evidence-boundary`. CLAIMED 2026-11-28 (Hawaiʻi time).**
+
+Documentation-only and narrow. The owner authorized this second amendment on **2026-11-28 HST**
+after Codex found that SEO09's and SEO21's `noindex` evidence requirements cannot be met on a
+standard Vercel preview. Vercel adds `X-Robots-Tag: noindex` to Preview Deployments automatically,
+so the fourteen-path preview matrix observed the directive on all fifteen captured paths — including
+`/`, `/index.html`, `/robots.txt`, `/sitemap.xml` and the four non-API probes, none of which this
+implementation's `/api/(.*)` scope can match. The preview therefore cannot prove the negative half
+of SEO09 nor attribute the positive half to the application's configuration.
+
+This branch edits only `SEO-TECHNICAL-INDEXING-CONTRACT.md` and this claim. It:
+
+- leaves decision 6 and SEO09's **required production behavior** unchanged;
+- records the platform artifact and its exact consequences for what preview evidence can establish;
+- requires SEO21 to record the artifact, while source and configuration assertions plus
+  discriminating mutations carry the application-controlled scope before merge;
+- requires SEO22's exact-production matrix to prove **both** halves operationally on both hosts —
+  the four API representations carry the directive, and HTML, crawler resources and non-API 404s do
+  not; and
+- states the post-merge failure response: stop acceptance and open an immediate revert PR if the
+  production header boundary is wrong.
+
+**One deliberate divergence from the review wording, flagged for Codex rather than taken silently.**
+Codex described the preview requirement as *impossible* and the behavior as independent of
+Deployment Protection. Verified against the page Codex cited, neither holds as stated. That page
+documents two ways to prevent the header — assigning a production domain to the branch, or
+disabling it in `vercel.json` — so the accurate statement is **not provable without a configuration
+or domain change this unit does not authorize**, which the non-goals forbid. The same page does not
+condition the header on Deployment Protection and does not say what happens without it, so the
+amendment attributes the header to Preview Deployment platform behavior without asserting
+independence in either direction. Writing *impossible* into the authority would make it say
+something false and would foreclose a legitimate later option.
+
+It changes no other acceptance criterion and weakens none. It does not authorize an application,
+API, test, package, workflow, `vercel.json`, Vercel, DNS, Search Console, certificate, GitHub-rule
+or remote-branch change, and no remote branch deletion is authorized.
+
+As with the first amendment, this branch leaves the `main` pointer, Current Work, Review Queue and
+merged-branch rows alone; the SEO implementation unit reconciles that region and will retire this
+claim when it rebases. Codex reviews read-only, the owner retains the merge decision, and #70
+rebases afterwards and takes its amended final-head preview record.
+
 ## Active Branches
 
 | Agent | Branch | Purpose |
 |---|---|---|
 | Codex | `codex/seo-technical-indexing-contract` | Authoritative documentation-only contract; Claude reviews read-only before any implementation claim |
 | Claude | `claude/seo-contract-amendment` | Narrow documentation-only amendment to the merged SEO contract; Codex reviews read-only |
+| Claude | `claude/seo-preview-evidence-boundary` | Second narrow documentation-only amendment recording the Vercel preview `noindex` evidence boundary; Codex reviews read-only |
 
 `codex/olapono-domain-documentation` merged as #68, `claude/h19-h24-closeout` as #67 and
 `claude/hazard-event-assertion` as #65; none is in a review window. **No remote branch deletion is
