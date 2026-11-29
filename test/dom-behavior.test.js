@@ -1776,7 +1776,15 @@ function has(label, sel, needle, expected) {
   const brandTitle = $('.brand-text-main');
   const brandFontLink = d.querySelector('link[href*="family=Fira+Sans"]');
   const brandCss = w.document.documentElement.innerHTML;
-  check('the document title is OlaPono', d.title, 'OlaPono');
+  /* The document title is the search-facing string the SEO contract fixes at SEO05, so it is no
+     longer the bare product name. The VISIBLE header name stays "OlaPono": the contract's SEO25
+     keeps visible markup out of this unit. Reading it through the DOM also proves the entity
+     decodes, which a source match on "&amp;" cannot. */
+  check('the document title is the contract search title', d.title, 'OlaPono — Hawaiʻi Alerts, Weather & Earthquakes');
+  const canonicalLink = d.querySelector('link[rel="canonical"]');
+  check('the parsed canonical is the production root', canonicalLink && canonicalLink.getAttribute('href'), 'https://olapono.nechicoa.app/');
+  const descMeta = d.querySelector('meta[name="description"]');
+  check('the parsed meta description is the contract description', descMeta && descMeta.getAttribute('content'), 'Track Hawaiʻi National Weather Service alerts, weather observations, tides, earthquakes, hazard news, maps, and links to official emergency sources.');
   check('the visible header name is OlaPono', brandTitle && brandTitle.textContent.trim(), 'OlaPono');
   check('Fira Sans is requested from the existing font provider', !!brandFontLink, true);
   check('only the required Fira Sans 800 weight is requested',

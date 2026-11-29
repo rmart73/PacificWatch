@@ -1,0 +1,298 @@
+/* SEO and deployment-configuration authority. Pure text and JSON/XML/HTML reading with Node
+   built-ins only, so it runs in `npm test` with nothing installed.
+
+   Why this exists: before this suite, `vercel.json` was read by no test and targeted by no
+   mutation case. The CSP, all five security headers, the catch-all rewrite and both query-strip
+   routes were entirely unproven — a config edit could not fail anything. The SEO contract makes
+   routing, canonical identity, crawler resources and API-only noindex load-bearing, so they need
+   an authority that can actually fail.
+
+   This suite asserts SEMANTIC outcomes, not spellings. The routing requirement is that no rewrite
+   turns an unknown path or either API path into the application shell; it deliberately does not
+   require any particular regex, because the contract permits static-file precedence, a narrowed
+   rewrite or removing the rewrite entirely.
+
+   Mutation contract: the harness passes a mutant path as argv[2] and the subject's role name as
+   argv[3]. That one logical file is read from the mutant and every other file from the repo, so a
+   single case changes exactly one subject. */
+const fs = require('fs');
+const path = require('path');
+
+const ROOT = path.join(__dirname, '..');
+const CANONICAL = 'https://olapono.nechicoa.app/';
+const CUSTOM_HOST = 'olapono.nechicoa.app';
+const EXPECTED_TITLE = 'OlaPono — Hawaiʻi Alerts, Weather & Earthquakes';
+const EXPECTED_DESCRIPTION = 'Track Hawaiʻi National Weather Service alerts, weather observations, tides, earthquakes, hazard news, maps, and links to official emergency sources.';
+const NOT_FOUND_MAX_BYTES = 4096;
+
+/* The deterministic production-file denominator from the contract. Tests, mutation definitions
+   and documentation are deliberately excluded: they may name the expected host in order to prove
+   the boundary, and they are not public production artifacts. */
+const ROLES = {
+  html:     'index.html',
+  apiNews:  'api/news.js',
+  apiHaz:   'api/news/hazard.js',
+  config:   'vercel.json',
+  pkg:      'package.json',
+  notfound: '404.html',
+  robots:   'robots.txt',
+  sitemap:  'sitemap.xml'
+};
+
+/* Read every production file, then let one of them come from the mutant instead. Bytes are kept
+   separately from text because the 404 bound is a byte bound on the committed file. */
+const raw = {};
+for (const role of Object.keys(ROLES)) {
+  raw[role] = fs.readFileSync(path.join(ROOT, ...ROLES[role].split('/')));
+}
+const mutantPath = process.argv[2];
+const mutantRole = process.argv[3];
+if (mutantPath && mutantRole) {
+  if (!Object.prototype.hasOwnProperty.call(ROLES, mutantRole)) {
+    console.error('unknown mutation role: ' + mutantRole);
+    process.exit(1);
+  }
+  raw[mutantRole] = fs.readFileSync(mutantPath);
+}
+/* Line endings are normalised for text assertions only. The repo is uniformly CRLF, and no
+   assertion here is about line endings. */
+const text = {};
+for (const role of Object.keys(raw)) text[role] = raw[role].toString('utf8').replace(/\r\n/g, '\n');
+
+let pass = 0, fail = 0;
+function check(label, actual, expected) {
+  if (actual === expected) { pass++; console.log('  PASS  ' + label); }
+  else { fail++; console.log('  FAIL  ' + label + '  (got ' + JSON.stringify(actual) + ', expected ' + JSON.stringify(expected) + ')'); }
+}
+
+/* --- bounded, purpose-specific parsing ------------------------------------------------ */
+
+/* Enough HTML entity decoding for a title and a meta description. */
+function decodeEntities(s) {
+  return s
+    .replace(/&#(\d+);/g, (m, d) => String.fromCodePoint(Number(d)))
+    .replace(/&#x([0-9a-fA-F]+);/g, (m, h) => String.fromCodePoint(parseInt(h, 16)))
+    .replace(/&quot;/g, '"').replace(/&apos;/g, "'")
+    .replace(/&lt;/g, '<').replace(/&gt;/g, '>')
+    .replace(/&amp;/g, '&');
+}
+
+/* Attributes of every tag of a given name, as lowercase-keyed maps. */
+function tags(html, name) {
+  const out = [];
+  const re = new RegExp('<' + name + '\\b([^>]*)>', 'gi');
+  for (const m of html.matchAll(re)) {
+    const attrs = {};
+    for (const a of m[1].matchAll(/([a-zA-Z-]+)\s*=\s*"([^"]*)"/g)) attrs[a[1].toLowerCase()] = a[2];
+    out.push(attrs);
+  }
+  return out;
+}
+
+/* Vercel `source` patterns are path-to-regexp. The shapes this repo uses are literal paths and
+   raw regex groups, so anchoring the source and reading it as a regex is faithful for them. An
+   unrecognised path-to-regexp construct is reported rather than quietly treated as non-matching,
+   because silently answering "no match" would make every routing assertion vacuous. */
+const UNSUPPORTED_SOURCE = /:[A-Za-z_]|\{|\}/;
+function sourceMatches(source, pathname) {
+  if (UNSUPPORTED_SOURCE.test(source)) {
+    throw new Error('source uses path-to-regexp syntax this suite cannot evaluate: ' + source);
+  }
+  let re;
+  try { re = new RegExp('^' + source + '$'); }
+  catch (e) { throw new Error('source is not evaluable as a regex: ' + source); }
+  return re.test(pathname);
+}
+
+/* Paths that must never be turned into the application shell by a rewrite. */
+const API_PATHS = ['/api/news', '/api/news/hazard'];
+const UNKNOWN_PATHS = ['/this-page-does-not-exist', '/random/deep/junk', '/index.php', '/wp-admin', '/api', '/api/does-not-exist', '/api/news/nope'];
+const RESOURCE_PATHS = ['/robots.txt', '/sitemap.xml'];
+const NON_API_PATHS = ['/', '/index.html'].concat(RESOURCE_PATHS, ['/this-page-does-not-exist', '/random/deep/junk', '/index.php', '/wp-admin', '/api']);
+
+console.log('\nSEO and deployment configuration\n');
+
+/* --- 1. One canonical search identity (SEO01, SEO03) --------------------------------- */
+const links = tags(text.html, 'link');
+const canonicals = links.filter(a => (a.rel || '').toLowerCase() === 'canonical');
+check('index.html declares exactly one canonical link', canonicals.length, 1);
+const canonicalHref = canonicals.length === 1 ? canonicals[0].href : null;
+check('the canonical href is the exact production canonical', canonicalHref, CANONICAL);
+check('the canonical is absolute', /^https:\/\//.test(canonicalHref || ''), true);
+check('the canonical is not the generated fallback host', /vercel\.app/.test(canonicalHref || ''), false);
+check('the canonical is the root, not /index.html', /index\.html/.test(canonicalHref || ''), false);
+
+/* --- 2. Exact, non-authoritative metadata (SEO05) ------------------------------------ */
+const titleMatches = text.html.match(/<title>([\s\S]*?)<\/title>/g) || [];
+check('index.html has exactly one title element', titleMatches.length, 1);
+const titleText = titleMatches.length === 1 ? decodeEntities(titleMatches[0].replace(/<\/?title>/g, '')) : null;
+check('the rendered title is exactly the contract title', titleText, EXPECTED_TITLE);
+const metas = tags(text.html, 'meta');
+const descriptions = metas.filter(a => (a.name || '').toLowerCase() === 'description' && (a.content || '').trim() !== '');
+check('index.html has exactly one non-empty meta description', descriptions.length, 1);
+const descText = descriptions.length === 1 ? decodeEntities(descriptions[0].content) : null;
+check('the decoded description is exactly the contract description', descText, EXPECTED_DESCRIPTION);
+/* The copy must not present OlaPono as the issuing authority. The description attributes alerts
+   to the National Weather Service; these phrases would claim otherwise. */
+['all clear', 'all-clear', 'verified safe', 'official source of', 'we issue', 'issued by olapono'].forEach(phrase => {
+  check('the description makes no authority claim: "' + phrase + '"', (descText || '').toLowerCase().includes(phrase), false);
+});
+
+/* --- 3. Hostname boundary across the eight-file denominator (SEO04) ------------------ */
+const AUTHORIZED_HOST_ROLES = ['html', 'sitemap', 'robots'];
+for (const role of Object.keys(ROLES)) {
+  const occurrences = text[role].split(CUSTOM_HOST).length - 1;
+  if (AUTHORIZED_HOST_ROLES.includes(role)) {
+    check(ROLES[role] + ' names the custom hostname exactly once', occurrences, 1);
+  } else {
+    check(ROLES[role] + ' does not name the custom hostname', occurrences, 0);
+  }
+  check(ROLES[role] + ' names no vercel.app hostname', /[a-z0-9-]+\.vercel\.app/.test(text[role]), false);
+}
+
+/* --- 4. robots.txt is host-agnostic and keeps the API crawlable (SEO06) -------------- */
+/* Comments are stripped first: a directive is what a crawler acts on, and the file documents the
+   API rule in a comment that must not be mistaken for one. */
+const robotsLines = text.robots.split('\n').map(l => l.replace(/#.*$/, '').trim()).filter(Boolean);
+const robotsDirectives = robotsLines.map(l => {
+  const i = l.indexOf(':');
+  return i < 0 ? null : { field: l.slice(0, i).trim().toLowerCase(), value: l.slice(i + 1).trim() };
+}).filter(Boolean);
+check('every robots.txt line is a parseable directive', robotsDirectives.length, robotsLines.length);
+check('robots.txt applies to all user agents', robotsDirectives.some(d => d.field === 'user-agent' && d.value === '*'), true);
+const disallows = robotsDirectives.filter(d => d.field === 'disallow' && d.value !== '');
+check('robots.txt has no non-empty Disallow directive', disallows.length, 0);
+check('robots.txt does not disallow the API namespace', robotsDirectives.some(d => d.field === 'disallow' && d.value.startsWith('/api')), false);
+check('robots.txt does not disallow the whole site', robotsDirectives.some(d => d.field === 'disallow' && d.value === '/'), false);
+const sitemapDirectives = robotsDirectives.filter(d => d.field === 'sitemap');
+check('robots.txt advertises exactly one sitemap', sitemapDirectives.length, 1);
+check('the advertised sitemap is the custom-host sitemap', sitemapDirectives.length === 1 ? sitemapDirectives[0].value : null, CANONICAL + 'sitemap.xml');
+check('robots.txt carries no Host directive', robotsDirectives.some(d => d.field === 'host'), false);
+
+/* --- 5. The sitemap contains only the canonical root (SEO07) ------------------------- */
+check('sitemap.xml declares the XML prolog', /^<\?xml version="1\.0" encoding="UTF-8"\?>/.test(text.sitemap.trim()), true);
+check('sitemap.xml uses the standard sitemap namespace', text.sitemap.includes('http://www.sitemaps.org/schemas/sitemap/0.9'), true);
+check('sitemap.xml has exactly one urlset', (text.sitemap.match(/<urlset\b/g) || []).length, 1);
+check('sitemap.xml has exactly one url entry', (text.sitemap.match(/<url>/g) || []).length, 1);
+const locs = [...text.sitemap.matchAll(/<loc>([\s\S]*?)<\/loc>/g)].map(m => m[1].trim());
+check('sitemap.xml has exactly one loc', locs.length, 1);
+check('the sole loc is the canonical root', locs[0] || null, CANONICAL);
+check('sitemap.xml guesses no lastmod', /<lastmod>/.test(text.sitemap), false);
+check('sitemap.xml lists no API URL', /\/api\//.test(text.sitemap), false);
+check('sitemap.xml lists no /index.html', /index\.html/.test(text.sitemap), false);
+check('sitemap.xml lists no fragment URL', /<loc>[^<]*#/.test(text.sitemap), false);
+
+/* --- 6. The 404 document is small, inert and self-describing (SEO11) ----------------- */
+check('404.html is within its committed byte bound', raw.notfound.length <= NOT_FOUND_MAX_BYTES, true);
+check('404.html loads no script', /<script/i.test(text.notfound), false);
+check('404.html loads no external stylesheet or resource', /<link\b/i.test(text.notfound), false);
+check('404.html references no remote origin', /https?:\/\//i.test(text.notfound), false);
+check('404.html links to the site root', tags(text.notfound, 'a').some(a => a.href === '/'), true);
+check('404.html declares no canonical', /rel\s*=\s*"canonical"/i.test(text.notfound), false);
+check('404.html says the page was not found', /not found/i.test(text.notfound), true);
+check('404.html identifies OlaPono', /OlaPono/.test(text.notfound), true);
+['all clear', 'all-clear', 'no active', 'no alerts', 'you are safe', 'no hazard'].forEach(phrase => {
+  check('404.html makes no emergency-state claim: "' + phrase + '"', text.notfound.toLowerCase().includes(phrase), false);
+});
+
+/* --- 7. Deployment configuration parses and keeps its routing invariants ------------- */
+let config = null;
+try { config = JSON.parse(text.config); } catch (e) { config = null; }
+check('vercel.json is valid JSON', config !== null, true);
+const routes = (config && config.routes) || [];
+const rewrites = (config && config.rewrites) || [];
+const headerBlocks = (config && config.headers) || [];
+
+/* 7a. The two query-strip route objects remain structurally unchanged (SEO15). The pre-existing
+       mutation cases named in the contract mutate api/news.js and prove the handler guard, not
+       these entries, so these assertions are the only thing standing behind them. */
+[['^/api/news$', 'news'], ['^/api/news/hazard$', 'hazard']].forEach(pair => {
+  const entry = routes.filter(r => r && r.src === pair[0]);
+  check('exactly one query-strip route for ' + pair[1], entry.length, 1);
+  const r = entry[0] || {};
+  check(pair[1] + ' query-strip route continues the request', r.continue, true);
+  const t = (r.transforms || [])[0] || {};
+  check(pair[1] + ' query-strip route has exactly one transform', (r.transforms || []).length, 1);
+  check(pair[1] + ' transform acts on the request query', t.type, 'request.query');
+  check(pair[1] + ' transform deletes', t.op, 'delete');
+  check(pair[1] + ' transform targets the empty key prefix', t.target && t.target.key && t.target.key.pre, '');
+});
+
+/* 7b. No rewrite may turn an API path or an unknown path into the application shell (SEO12).
+       This is the semantic invariant. It does not require a negative lookahead, or any rewrite
+       at all; it only forbids the outcome. */
+API_PATHS.concat(UNKNOWN_PATHS, RESOURCE_PATHS).forEach(p => {
+  const captured = rewrites.filter(rw => rw && typeof rw.source === 'string' && sourceMatches(rw.source, p));
+  check('no rewrite captures ' + p, captured.length, 0);
+});
+
+/* --- 8. noindex belongs only to API responses (SEO09) -------------------------------- */
+function blockHeaderNames(block) {
+  return ((block && block.headers) || []).map(h => String((h && h.key) || '').toLowerCase());
+}
+const robotBlocks = headerBlocks.filter(b => blockHeaderNames(b).includes('x-robots-tag'));
+check('at least one header block sets X-Robots-Tag', robotBlocks.length >= 1, true);
+robotBlocks.forEach(b => {
+  API_PATHS.forEach(p => {
+    check('the X-Robots-Tag block "' + b.source + '" covers ' + p, sourceMatches(b.source, p), true);
+  });
+  NON_API_PATHS.forEach(p => {
+    check('the X-Robots-Tag block "' + b.source + '" does not cover ' + p, sourceMatches(b.source, p), false);
+  });
+  const value = ((b.headers || []).find(h => String(h.key).toLowerCase() === 'x-robots-tag') || {}).value;
+  check('the X-Robots-Tag value directs noindex', /\bnoindex\b/i.test(String(value || '')), true);
+  check('the X-Robots-Tag value is not weakened by a conflicting directive', /\bindex\b(?!\s*ing)/i.test(String(value || '').replace(/noindex/gi, '')), false);
+});
+/* Applying the directive globally would deindex the application while an API-only test still
+   passed, so the global block is asserted directly. */
+const globalBlocks = headerBlocks.filter(b => b && typeof b.source === 'string' && sourceMatches(b.source, '/') && sourceMatches(b.source, '/index.html'));
+check('a global header block exists', globalBlocks.length >= 1, true);
+globalBlocks.forEach(b => {
+  check('the global block "' + b.source + '" does not set X-Robots-Tag', blockHeaderNames(b).includes('x-robots-tag'), false);
+});
+
+/* --- 9. Security headers and cache behaviour are unchanged (SEO13, SEO16) ------------ */
+const SECURITY_HEADERS = {
+  'X-Content-Type-Options': 'nosniff',
+  'X-Frame-Options': 'DENY',
+  'Referrer-Policy': 'strict-origin-when-cross-origin',
+  'Permissions-Policy': 'camera=(), microphone=(), payment=(), usb=()'
+};
+const globalHeaderList = globalBlocks.reduce((acc, b) => acc.concat((b.headers || [])), []);
+Object.keys(SECURITY_HEADERS).forEach(key => {
+  const found = globalHeaderList.filter(h => String(h.key) === key);
+  check('the global block sets ' + key + ' exactly once', found.length, 1);
+  check(key + ' keeps its exact value', found.length === 1 ? found[0].value : null, SECURITY_HEADERS[key]);
+});
+const csp = (globalHeaderList.find(h => String(h.key) === 'Content-Security-Policy') || {}).value;
+check('a Content-Security-Policy is set globally', typeof csp === 'string' && csp.length > 0, true);
+[
+  "default-src 'self'", "object-src 'none'", "base-uri 'none'",
+  "form-action 'none'", "frame-ancestors 'none'"
+].forEach(directive => {
+  check('the CSP keeps ' + directive, String(csp || '').includes(directive), true);
+});
+check('the CSP does not allow a wildcard default source', /default-src[^;]*\*/.test(String(csp || '')), false);
+check('the CSP does not allow unsafe-eval', /unsafe-eval/.test(String(csp || '')), false);
+/* /index.html keeps its configured no-store freshness. Preserving the weaker platform default on
+   / is scope isolation for this unit, not a ratification of it. */
+const indexBlocks = headerBlocks.filter(b => b && b.source === '/index.html');
+check('exactly one /index.html header block exists', indexBlocks.length, 1);
+const indexHeaders = indexBlocks.length === 1 ? (indexBlocks[0].headers || []) : [];
+[['Cache-Control', 'no-cache, no-store, must-revalidate'], ['Pragma', 'no-cache'], ['Expires', '0']].forEach(pair => {
+  const h = indexHeaders.find(x => String(x.key) === pair[0]);
+  check('/index.html keeps ' + pair[0], h ? h.value : null, pair[1]);
+});
+
+/* --- 10. The suite runs dependency-free from npm test (SEO18, SEO26) ---------------- */
+let pkg = null;
+try { pkg = JSON.parse(text.pkg); } catch (e) { pkg = null; }
+check('package.json is valid JSON', pkg !== null, true);
+const testScript = (pkg && pkg.scripts && pkg.scripts.test) || '';
+check('npm test invokes this suite', testScript.includes('node test/seo-config.test.js'), true);
+check('npm test installs nothing', /npm\s+(i|install)|npx/.test(testScript), false);
+check('no runtime dependency is declared', Object.keys((pkg && pkg.dependencies) || {}).length, 0);
+check('jsdom stays a dev dependency only', Object.keys((pkg && pkg.devDependencies) || {}).join(','), 'jsdom');
+
+console.log('\n' + pass + ' passed, ' + fail + ' failed');
+if (fail) process.exit(1);
