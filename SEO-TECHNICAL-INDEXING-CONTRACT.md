@@ -201,7 +201,9 @@ substitutes for the other:
   committed `404` body. This is the application-routing proof and decision 3 is unweakened for it;
 - **production may record an earlier `403`** in place of that `404` **only** when the response
   carries `X-Vercel-Mitigated: deny`, is non-`200`, serves neither the application shell nor
-  `X-Robots-Tag: noindex`, and remains small;
+  `X-Robots-Tag: noindex`, and is **no more than 4,096 bytes as served before transport
+  encoding** — the same bound decision 3 already places on the committed `404.html`, so the
+  limit is measurable rather than a judgement;
 - such a `403` is **WAF or platform evidence, not application-routing evidence**, and must never be
   cited as proof that routing returns the committed body; and
 - **both probe classes are retained.** The WAF-neutral probes and the common attack probes stay as
@@ -210,7 +212,8 @@ substitutes for the other:
   it.
 
 A production `403` that fails any condition in the second bullet — a `200`, an application shell, a
-`noindex`, a large body, or a missing mitigation header — is **not** covered by this decision and is
+`noindex`, a body larger than 4,096 bytes as served before transport encoding, or a missing
+mitigation header — is **not** covered by this decision and is
 a failure of decision 3.
 
 **This decision does not establish anything about the WAF's configuration.** The observed responses

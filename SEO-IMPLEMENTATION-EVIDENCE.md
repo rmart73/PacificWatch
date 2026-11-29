@@ -747,7 +747,8 @@ responses serving the committed body, and production supplies that outcome for t
 preview proved the application-routing result for all four; production proved that platform
 mitigation intercepts two of them first. Decision 3.2, added by this reconciliation, records that
 distinction and the conditions under which a production `403` may stand in — the mitigation header,
-non-`200`, no shell, no `noindex`, small body — while keeping the preview's four-`404` requirement
+non-`200`, no shell, no `noindex`, at most 4,096 bytes as served before transport encoding — while
+keeping the preview's four-`404` requirement
 intact and retaining both probe classes rather than swapping the attack probes for paths the
 firewall ignores.
 
