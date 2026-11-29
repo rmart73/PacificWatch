@@ -109,11 +109,49 @@ application, API, test, package, workflow, `vercel.json`, Vercel, DNS, Search Co
 GitHub-rule or remote-branch change. No remote branch deletion is authorized. Claude reviews the
 contract read-only; implementation requires its own later claim after the contract is settled.
 
+**SEO contract amendment: API-namespace probes and alias behavior — Claude Code,
+`claude/seo-contract-amendment`. CLAIMED 2026-11-28 (Hawaiʻi time).**
+
+Documentation-only and narrow by design. The owner authorized this amendment on **2026-11-28 HST**
+after Codex ruled that the merged contract's requirement for `/api/news/` to return `404` cannot be
+satisfied: the path is a live alias of the news function, observed as `200` JSON on both production
+hosts, and removing it would change API behavior that SEO17 and the unit's own non-goals forbid.
+The contradiction cannot be resolved by interpretation, so the authority changes rather than the
+implementation.
+
+The mistake being corrected is Claude's. The review note that produced the `/api/news/` probe
+asserted that the path matched neither the query-strip transform nor the function; only the first
+half was true, and Codex adopted a sound requirement from that wrong premise.
+
+This branch edits only `SEO-TECHNICAL-INDEXING-CONTRACT.md` and this claim. It:
+
+- replaces the mistaken unknown probe `/api/news/` with `/api/news/nope`;
+- records both trailing-slash aliases as observed `200` JSON behavior preserved for this unit,
+  **not** ratified as permanent public API;
+- requires both aliases to carry API-scoped `X-Robots-Tag: noindex`;
+- extends the preview and post-merge evidence surfaces to fourteen paths per host, and the
+  post-merge matrix to twenty-eight responses; and
+- preserves the observation that a query-bearing alias reaches the handler's `400` guard because
+  the anchored edge transform does not match it.
+
+It changes no other acceptance criterion, weakens neither SEO15, SEO16 nor SEO17, and adds no new
+obligation to the implementation beyond alias `noindex`, which #70 already satisfies and
+mutation-proves. It does not authorize an application, API, test, package, workflow, `vercel.json`,
+Vercel, DNS, Search Console, certificate, GitHub-rule or remote-branch change, and no remote branch
+deletion is authorized.
+
+This branch deliberately leaves the `main` pointer, Current Work, Review Queue and the merged
+contract branch alone: the SEO implementation unit already reconciles that region on
+`claude/seo-technical-indexing`, and duplicating it here would only manufacture a larger rebase
+conflict. Codex reviews this amendment read-only, the owner retains the merge decision, and #70
+rebases onto the amended contract and takes a new preview afterwards.
+
 ## Active Branches
 
 | Agent | Branch | Purpose |
 |---|---|---|
 | Codex | `codex/seo-technical-indexing-contract` | Authoritative documentation-only contract; Claude reviews read-only before any implementation claim |
+| Claude | `claude/seo-contract-amendment` | Narrow documentation-only amendment to the merged SEO contract; Codex reviews read-only |
 
 `codex/olapono-domain-documentation` merged as #68, `claude/h19-h24-closeout` as #67 and
 `claude/hazard-event-assertion` as #65; none is in a review window. **No remote branch deletion is
