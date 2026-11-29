@@ -507,17 +507,26 @@ not re-verified afterwards, so it asserted a provenance it had not checked. Code
 caught the heading. Re-deriving every hash then caught the stale test blob as well — `0e91f259…` is
 `a6a2c47`'s `seo-config.test.js`, and `fd0c257` had already moved to `43d9b219…`.
 
-Test files are not served, so none of this affects the matrix. They are listed at the
-**review-repair head**, because that review required a repair to `test/seo-config.test.js` and a
-matching one to `test/mutation-check.js` after this capture was taken. A blob hash is a property of
+Test files are not served, so none of this affects the matrix. They are listed at **every head they
+passed through**, because the review rounds required repairs to `test/seo-config.test.js` and
+`test/mutation-check.js` after this capture was taken. A blob hash is a property of
 content and not of a commit, so these are computed with `git hash-object` and are exact even though
-this record cannot name the commit that will contain it:
+this record could not name the commit that would contain it. **Corrected 2026-11-29**, after merge,
+when the final blobs became nameable: the `indexifembedded` repair landed *after* this subsection was
+written, so the figures below were right for `0be5552` and stale for merged `main`. Every head is
+now listed rather than one, so the table cannot go stale again by a later round moving the head.
 
-| Test file | Blob after the review repair | Blob at `fd0c257` |
-|---|---|---|
-| `test/seo-config.test.js` | `e97370fdc7289959e773440e8a40fc1e2e7cf2bd` | `43d9b21921eb5b3f240c1ff108e34067df82271f` |
-| `test/mutation-check.js` | `883670fab20052cf35407a0c438993c68a4f5e8f` | `4b782fd01746f1cf6e11bba529af359692fee46f` |
-| `test/dom-behavior.test.js` | `2d785e1723e02ed0535babfac66dd604b57ffa60` | unchanged by the repair |
+| Test file | Blob in merged `main` (`97e4e79`) | Blob at `0be5552` | Blob at `fd0c257` |
+|---|---|---|---|
+| `test/seo-config.test.js` | `f58c2b0e80a065467c849ccc663b7b181b8ad2f7` | `e97370fdc7289959e773440e8a40fc1e2e7cf2bd` | `43d9b21921eb5b3f240c1ff108e34067df82271f` |
+| `test/mutation-check.js` | `713b110be17bc1a0c2041b566a9fff9b26038a29` | `883670fab20052cf35407a0c438993c68a4f5e8f` | `4b782fd01746f1cf6e11bba529af359692fee46f` |
+| `test/dom-behavior.test.js` | `2d785e1723e02ed0535babfac66dd604b57ffa60` | unchanged | unchanged |
+
+This is the second instance of the same defect class in this document — a subsection written against
+one head and not re-verified after the head moved. The first was the `a6a2c47` heading that Codex's
+F2 caught. The durable fix applied here is structural rather than vigilant: name every head the
+figures belong to, so a reader can tell which is current instead of trusting a single unlabelled
+column.
 
 **Byte counts here are blob bytes, not working-tree bytes.** `core.autocrlf=true` and there is no
 `.gitattributes`, so blobs are LF while a Windows checkout is CRLF. Vercel builds on Linux, so what
@@ -629,8 +638,160 @@ evidence.
 
 ## 5. Production after an owner-approved merge
 
-`NOT CAPTURED` — recorded after the owner merges, across both hostnames on the exact `main`
-deployment.
+### 5.1 Merge and deployment
+
+| | |
+|---|---|
+| Merge commit | `97e4e797c17054bba53b749ea41254b9ce215840`, squash of #70 |
+| Merged | **2026-11-29 08:34:39 HST** under owner authorization |
+| Reviewed head | `fe38b60d345df2b368c8d0022e0dea0ce2647ec9`; whole-tree diff against the merge is **empty** |
+| Squash confirmed | the branch tip is correctly **not** an ancestor of `main` |
+| Branch | `claude/seo-technical-indexing` **retained**; no remote branch deletion is authorized |
+| Production deployment | `8149534714`, state `success`, 2026-11-29 18:34:50Z = 08:34 HST |
+| Exact-`main` verdict | run `46296031420`, attempt 1, all three jobs: **725 pure across five suites / 671 DOM / 289 of 289 mutations**, 289 verdict lines, mutation job 499s at 41.6% of C12's ceiling |
+
+The exact-`main` figures are identical to the reviewed head's, which is the expected result for a
+squash whose tree is identical and is itself a check on the merge.
+
+### 5.2 Capture
+
+| | |
+|---|---|
+| Hosts | `olapono.nechicoa.app` and `pacific-watch.vercel.app` |
+| Paths | the fourteen the contract enumerates, per host — **twenty-eight responses** — plus `/api` as a supplementary fifteenth per host |
+| Captured | **2026-11-29 18:46Z = 08:46 HST** |
+| Access | direct. Production is **not** protection-gated, so no bypass secret was used, held or required. The temporary value created for the SEO21 preview capture was revoked by the owner beforehand |
+
+### 5.3 SEO22 — the decision 6 boundary, both directions, both hosts
+
+**PASS. Twenty-four directional checks, all correct.** The capture script evaluates both halves
+itself and prints a pass/fail verdict, so this is measured rather than read off a table.
+
+| Direction | Paths | Result |
+|---|---|---|
+| **must carry** `noindex` | `/api/news`, `/api/news/hazard`, `/api/news/`, `/api/news/hazard/` | all four carry it, **on both hosts** |
+| **must not carry** it | `/`, `/index.html`, `/robots.txt`, `/sitemap.xml`, and all four non-API probes | none carries it, **on both hosts** |
+
+The two unknown API-namespace probes, `/api/does-not-exist` and `/api/news/nope`, return `404` and
+**do** carry the directive, which decision 6 permits: the `/api/*` scope covers unknown paths inside
+the API namespace. The supplementary `/api` returns `404` at 79 bytes and carries no directive.
+
+Because both halves were correct, the amendment's failure response — stop acceptance and open an
+immediate revert PR — was not triggered. It was a live condition, not a formality.
+
+### 5.4 SEO22 — HTML byte identity against the merged blob
+
+This is the proof the preview could not give, because the preview toolbar injects 163 bytes. On
+production there is no injection, and all **four** HTML responses — two hosts × `/` and
+`/index.html` — are **byte-identical to the merged `index.html` blob**:
+
+| | |
+|---|---|
+| Merged `index.html`, git blob | `ca9e4e44541be6d9d626985c2e10885f60b8aa4a`, 203,704 bytes |
+| Content SHA-256, blob and every served response | `d528c6c3f379f513c58fdf53705ec130928dfcc6c31462543ba89e36274fdab9` |
+| Responses matching | 4 of 4, and `/` shares one digest with `/index.html` per host |
+
+The three committed artifacts are byte-identical to their merged blobs on both hosts as well:
+`robots.txt` `9ce0385b…`, `sitemap.xml` `7d3c4df8…`, and `404.html` `ceba3791…` on the two probes
+that reach routing.
+
+**The H18 boundary is preserved.** A successful exact-SHA deployment record plus observed behaviour
+supports API deployment identity; downloaded JSON is not treated as proof of the deployed Function
+source blob, and no claim here rests on it.
+
+### 5.5 The fifteen-path matrix per host
+
+Identical on both hosts except where noted. `X-Robots-Tag` is shown because it is the criterion.
+
+| Path | Status | Bytes | `X-Robots-Tag` | Body |
+|---|---|---|---|---|
+| `/` | 200 | 203,704 | *(none)* | **byte-identical to merged blob** |
+| `/index.html` | 200 | 203,704 | *(none)* | same digest as `/` |
+| `/robots.txt` | 200 | 286 | *(none)* | **byte-identical to blob** |
+| `/sitemap.xml` | 200 | 172 | *(none)* | **byte-identical to blob** |
+| `/api/news` | 200 | 14,271 | `noindex` | live news payload |
+| `/api/news/hazard` | 200 | 249 | `noindex` | live hazard payload, empty result |
+| `/api/news/` | 200 | 14,271 | `noindex` | alias, **byte-identical to canonical** |
+| `/api/news/hazard/` | 200 | 249 | `noindex` | alias, **byte-identical to canonical** |
+| `/api/does-not-exist` | **404** | 79 | `noindex` | platform NOT_FOUND |
+| `/api/news/nope` | **404** | 79 | `noindex` | platform NOT_FOUND |
+| `/this-page-does-not-exist` | **404** | 1,636 | *(none)* | **committed `404.html`** |
+| `/random/deep/junk` | **404** | 1,636 | *(none)* | **committed `404.html`** |
+| `/index.php` | **403** | 59 | *(none)* | `Forbidden`, `X-Vercel-Mitigated: deny` — see 5.6 |
+| `/wp-admin` | **403** | 59 | *(none)* | `Forbidden`, `X-Vercel-Mitigated: deny` — see 5.6 |
+| `/api` *(supplementary)* | **404** | 79 | *(none)* | platform NOT_FOUND |
+
+Both alias pairs returned payloads byte-identical to their canonical paths. That is stronger
+evidence than the earlier captures could give, because the underlying content had moved: the hazard
+payload was 1,515 bytes at the 18:57 HST preview capture and 249 here. Decision 3.1's preservation
+is therefore demonstrated against changing content rather than against a constant.
+
+The hazard payload's 249 bytes are an **empty result from a healthy endpoint**, not a failure:
+`count: 0`, `items: []`, **`errors: []`**, with all five sources still enumerated. A feed failure
+would populate `errors`. The count moved 3 → 2 → 0 across the day's captures as the high-surf
+stories aged out of the time-bounded hazard window.
+
+### 5.6 Two probes are intercepted before routing, and what that does and does not prove
+
+`/index.php` and `/wp-admin` returned **`403` with a 59-byte `Forbidden` body** on both hosts,
+carrying `X-Vercel-Mitigated: deny` and `Server: Vercel`. Vercel's firewall reaches those two paths
+before routing does.
+
+**This is not a defect and was not a revert condition.** No application shell is served, the
+responses are non-`200`, they carry no `noindex`, and the bodies are 59 bytes. The immutable preview
+had already proved that this unit's own change produces `404` with the committed 1,636-byte body on
+all four probes when nothing intercepts, so both layers independently prevent shell service.
+
+**Decision 3 is not described here as literally satisfied in production.** It requires four `404`
+responses serving the committed body, and production supplies that outcome for two probes. The
+preview proved the application-routing result for all four; production proved that platform
+mitigation intercepts two of them first. Decision 3.2, added by this reconciliation, records that
+distinction and the conditions under which a production `403` may stand in — the mitigation header,
+non-`200`, no shell, no `noindex`, at most 4,096 bytes as served before transport encoding — while
+keeping the preview's four-`404` requirement
+intact and retaining both probe classes rather than swapping the attack probes for paths the
+firewall ignores.
+
+**This says nothing about the WAF's configuration.** These responses prove live mitigation on four
+requests at one recorded time. They do not establish the rule inventory, which rule matched, the
+intended rule identity, the dashboard configuration or the publication procedure. **The owner-only
+WAF procedure is not marked executed**, and nothing in this record may be cited as evidence that it
+was.
+
+### 5.7 SEO23 — shell copies eliminated, with split attribution
+
+The six changed paths now transfer **3,848 bytes per host**, against a measured baseline of
+**1,220,466 bytes per host** — six copies of the 203,411-byte application shell. The combined
+measured saving is **1,216,618 bytes per host**.
+
+Attribution is split, because the six paths did not all stop serving the shell for the same reason:
+
+| Attribution | Paths | Before | After | Saving |
+|---|---|---|---|---|
+| **Routing change, directly** | `/robots.txt`, `/sitemap.xml`, `/this-page-does-not-exist`, `/random/deep/junk` | 813,644 | 3,730 | 809,914 |
+| **Platform mitigation intercepts** | `/index.php`, `/wp-admin` | 406,822 | 118 | 406,704 |
+| **Combined** | all six | 1,220,466 | 3,848 | **1,216,618** |
+
+On the two intercepted paths the routing change alone **would also** have ended shell service, as
+the preview demonstrates, so mitigation is the proximate cause on this surface rather than the only
+sufficient one. Reporting one combined number would credit the routing change with a saving that
+mitigation delivered on two paths, and the criterion's own prohibition on claiming G1 credit is why
+the figures are separated instead.
+
+This measurement is evidence, not a pass threshold, beyond the explicit 4,096-byte `404` bound and
+the prohibition on serving the application shell. Both of those hold: the committed body is 1,636
+bytes and no path serves the shell.
+
+### 5.8 What remains unproven
+
+- **SEO24** — Search Console registration is `NOT DONE` and owner-only. It is not inferred from
+  correct HTTP responses.
+- **The browser matrix** is `NOT TESTED`. iOS Safari, Chrome, Edge, Firefox and mobile Chromium
+  were never exercised, and no result for them is implied by these HTTP captures.
+- **The WAF's configuration**, per 5.6.
+- **Indexing outcomes.** Correct headers and crawlable resources are not evidence that any page has
+  been indexed, and this record makes no such claim.
+
 
 ## 6. Search Console
 
