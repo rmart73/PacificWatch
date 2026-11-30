@@ -48,7 +48,11 @@ const SUBJECT = {
   pkg:      { src: readSubject('package.json'), ext: '.json' },
   notfound: { src: readSubject('404.html'),     ext: '.html' },
   robots:   { src: readSubject('robots.txt'),   ext: '.txt' },
-  sitemap:  { src: readSubject('sitemap.xml'),  ext: '.xml' }
+  sitemap:  { src: readSubject('sitemap.xml'),  ext: '.xml' },
+  /* VA03 gives the SEO/config suite authority over the lockfile. It is not a served file, so the
+     suite keeps it out of its production-file denominator, but it still needs to be mutable or
+     the lockfile assertions would be unproven. */
+  lock:     { src: readSubject('package-lock.json'), ext: '.json' }
 };
 
 const mutations = [
@@ -2142,7 +2146,106 @@ const mutations = [
   { name: 'the sitemap carries a mismatched closing tag',
     from: '</loc>',
     to:   '</lok>',
-    expect: ['sitemap.xml has no mismatched closing tag'], suite: 'seo', target: 'sitemap' }
+    expect: ['sitemap.xml has no mismatched closing tag'], suite: 'seo', target: 'sitemap' },
+
+  /* ---- Vercel Web Analytics, VA02/VA03/VA04/VA06 ---------------------------------------
+
+     Subjects are index.html, 404.html, vercel.json, package.json and package-lock.json, so every
+     case names its target.
+
+     Two defects deliberately get no new case. VA05's 404 proof is the existing case "the 404 page
+     loads application code", which already exercises "404.html loads no script"; the contract
+     forbids a duplicate verdict line that merely renames existing proof. The 404 case below is a
+     different invariant — an Analytics reference in a file that is not the application document —
+     and names the Analytics-specific label, so it is proving a new assertion rather than renaming
+     an old one. VA04 adds no assertion at all: the CSP-widening case lands on the per-directive
+     assertion section 9 already generates.
+
+     The per-role "carries no Analytics snippet" assertions are a generated family, like the
+     per-directive CSP assertions, and are proved by one representative case rather than one case
+     per file. ---------------------------------------------------------------------------- */
+
+  { name: 'the Analytics queue initializer is removed',
+    from: '<script>\n  window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };\n</script>\n',
+    to:   '',
+    expect: ['declares the Analytics queue initializer exactly once'], suite: 'seo', target: 'html' },
+
+  { name: 'the Analytics client script is removed',
+    from: '<script defer src="/_vercel/insights/script.js"></script>\n',
+    to:   '',
+    expect: ['loads exactly one external script'], suite: 'seo', target: 'html' },
+
+  { name: 'the Analytics pair is declared twice',
+    from: '<script>\n  window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };\n</script>\n<script defer src="/_vercel/insights/script.js"></script>\n',
+    to:   '<script>\n  window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };\n</script>\n<script defer src="/_vercel/insights/script.js"></script>\n<script>\n  window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };\n</script>\n<script defer src="/_vercel/insights/script.js"></script>\n',
+    expect: ['declares the Analytics queue initializer exactly once', 'loads exactly one external script'], suite: 'seo', target: 'html' },
+
+  /* Order is load-bearing in the vendor's snippet even though the initializer is inert here: a
+     client that loaded first would drain a queue that did not exist yet. */
+  { name: 'the Analytics client is placed before its queue initializer',
+    from: '<script>\n  window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };\n</script>\n<script defer src="/_vercel/insights/script.js"></script>\n',
+    to:   '<script defer src="/_vercel/insights/script.js"></script>\n<script>\n  window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };\n</script>\n',
+    expect: ['queue initializer precedes the client script'], suite: 'seo', target: 'html' },
+
+  { name: 'the Analytics client loses its defer attribute',
+    from: '<script defer src="/_vercel/insights/script.js">',
+    to:   '<script src="/_vercel/insights/script.js">',
+    expect: ['the Analytics client is deferred'], suite: 'seo', target: 'html' },
+
+  { name: 'the Analytics client points at a different same-origin path',
+    from: 'src="/_vercel/insights/script.js"',
+    to:   'src="/_vercel/insights/view.js"',
+    expect: ['the Analytics client at the contract path'], suite: 'seo', target: 'html' },
+
+  /* The shape that made a path-pattern selector unusable: this source contains no "insights", so
+     a check that found the client by pattern would find nothing and pass vacuously. */
+  { name: 'the Analytics client is loaded from the vendor CDN',
+    from: 'src="/_vercel/insights/script.js"',
+    to:   'src="https://va.vercel-scripts.com/v1/script.js"',
+    expect: ['the Analytics client names no remote origin'], suite: 'seo', target: 'html' },
+
+  { name: 'the Analytics queue initializer is rewritten unbounded',
+    from: 'window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };',
+    to:   'window.va = function () { (window.vaq = window.vaq || []).push(arguments); };',
+    expect: ['queue initializer matches the contract snippet exactly'], suite: 'seo', target: 'html' },
+
+  { name: 'application code calls the Analytics function directly',
+    from: "    var t = localStorage.getItem('pw_theme');",
+    to:   "    var t = localStorage.getItem('pw_theme');\n    va('event', { name: 'theme', data: { theme: t } });",
+    expect: ['calls the Analytics function'], suite: 'seo', target: 'html' },
+
+  { name: 'application code pushes onto the Analytics queue',
+    from: "    var t = localStorage.getItem('pw_theme');",
+    to:   "    var t = localStorage.getItem('pw_theme');\n    window.vaq.push(['event', { name: 'theme' }]);",
+    expect: ['touches the Analytics queue'], suite: 'seo', target: 'html' },
+
+  { name: 'the Analytics snippet is placed on the 404 page',
+    from: '</main>',
+    to:   '</main>\n<script defer src="/_vercel/insights/script.js"></script>',
+    expect: ['404.html carries no Analytics snippet'], suite: 'seo', target: 'notfound' },
+
+  { name: 'an Analytics runtime dependency is added',
+    from: '  "devDependencies": {',
+    to:   '  "dependencies": {\n    "@vercel/analytics": "^1.4.1"\n  },\n  "devDependencies": {',
+    expect: ['no runtime dependency is declared', 'names no Analytics package'], suite: 'seo', target: 'pkg' },
+
+  /* The dependency-free rule is about what ships. A dev dependency does not ship, which is why
+     "no runtime dependency is declared" cannot catch this shape and a separate assertion must. */
+  { name: 'an Analytics package is added as a dev dependency',
+    from: '    "jsdom": "^24.1.3"',
+    to:   '    "jsdom": "^24.1.3",\n    "@vercel/analytics": "^1.4.1"',
+    expect: ['names no Analytics package'], suite: 'seo', target: 'pkg' },
+
+  { name: 'the lockfile gains an Analytics runtime package',
+    from: '      "devDependencies": {\n        "jsdom": "^24.1.3"\n      }',
+    to:   '      "dependencies": {\n        "@vercel/analytics": "^1.4.1"\n      },\n      "devDependencies": {\n        "jsdom": "^24.1.3"\n      }',
+    expect: ['package-lock.json declares no runtime dependency', 'package-lock.json contains no Analytics package'], suite: 'seo', target: 'lock' },
+
+  /* VA04. The policy is widened in the direction this unit would be tempted to widen it. */
+  { name: 'the CSP is widened with the vendor Analytics origin',
+    from: "script-src 'self' 'unsafe-inline'",
+    to:   "script-src 'self' 'unsafe-inline' https://va.vercel-scripts.com",
+    expect: ['the CSP keeps script-src unchanged'], suite: 'seo', target: 'config' }
 ];
 
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'pw-mutation-'));

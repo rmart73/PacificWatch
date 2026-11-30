@@ -35,6 +35,14 @@ const EXPECTED_CSP = "default-src 'self'; script-src 'self' 'unsafe-inline'; sty
    sitemap is small enough to assert whole, with whitespace normalised. */
 const EXPECTED_SITEMAP = '<?xml version="1.0" encoding="UTF-8"?> <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"> <url> <loc>https://olapono.nechicoa.app/</loc> </url> </urlset>';
 
+/* VA02. Decision 3.1 of the Analytics contract fixes this pair exactly, so it is asserted as a
+   bounded literal rather than by shape. The initializer is inert under decision 3.3 — nothing
+   calls `va()`, and the external client emits the page view itself — but it is still asserted
+   exactly, because it is retained for fidelity to the vendor's published snippet and it is the one
+   element that depends on `script-src 'unsafe-inline'` rather than `'self'`. */
+const EXPECTED_ANALYTICS_BOOTSTRAP = "window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };";
+const EXPECTED_ANALYTICS_SRC = '/_vercel/insights/script.js';
+
 /* The deterministic production-file denominator from the contract. Tests, mutation definitions
    and documentation are deliberately excluded: they may name the expected host in order to prove
    the boundary, and they are not public production artifacts. */
@@ -49,16 +57,25 @@ const ROLES = {
   sitemap:  'sitemap.xml'
 };
 
-/* Read every production file, then let one of them come from the mutant instead. Bytes are kept
+/* Subjects this suite has authority over that are NOT served production files. They stay out of
+   ROLES because the hostname loop below is about public artifacts, and a lockfile naming a
+   registry host is not a leak. They are still read and still mutable: VA03 requires the lockfile
+   to carry no runtime Analytics package, and an assertion no case can reach is unproven. */
+const AUX_ROLES = {
+  lock: 'package-lock.json'
+};
+const ALL_ROLES = Object.assign({}, ROLES, AUX_ROLES);
+
+/* Read every subject, then let one of them come from the mutant instead. Bytes are kept
    separately from text because the 404 bound is a byte bound on the committed file. */
 const raw = {};
-for (const role of Object.keys(ROLES)) {
-  raw[role] = fs.readFileSync(path.join(ROOT, ...ROLES[role].split('/')));
+for (const role of Object.keys(ALL_ROLES)) {
+  raw[role] = fs.readFileSync(path.join(ROOT, ...ALL_ROLES[role].split('/')));
 }
 const mutantPath = process.argv[2];
 const mutantRole = process.argv[3];
 if (mutantPath && mutantRole) {
-  if (!Object.prototype.hasOwnProperty.call(ROLES, mutantRole)) {
+  if (!Object.prototype.hasOwnProperty.call(ALL_ROLES, mutantRole)) {
     console.error('unknown mutation role: ' + mutantRole);
     process.exit(1);
   }
@@ -98,6 +115,23 @@ function tags(html, name) {
     const attrs = {};
     for (const a of m[1].matchAll(/([a-zA-Z-]+)\s*=\s*"([^"]*)"/g)) attrs[a[1].toLowerCase()] = a[2];
     out.push(attrs);
+  }
+  return out;
+}
+
+/* `tags` reads attributes only, which cannot express "this script's body is exactly the contract
+   snippet" or "the initializer comes first". This reads each script element whole: its attributes
+   including valueless ones such as `defer`, its inline text, and its position in the document.
+   Scanning scripts rather than the raw file also keeps HTML comments out of the body assertions,
+   which is correct — a commented-out call is not a call. */
+function scripts(html) {
+  const out = [];
+  for (const m of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi)) {
+    const attrs = {};
+    for (const a of m[1].matchAll(/([a-zA-Z-]+)(?:\s*=\s*"([^"]*)")?/g)) {
+      attrs[a[1].toLowerCase()] = a[2] === undefined ? '' : a[2];
+    }
+    out.push({ attrs: attrs, text: m[2], index: m.index });
   }
   return out;
 }
@@ -380,6 +414,72 @@ check('npm test invokes this suite', testScript.includes('node test/seo-config.t
 check('npm test installs nothing', /npm\s+(i|install)|npx/.test(testScript), false);
 check('no runtime dependency is declared', Object.keys((pkg && pkg.dependencies) || {}).length, 0);
 check('jsdom stays a dev dependency only', Object.keys((pkg && pkg.devDependencies) || {}).join(','), 'jsdom');
+
+/* --- 11. Vercel Web Analytics (VA02, VA03, VA06) ----------------------------------------
+
+   What this section does NOT do is as important as what it does. It makes no claim that a browser
+   transmitted anything or that Vercel aggregated anything: a green suite proves the document
+   declares the contracted integration and nothing more. VA11-VA13's browser Network evidence and
+   VA16's dashboard observation are the only things that can speak to transmission and collection,
+   and they are owner-executed.
+
+   VA04 needs nothing new here. Section 9 already asserts the complete CSP directive by directive,
+   so adding `va.vercel-scripts.com` to `script-src` fails `the CSP keeps script-src unchanged`;
+   the CSP-widening mutation below lands on that existing assertion rather than a new one. VA05 is
+   likewise already proved: `404.html loads no script` in section 7 catches a snippet placed on the
+   404 page, so the contract's reuse clause applies and no duplicate verdict line is added. */
+const htmlScripts = scripts(text.html);
+
+/* Selecting the client by a path pattern would be self-defeating: a mutant that repoints it at
+   `https://va.vercel-scripts.com/...` would stop matching the pattern, so the assertion meant to
+   catch a cross-origin source would find no element and vacuously pass. The invariant is stated
+   over EXTERNAL SCRIPTS instead, which this document has exactly one of. That also makes any new
+   remote script a failure, which is the property a dependency-free page with an exact CSP wants. */
+const externalScripts = htmlScripts.filter(s => (s.attrs.src || '') !== '');
+check('index.html loads exactly one external script', externalScripts.length, 1);
+const client = externalScripts[0] || { attrs: {}, text: '', index: -1 };
+check('the only external script is the Analytics client at the contract path', client.attrs.src || null, EXPECTED_ANALYTICS_SRC);
+/* Separate from the exact-path check on purpose. Exact equality follows the constant, so if the
+   constant were ever edited to a vendor CDN it would still pass; this states the same-origin
+   invariant independently, and catches a protocol-relative `//host/...` as well as `https://`. */
+check('the Analytics client names no remote origin', /^(?:[a-z]+:)?\/\//i.test(client.attrs.src || ''), false);
+check('the Analytics client is deferred', Object.prototype.hasOwnProperty.call(client.attrs, 'defer'), true);
+check('the Analytics client element carries no inline body', (client.text || '').trim(), '');
+
+const bootstraps = htmlScripts.filter(s => !s.attrs.src && /window\.va\b/.test(s.text));
+check('index.html declares the Analytics queue initializer exactly once', bootstraps.length, 1);
+const bootstrap = bootstraps[0] || { text: '', index: -1 };
+check('the Analytics queue initializer matches the contract snippet exactly', bootstrap.text.trim(), EXPECTED_ANALYTICS_BOOTSTRAP);
+check('the Analytics queue initializer precedes the client script', bootstrap.index >= 0 && client.index > bootstrap.index, true);
+
+/* VA06's source half. Whether a REQUEST carries an application datum is a Network question, not a
+   source question — that belongs to VA12 and is not asserted here. What is assertable is that
+   OlaPono supplies nothing to the queue: no script other than the initializer invokes `va()` or
+   touches `vaq`. */
+const otherScripts = htmlScripts.filter(s => s !== bootstraps[0]);
+const manualCalls = otherScripts.reduce((n, s) => n + (s.text.match(/\bva\s*\(/g) || []).length, 0);
+check('no script outside the initializer calls the Analytics function', manualCalls, 0);
+const queueTouches = otherScripts.reduce((n, s) => n + (s.text.match(/\bvaq\b/g) || []).length, 0);
+check('no script outside the initializer touches the Analytics queue', queueTouches, 0);
+
+/* Only the application document is instrumented (decision 3.3). 404.html is covered twice: once
+   by section 7's script assertion and once here, which also catches a bootstrap smuggled in
+   without a script element. */
+for (const role of Object.keys(ROLES)) {
+  if (role === 'html') continue;
+  check(ROLES[role] + ' carries no Analytics snippet', /_vercel\/insights|window\.va\b|\bvaq\b/.test(text[role]), false);
+}
+
+/* VA03's dependency half. "No runtime dependency" is already asserted above; these two are the
+   Analytics-specific forms it does not cover — a package added as a DEV dependency, and a lockfile
+   entry left behind after a package.json edit was reverted. */
+check('package.json names no Analytics package', /@vercel\/analytics|vercel-analytics/.test(text.pkg), false);
+let lock = null;
+try { lock = JSON.parse(text.lock); } catch (e) { lock = null; }
+check('package-lock.json is valid JSON', lock !== null, true);
+const lockRoot = (lock && lock.packages && lock.packages['']) || {};
+check('package-lock.json declares no runtime dependency', Object.keys(lockRoot.dependencies || {}).length, 0);
+check('package-lock.json contains no Analytics package', /@vercel\/analytics|vercel-analytics/.test(text.lock), false);
 
 console.log('\n' + pass + ' passed, ' + fail + ' failed');
 if (fail) process.exit(1);

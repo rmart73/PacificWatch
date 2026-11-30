@@ -1,0 +1,287 @@
+# OlaPono — Vercel Web Analytics implementation evidence
+
+**Unit:** Vercel Web Analytics implementation, VA01–VA20
+
+**Governing contract:** [`VERCEL-WEB-ANALYTICS-CONTRACT.md`](VERCEL-WEB-ANALYTICS-CONTRACT.md), merged as #76 in `1f2d63a`
+
+**Implemented by:** Claude Code, under owner authorization dated 2026-11-29, Hawaiʻi time
+
+**Status:** local verification complete; **browser, production and dashboard evidence NOT CAPTURED** — those steps are owner-executed
+
+This record separates what the committed source proves from what only a browser can prove. A green
+suite proves the document declares the contracted integration. It proves nothing about whether any
+browser executed the client, transmitted a page view, or whether Vercel aggregated anything. Those
+are VA11–VA13 and VA16, and they are not satisfied by anything in this file yet.
+
+## 1. What this unit changed
+
+| File | Change |
+|---|---|
+| `index.html` | the Analytics pair from decision 3.1, added once in `<head>` immediately before `</head>`, with a comment recording why the initializer is inert and which CSP source it depends on |
+| `test/seo-config.test.js` | 21 new assertions, a `scripts()` reader, the bounded snippet constants, and `package-lock.json` as a non-served subject |
+| `test/mutation-check.js` | 15 new cases and `package-lock.json` as a mutation subject |
+| `AI-HANDOFF.md` | the claim, #76's merge record, and the swept current-state region |
+| `VERCEL-WEB-ANALYTICS-EVIDENCE.md` | this file |
+
+Nothing else. No `vercel.json`, no CSP or security header, no `404.html`, no API function, no
+`package.json`, no `package-lock.json`, no workflow, no Vercel or dashboard setting, and no
+dependency of any kind. `package.json` still declares no `dependencies` member and
+`devDependencies` is still `jsdom` alone.
+
+### 1.1 The served document's new identity (VA15)
+
+| | blob | bytes as served | SHA-256 |
+|---|---|---|---|
+| before, `main` at `1f2d63a` | `ca9e4e44541b` | 203,704 | `d528c6c3f379f513…` |
+| after, this branch | `f279e2e815d3` | 204,349 | `69966225ca1501c0…` |
+
+The integration costs **645 bytes**, of which the comment is the larger part. `d528c6c3…` is now
+**historical**: it was the production identity through #76 and is no longer current once this
+merges. The post-merge two-host capture must record the new digest against merged `main`, not
+against this branch.
+
+## 2. Implementation decisions
+
+### 2.1 Placement
+
+The pair sits in `<head>`, immediately before `</head>`, after the stylesheet links and the
+pre-paint theme script. Decision 3.1 fixes the snippet and its internal order but not its position,
+so the position was chosen to keep the critical rendering path untouched: the theme script must run
+before first paint, and nothing was inserted ahead of it.
+
+### 2.2 The CSP is unchanged, and the dependency is now recorded
+
+No CSP source was added, and the complete policy and the other four security headers are
+byte-for-byte what they were. The external client and its collection request are same-origin and
+permitted by `script-src 'self'` and `connect-src 'self'`.
+
+The inline initializer is a different matter, and the contract's §3.2 is explicit about it: `'self'`
+does not authorize inline code, so the initializer is permitted **only** by the existing
+`script-src 'unsafe-inline'`. This unit therefore makes a new thing depend on a source the policy
+already contained. The comment in `index.html` says so at the point of use, because that is where a
+future CSP-hardening unit will be reading.
+
+### 2.3 The initializer is inert, and is asserted anyway
+
+Decision 3.3 forbids manual `va()` calls, and the external client emits the standard page view by
+itself, so nothing will ever enqueue anything and the queue initializer does no work here. It is
+retained for fidelity to Vercel's published plain-HTML snippet, which §3.1 requires, and it is
+asserted exactly — including its internal order relative to the client — because a vendor-fidelity
+requirement is still a requirement. VA02's assertion is about fidelity to the published snippet, not
+about page-view collection, and the suite's comments say so.
+
+### 2.4 Where each property is actually proved
+
+| Property | Proved by | Mutation-proven by |
+|---|---|---|
+| exactly one external script, and it is the contract path | `index.html loads exactly one external script`, `the only external script is the Analytics client at the contract path` | client removed; pair duplicated; wrong same-origin path |
+| the client is same-origin | `the Analytics client names no remote origin` | loaded from the vendor CDN |
+| the client is deferred | `the Analytics client is deferred` | `defer` dropped |
+| exactly one initializer, matching the snippet | `declares the Analytics queue initializer exactly once`, `matches the contract snippet exactly` | initializer removed; pair duplicated; initializer rewritten unbounded |
+| the initializer precedes the client | `the Analytics queue initializer precedes the client script` | client placed first |
+| OlaPono supplies nothing to the queue | `no script outside the initializer calls the Analytics function`, `…touches the Analytics queue` | manual call added; queue push added |
+| only the application document is instrumented | per-role `carries no Analytics snippet` | snippet placed on the 404 page |
+| no Analytics package, runtime or dev | `package.json names no Analytics package`, `package-lock.json contains no Analytics package`, `package-lock.json declares no runtime dependency` | runtime dependency added; dev dependency added; lockfile entry added |
+| the CSP is unchanged | section 9's per-directive assertions, unchanged | CSP widened with the vendor origin |
+
+### 2.5 Two deliberate non-additions
+
+**VA05 reuses an existing mutation.** `404.html remains inert and script-free` is already proved by
+`404.html loads no script` and the existing case `the 404 page loads application code`. The
+contract's §4 clause permits that reuse and forbids a duplicate verdict line that merely renames
+existing proof, so none was added. The new 404 case is a different invariant — an Analytics
+reference in a file that is not the application document, which would also catch an initializer
+smuggled in without a script element — and it names the Analytics-specific label.
+
+**VA04 adds no assertion.** Section 9 already asserts the complete CSP directive by directive, so
+widening `script-src` fails `the CSP keeps script-src unchanged`. The CSP-widening case lands on
+that existing assertion. Note that the pre-existing CSP cases all *remove* a source or directive;
+this is the first case that *adds* one, which is the direction this unit would have been tempted to
+move the policy.
+
+The per-role `carries no Analytics snippet` assertions are a generated family, like the per-directive
+CSP assertions, and are proved by one representative case rather than one case per file.
+
+### 2.6 The lockfile is a subject, but not a production file
+
+VA03 gives this suite authority over `package-lock.json`. It is not a served artifact, so it stays
+out of the suite's production-file denominator — the hostname loop there is about public artifacts,
+and a lockfile naming a package registry is not a leak. It is read through a separate `AUX_ROLES`
+map and is a mutation subject, because an assertion no case can reach is unproven.
+
+### 2.7 A selector flaw found and fixed before it shipped
+
+The first version of these assertions selected the Analytics client by matching `insights` against
+each script's `src`. That is self-defeating. The mutant that matters most — repointing the client at
+`https://va.vercel-scripts.com/v1/script.js` — contains no `insights`, so the selector would have
+found no element, the "names no remote origin" assertion would have tested the empty string, and the
+case would have passed vacuously. This was caught by writing the cross-origin case and reasoning
+about what it would actually hit, not by running it.
+
+The invariant is now stated over **external scripts**, of which this document has exactly one. A
+cross-origin substitution stays an external script, so the assertion fires. The by-product is
+stronger than the fix: any new remote script in `index.html` now fails the suite, which is the right
+default for a dependency-free page with an exactly-asserted CSP.
+
+## 3. Measured local verification
+
+Figures are read from the runs' own output, not inferred.
+
+| Suite | Before (`main` at `1f2d63a`) | After | Delta |
+|---|---|---|---|
+| pure, across five suite summaries | 725 | **746** | +21 |
+| DOM behaviour | 671 | **671** | 0 |
+| mutation corpus, declared cases | 289 | **304** | +15 |
+
+The DOM total is unchanged, and that was verified rather than assumed: the suite builds its DOM with
+`runScripts: 'dangerously'` but without `resources: 'usable'`, so jsdom does not fetch external
+scripts and the new `<script src>` element adds no DOM behaviour. Had `resources` been set, this
+unit would have introduced a network fetch into a suite that must run offline.
+
+The five pure summary lines are 200, 35, 37, 308 and 166.
+
+### 3.1 Mutation corpus
+
+Measured locally: **304 of 304 mutations caught**, **304 verdict lines for 304 declared cases**,
+zero `MISSED`, zero `ANCHOR LOST`, zero `AMBIGUOUS`, exit 0. The hosted attempt-1 verdict on the
+final immutable head is what VA09 and VA10 are satisfied by; this local run is what made it worth
+pushing.
+
+Every anchor was checked for uniqueness in its subject before the cases were written, because
+`runCase` reports `AMBIGUOUS` for an anchor that appears twice and `ANCHOR LOST` for one that has
+moved, and both are fail-closed rather than informational.
+
+**Six of the new cases fail exactly one assertion**, which is the strongest available evidence that
+each targeted assertion discriminates on its own rather than riding on a neighbour:
+
+| Case | Assertion it is the sole proof of |
+|---|---|
+| the Analytics client is placed before its queue initializer | `the Analytics queue initializer precedes the client script` |
+| the Analytics client loses its defer attribute | `the Analytics client is deferred` |
+| the Analytics client points at a different same-origin path | `the only external script is the Analytics client at the contract path` |
+| the Analytics queue initializer is rewritten unbounded | `matches the contract snippet exactly` |
+| application code calls the Analytics function directly | `no script outside the initializer calls the Analytics function` |
+| application code pushes onto the Analytics queue | `no script outside the initializer touches the Analytics queue` |
+
+The other nine fail two to four assertions, which is expected: removing the client, for instance,
+breaks the cardinality, the path, the `defer` and the ordering assertions at once.
+
+### 3.2 The expect/label cross-audit
+
+Every `expect` string of every `suite: 'seo'` case was checked against the labels the suite actually
+prints, before the corpus was run: **64 seo cases, 68 expect strings, 0 orphans.** This is standing
+practice here because a renamed assertion label silently converts a case into a `MISSED`, which has
+happened in this repo once. One label was renamed during this unit — `loads the Analytics client
+exactly once` became `loads exactly one external script` — and the audit is what confirms no case
+was left quoting the old one.
+
+The audit script is not committed. It reads the corpus as text rather than requiring it, because
+requiring `test/mutation-check.js` executes the entire run.
+
+## 4. Dated observation of the tested Analytics client
+
+**Observed 2026-11-29 HST.** The client served at `/_vercel/insights/script.js` was **4,518 bytes**,
+`application/javascript; charset=utf-8`, SHA-256 `ff99d37b7bef6369…`, **byte-identical on both
+production hostnames**.
+
+This section describes **that build of the vendor client on that date**. It is not a statement of
+timeless vendor behaviour, and the deployed client may change without notice — which is precisely
+why VA11 and VA13 require the browser to measure the final preview and the merged production
+deployment rather than inherit anything recorded here.
+
+What that client does:
+
+- the page-view request is `POST /_vercel/insights/view` with a JSON body, issued through `fetch`
+  with `keepalive`, so it appears under **Fetch/XHR** in a browser's Network panel. The event *type*
+  is `pageview` while the *endpoint* is `view`;
+- it builds its endpoints as `/_vercel/insights/<name>` and binds `view`, `event`, `session`,
+  `identify` and `group`;
+- `GET /_vercel/insights/session` exists but is **not** issued automatically. Its only call site is
+  the `enableCookie` branch of `window.va`, reachable only by an explicit `va("enableCookie")` call
+  or a `window.vaq` entry replayed into it. This unit makes no such call, so the request should be
+  absent, and its appearance would mean something outside this contract ran;
+- a dynamic import of a same-origin flags module occurs only when the document contains
+  `[data-flag-values]`. `index.html` contains none, so it never fires;
+- it reads its own `__va_attribution` local-storage namespace. This record does not claim the vendor
+  script never touches local storage; VA06 constrains what **OlaPono** supplies, which is nothing.
+
+### 4.1 The navigation coupling (dated, and the reason it matters)
+
+Decision 3.3 says this unit adds no tracking for the five in-page views or for hash transitions.
+That is true of OlaPono's source, and on the client observed on 2026-11-29 it is also true of the
+client's own behaviour — which is the part that could have falsified it without any change to the
+snippet.
+
+On that build: the client patches **`history.pushState` only** and listens for `popstate`. Both
+route through a guard that emits a page view only when the pathname differs, and it returns early
+for a hash-only change. `index.html` navigates with **`history.replaceState`** and
+**`location.hash`**, and never calls `pushState`. `replaceState` is not patched, hash-only changes
+are excluded, and the pathname never changes — so the integration should send **exactly one
+page-view request per document load**.
+
+**The latent coupling, recorded because it is not obvious:** if a later unit moved those five
+in-page views to `pushState` with distinct pathnames, this client would begin emitting a page view
+per transition **with no change to the snippet, the CSP, this contract or these tests**. A
+navigation change in this application is therefore also an Analytics-behaviour change, and should be
+treated as one.
+
+## 5. Immutable preview evidence (VA11, VA12) — NOT CAPTURED
+
+Owner-executed under §5.1, in the owner's already-authenticated Vercel browser session. **No
+protection-bypass value is created, requested or used for this unit.** Claude's environment cannot
+supply browser evidence, which is why these criteria are not and cannot be marked met here.
+
+When the final head's immutable preview is ready, the owner is asked to record, for one clean
+document load:
+
+1. the deployment id, the immutable hostname, and the final-head commit;
+2. that the document and `/_vercel/insights/script.js` both load, and that the script is served from
+   the same preview origin as the document;
+3. the page-view request's **method, path and status** — the criterion is `POST
+   /_vercel/insights/view` returning `200`–`299`;
+4. whether the Console reported any CSP violation;
+5. whether `GET /_vercel/insights/session` appeared, and if so its status and initiator — it is not
+   required, and its status is never the VA11 verdict;
+6. whether any query parameter or request-body field carried an Anthropic key, a local-storage
+   value, an alert or feed body, an island selection, a custom event, or any other application
+   datum.
+
+A capture cropped before the method, status or body fields does not satisfy VA12. If the preview
+returns a non-`2xx` for a documented platform reason, that is recorded as a preview artifact and
+VA13 carries the transmission proof on production; an unexplained rejection or a missing request
+stops the unit.
+
+## 6. Post-merge production evidence (VA13, VA14, VA15) — NOT CAPTURED
+
+Owner-executed on **both** `https://olapono.nechicoa.app/` and `https://pacific-watch.vercel.app/`
+after an owner-approved merge and a successful exact-`main` deployment. Each host must load its own
+same-origin client and return `200`–`299` for `POST /_vercel/insights/view` without a CSP violation.
+
+The served `index.html` blob, byte count and SHA-256 must be recorded against **merged `main`**, and
+the prior `d528c6c3…` identity recorded as historical. The SEO boundary checks affected by a new
+deployment — the API-only `noindex` directions on both hosts — are re-run at the same time.
+
+## 7. Dashboard observation (VA16) — NOT DONE
+
+Owner-visible and owner-executed. A bounded recheck of the **Production** environment between **5
+and 15 minutes** after the two-host verification window, recording the recheck time, both tested
+hostnames, the selected environment and the displayed visitor and page-view counts. If the counts
+are still zero, that exact observation stays open under §8 rather than being treated as a pass or
+silently dropped. Failing to perform the bounded recheck does not satisfy VA16.
+
+## 8. What remains unproven
+
+- **VA11, VA12, VA13, VA16** — no browser or dashboard evidence exists yet. Nothing in this file
+  should be read as partial satisfaction of them.
+- **VA10 and VA14** — the hosted attempt-1 verdict on the final immutable head, and the exact-`main`
+  deployment, are taken when those heads exist.
+- **Browser coverage beyond those explicit checks stays `NOT TESTED`** (VA20). No iOS Safari,
+  Chrome, Edge, Firefox or mobile Chromium result is claimed or inferred.
+- **Whether any real visitor is measured.** An accepted request from one clean browser proves that
+  browser transmitted and Vercel returned success. It says nothing about completeness, about clients
+  with content blocking — which the contract explicitly declines to claim — or about attribution
+  accuracy.
+- **Vercel's privacy statements remain Vercel's** (VA17). Nothing here is an independent privacy
+  audit or a legal conclusion.
+- **Draft PRs #74 and #75** are quarantined under VA18. Neither has been merged, rebased into,
+  copied from or cited, and neither diff has been read.
