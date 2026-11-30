@@ -263,27 +263,77 @@ document load:
    the same preview origin as the document;
 3. the page-view request's **method, path and status** — the criterion is `POST
    /_vercel/insights/view` returning `200`–`299`;
-4. whether the Console reported any CSP violation;
-5. whether `GET /_vercel/insights/session` appeared, and if so its status and initiator — it is not
+4. the **served CSP value** read from the authenticated preview document's response headers in
+   DevTools — or, if that specific method cannot supply a trustworthy value, the method attempted
+   and the specific reason it failed. Deployment Protection is not a standing exemption, and
+   equality with the baseline is never inferred;
+5. whether the Console reported any CSP violation and, **for each one, its blocked URI, the violated
+   directive, the Network initiator or initiator chain, and the resulting attribution**. A violation
+   is Analytics-attributable when its blocked URI is an Analytics path or its initiator traces to
+   the bootstrap, the client, its request, or another resource the client causes to load; it is a
+   platform artifact only when the initiator traces to injected preview tooling. Absent or
+   ambiguous evidence stops acceptance rather than defaulting to the convenient class;
+6. whether `GET /_vercel/insights/session` appeared, and if so its status and initiator — it is not
    required, and its status is never the VA11 verdict;
-6. whether any query parameter or request-body field carried an Anthropic key, a local-storage
+7. whether any query parameter or request-body field carried an Anthropic key, a local-storage
    value, an alert or feed body, an island selection, a custom event, or any other application
    datum.
 
-A capture cropped before the method, status or body fields does not satisfy VA12. If the preview
-returns a non-`2xx` for a documented platform reason, that is recorded as a preview artifact and
-VA13 carries the transmission proof on production; an unexplained rejection or a missing request
-stops the unit.
+Items 4 and 5 come from #78, which clarified VA04 and VA11 after the first preview pass exposed a
+literal mismatch in VA11. A capture cropped before the method, status or body fields does not
+satisfy VA12. If the preview returns a non-`2xx` for a documented platform reason, that is recorded
+as a preview artifact and VA13 carries the transmission proof on production; an unexplained
+rejection or a missing request stops the unit.
 
-## 6. Post-merge production evidence (VA13, VA14, VA15) — NOT CAPTURED
+### 5.1 The superseded capture on `1cfa3cb` — historical, not acceptance evidence
+
+A pass was taken at **2026-11-29 15:30–15:32 HST** on the immutable preview for head `1cfa3cb`,
+deployment `8154438955`, in the owner's authenticated session. It showed the client load from the
+same preview origin, `POST /_vercel/insights/view` return **`200`** initiated by `script.js` in
+142 ms, a payload of only the preview origin, client version and an empty referrer, and **no**
+session request. The Console carried one CSP violation, for Vercel's preview-toolbar injection
+attempting `https://vercel.live/_next-live/feedback/feedback.js` — an origin the configured policy
+does not allow and which the Analytics integration neither loads nor requires.
+
+**It is recorded here as history and is not VA11 or VA12 evidence**, for two independent reasons.
+
+`1cfa3cb` is no longer the final head: #78 merged first, this branch was rebased onto `401a1ea`, and
+§5.1 requires the pass on *that exact* immutable preview. The rebase changed this board only —
+`index.html` is blob-identical at `f279e2e8`, as are both test files and this record — but
+byte-identical inputs are not substituted for observing how a new deployment behaves. That argument
+was tried and correctly refuted during the SEO unit, and it would be worse to reuse it here, where
+the party making it benefits from not repeating a capture.
+
+And it predates the clarified contract: it carries **no served-CSP value**, which item 4 now
+requires, and it reports the violation's blocked origin without the violated directive or the
+initiator chain that item 5 now requires. So it would be incomplete even for the head it describes.
+
+One inference from it is worth keeping, because it is the only direct evidence on the point: the
+toolbar's `vercel.live` load was **blocked**, which means the preview served the configured policy
+rather than a platform-relaxed one — had the platform allowed its own toolbar, there would have been
+no violation at all. That bears on `script-src` only, and is not a substitute for item 4's measured
+value.
+
+## 6. Post-merge production evidence (VA04, VA13, VA14, VA15) — NOT CAPTURED
 
 Owner-executed on **both** `https://olapono.nechicoa.app/` and `https://pacific-watch.vercel.app/`
 after an owner-approved merge and a successful exact-`main` deployment. Each host must load its own
-same-origin client and return `200`–`299` for `POST /_vercel/insights/view` without a CSP violation.
+same-origin client and return `200`–`299` for `POST /_vercel/insights/view` **without a CSP
+violation attributable to the Analytics integration**, classified from the blocked URI, violated
+directive and initiator evidence. Any other production CSP violation is recorded for separate review
+rather than silently accepted — and in production there is no preview toolbar, so a violation there
+would not have the explanation the preview's did.
+
+**This pass carries the authoritative exact-CSP proof.** #78 made the two-host production header
+capture the authority for VA04's live value, with the preview attempt recorded but never used to
+infer equality. So the complete `Content-Security-Policy` and the four other security headers are
+read from both hosts and compared byte for byte with the baseline the suite pins at
+`test/seo-config.test.js`.
 
 The served `index.html` blob, byte count and SHA-256 must be recorded against **merged `main`**, and
-the prior `d528c6c3…` identity recorded as historical. The SEO boundary checks affected by a new
-deployment — the API-only `noindex` directions on both hosts — are re-run at the same time.
+the prior `d528c6c3…` identity recorded as historical. This is the only step that can satisfy VA15,
+since §1.1's figures are committed bytes rather than served bytes. The SEO boundary checks affected
+by a new deployment — the API-only `noindex` directions on both hosts — are re-run at the same time.
 
 ## 7. Dashboard observation (VA16) — NOT DONE
 
