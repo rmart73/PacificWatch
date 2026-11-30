@@ -114,7 +114,7 @@ out of the suite's production-file denominator — the hostname loop there is ab
 and a lockfile naming a package registry is not a leak. It is read through a separate `AUX_ROLES`
 map and is a mutation subject, because an assertion no case can reach is unproven.
 
-### 2.7 Two selector errors, and what the second one was really about
+### 2.7 Three selector errors, each found by a different mechanism
 
 **The first was a vacuous pass.** The initial assertions selected the Analytics client by matching
 `insights` against each script's `src`. That is self-defeating: the mutant that matters most —
@@ -138,6 +138,33 @@ test, so the vacuity fix is preserved; an unrelated script elsewhere in the docu
 Analytics-contract violation, so the overreach is gone. Cardinality is counted on the contracted
 path alone, and the ordering assertion is stated over the contracted-path element so that a
 reversed pair fails *that* assertion directly instead of being diagnosed as a missing client.
+
+**The third was an unbounded assertion message, and only CI found it.** The positional selector
+fixed the scope error but introduced a new hazard: when a mutant removes the client, the element
+immediately following the initializer is the application's own inline script, and the body
+assertion then printed that script as its `got` value — **one line of 132,919 characters**, since
+`index.html` carries about 130 KB of inline application code.
+
+That is not merely an unreadable diagnostic. On the hosted run the child process emitting it had its
+output truncated, so the harness saw three of the five assertions that actually failed, did not see
+`index.html loads the Analytics client exactly once` among them, and reported **`MISSED` against a
+case the suite catches**. Locally the same mutant produced all five failures and was `CAUGHT`. The
+first hosted run of the rebased head therefore failed on a case that was not actually unproven, and
+the earlier hosted runs passed only because they happened not to be truncated at that point.
+
+Two changes close it. The body is now compared **by length** rather than by content, so the printed
+value is a number — the longest line the suite can emit on any mutant is now 122 characters against
+132,919 before. And the candidate client is only treated as a client when it is actually external,
+so a mis-selection is reported once, on its own terms, instead of cascading through every shape
+assertion against unrelated code. The cardinality check also moved **first**, so the clearest single
+failure is the earliest line printed and survives truncation.
+
+The general lesson is worth more than the fix: **an assertion that can print an unbounded value is a
+latent failure in the harness, not just an ugly message.** A test suite whose output volume depends
+on the mutant is one whose verdict depends on the environment, and that is exactly the property C13
+exists to prevent. The three errors were found three different ways — the first by reasoning about a
+case before running it, the second by Codex's read-only review, the third only by a hosted run
+behaving differently from a local one.
 
 ## 3. Measured local verification
 

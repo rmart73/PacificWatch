@@ -451,21 +451,38 @@ check('index.html declares the Analytics queue initializer exactly once', bootst
 const bootstrap = bootstraps.length === 1 ? bootstraps[0] : null;
 check('the Analytics queue initializer matches the contract snippet exactly', bootstrap ? bootstrap.text.trim() : null, EXPECTED_ANALYTICS_BOOTSTRAP);
 
+/* Cardinality on the contracted path comes FIRST, because it is the clearest single failure when
+   the client is removed or duplicated and it does not depend on selection succeeding. Counted on
+   the contracted path rather than on external scripts in general, so a duplicated pair fails while
+   an unrelated script does not. */
+const contractPathScripts = htmlScripts.filter(s => (s.attrs.src || '') === EXPECTED_ANALYTICS_SRC);
+check('index.html loads the Analytics client exactly once', contractPathScripts.length, 1);
+
+/* The candidate is the element immediately following the initializer, but it is only treated as a
+   client when it is actually EXTERNAL.
+
+   That guard is not cosmetic. Without it, a mutant that removes the client selects whatever comes
+   next -- here the application's own 130 KB inline script -- and the body assertion then prints
+   that entire script as its "got" value: one line of about 133,000 characters. Under CI that is
+   worse than unreadable. It is a diagnostic that cannot be read, and a child process emitting it
+   had its output truncated, so the harness saw three of the five failures and reported a MISSED
+   against a case the suite actually catches. The lesson is general: an assertion that can print an
+   unbounded value is a latent failure in the harness, not just an ugly message.
+
+   So the body is compared BY LENGTH, and the selection failure is reported once on its own terms
+   rather than cascading through every shape assertion. */
 const bootstrapAt = bootstrap ? htmlScripts.indexOf(bootstrap) : -1;
-const client = (bootstrapAt >= 0 ? htmlScripts[bootstrapAt + 1] : null) || { attrs: {}, text: '', index: -1 };
-check('a script element immediately follows the Analytics queue initializer', bootstrapAt >= 0 && Boolean(htmlScripts[bootstrapAt + 1]), true);
+const nextScript = bootstrapAt >= 0 ? htmlScripts[bootstrapAt + 1] : undefined;
+const nextIsExternal = Boolean(nextScript && (nextScript.attrs.src || '') !== '');
+check('an external script element immediately follows the Analytics queue initializer', nextIsExternal, true);
+const client = nextIsExternal ? nextScript : { attrs: {}, text: '', index: -1 };
 check('the Analytics client source is exactly the contract path', client.attrs.src || null, EXPECTED_ANALYTICS_SRC);
 /* Separate from the exact-path check on purpose. Exact equality follows the constant, so if the
    constant were ever edited to a vendor CDN it would still pass; this states the same-origin
    invariant independently, and catches a protocol-relative `//host/...` as well as `https://`. */
 check('the Analytics client names no remote origin', /^(?:[a-z]+:)?\/\//i.test(client.attrs.src || ''), false);
 check('the Analytics client is deferred', Object.prototype.hasOwnProperty.call(client.attrs, 'defer'), true);
-check('the Analytics client element carries no inline body', (client.text || '').trim(), '');
-
-/* Counted on the contracted path, not on external scripts in general, so a duplicated pair fails
-   while an unrelated script does not. */
-const contractPathScripts = htmlScripts.filter(s => (s.attrs.src || '') === EXPECTED_ANALYTICS_SRC);
-check('index.html loads the Analytics client exactly once', contractPathScripts.length, 1);
+check('the Analytics client element carries no inline body', client.text.trim().length, 0);
 /* Stated over the contracted-path element rather than the positional one, so a reversed pair fails
    this assertion directly instead of being diagnosed as a missing client. */
 const pathClient = contractPathScripts.length === 1 ? contractPathScripts[0] : null;
