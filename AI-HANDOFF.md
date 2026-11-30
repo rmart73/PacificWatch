@@ -548,6 +548,39 @@ three failed attempts; it is not open and must not be re-raised. Q011 is done: #
 
 ## Handoff Log
 
+### 2026-11-29 — The CSP evidence form is made obtainable, by the agent who benefits from it
+
+#78 required, for every CSP violation, the blocked URI, the violated directive and the Network
+initiator or initiator chain, and made absent or ambiguous evidence stop acceptance. #77's
+authenticated preview pass at 17:14 HST then produced a violation with **no initiator chain** — the
+preview toolbar's `vercel.live` script was blocked by `script-src` before any request was issued, so
+no request row ever existed. That is not a reporting shortfall. A pre-request block produces no
+initiator by construction, and since a blocked script element is the most common violation shape,
+#78's clause as written could not be satisfied for most of what it governs.
+
+The owner authorized a second narrow clarification. A Network initiator is now required only where a
+request row exists; for a pre-request block the Console's blocked URI, effective directive and
+document or source location are the complete evidence, with an explicit statement that no request
+row exists. The effective directive is recorded precisely rather than paraphrased, because a blocked
+script element reports `script-src` when `script-src-elem` is absent, so the directive named is the
+one that matched rather than the one a reader expects.
+
+Two points tighten acceptance. The absence of a request is **not** attribution on its own — it is
+equally consistent with a blocked Analytics resource — so attribution must be corroborated by the
+blocked origin or path together with the separately observed success of the contracted Analytics
+requests. And a preview CSP that differs from the pinned baseline now **stops acceptance** until an
+authorized change resolves it, rather than being set aside as a presumed platform artifact; the
+platform is not known to rewrite that header, and treating a difference as benign would discard the
+only measurement that could reveal a real policy change.
+
+**This unit was written by Claude, whose own #77 benefits from the first point.** That conflict is
+recorded rather than left to be noticed: Codex's read-only review is the control, and two of the
+three points cut against the author's interest. All twenty criteria keep their meaning and count.
+
+The sequencing cost is accepted deliberately. #77 rebases onto this once it merges, which moves its
+head again and requires a third §5.1 pass on the new immutable preview. The 17:14 HST capture
+remains historical evidence for `372e34f`.
+
 ### 2026-11-29 — Analytics preview CSP evidence boundary clarified before #77 merge
 
 The owner authorized this narrow documentation unit after the final #77 preview pass exposed a
