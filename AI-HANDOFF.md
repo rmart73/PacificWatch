@@ -91,24 +91,29 @@ against the merged Git blob and checked both canonical news endpoints directly.
 | SEO technical-indexing acceptance contract | **#69 merged as `cbe71bb`.** Exact-`main` run `46192081412` passed attempt 1 at 580 pure across four suite summaries, 669 DOM and 240 of 240 mutations with 240 verdict lines in a 495-second mutation job. Claude's two read-only review rounds raised five findings, all resolved before merge, and Claude verified the documentation-only deploy directly on both hostnames | Closed. #71 then amended it, so the contract is authoritative at SEO01–SEO27 and governs the implementation unit below |
 | SEO technical-indexing implementation (SEO01–SEO27) | **#70 merged as `97e4e79`** on 2026-11-29 08:34 HST. Exact-`main` run `46296031420` passed attempt 1 at 725 pure across five suite summaries, 671 DOM and 289 of 289 mutations with 289 verdict lines. One absolute canonical, exact title and description, genuine unknown-path `404`, host-agnostic `robots.txt`, one-URL `sitemap.xml`, API-only `X-Robots-Tag: noindex` including both trailing-slash aliases, a dependency-free config suite and discriminating mutation cases. Three read-only Codex rounds raised one contract blocker and **seven** test-authority or record findings — three in the preliminary round, one test-authority finding plus two record defects in the final review, and one more in the confirmation pass — every one confirmed against the suite before being fixed; none found an implementation-behaviour defect | Closed. **SEO22 and SEO23 are met in production**: the boundary passed in both directions on both hosts, and all four HTML responses are byte-identical to the merged blob. Two probes are intercepted by Vercel mitigation before routing, which decision 3.2 now governs. SEO24 stays `NOT DONE` and owner-only; the browser matrix stays `NOT TESTED` |
 | SEO post-merge reconciliation | **#73 merged as `29a8fa4`** on 2026-11-29 at **12:23:37 HST**. Exact-`main` run `46317535799` passed attempt 1 at 725 pure across five suites, 671 DOM and 289 of 289 mutations in a 519-second mutation job. Production deployment `8152390431` succeeded; the documentation-only merge left the served HTML unchanged and the API-only `noindex` boundary passed again on both hosts | Closed. Decision 3.2, SEO23's split attribution and the final evidence record are durable; the owner-only WAF procedure remains unexecuted and SEO24 remains `NOT DONE` |
-| Vercel Web Analytics acceptance contract | **Open as #76 on `codex/vercel-analytics-contract`**, documentation-only, after the owner's 2026-11-29 HST authorization. Scope: this board and `VERCEL-WEB-ANALYTICS-CONTRACT.md`; no application, configuration, test, dependency or dashboard change | Claude's first read-only review raised ten findings, all resolved. Re-review found no contract blocker and identified a conditional session path plus formatting cleanup; Codex corrected the session path's trigger rather than recording it as automatic. Draft Vercel Agent PRs #74 and #75 must not be merged or used as a base |
+| Vercel Web Analytics acceptance contract | **#76 merged as `1f2d63a`** on 2026-11-29 at 13:53 HST, documentation-only. Exact-`main` run `46325709298` passed attempt 1 at 725 pure across five suites, 671 DOM and 289 of 289 mutations; production deployment `8153464723` succeeded | Closed and authoritative at VA01–VA20. The implementation is active on `claude/vercel-web-analytics`; draft Vercel Agent PRs #74 and #75 must not be merged or used as a base |
+| Vercel Web Analytics preview-CSP clarification | **Claimed by Codex on `codex/vercel-analytics-preview-csp-clarification`** after the owner's 2026-11-29 HST authorization. Scope: this board and `VERCEL-WEB-ANALYTICS-CONTRACT.md` only | Clarify that VA11 classifies violations from blocked URI, violated directive and initiator evidence; require an authenticated DevTools preview-header attempt with any specific failure recorded; and retain VA04's two-host production capture as the authoritative exact-value proof. No application, configuration, test or dashboard change |
 | SEO contract amendment: API-namespace probes and alias behavior | **#71 merged as `a7a1a7a`.** Exact-`main` run `46212792760` passed attempt 1 at 580 pure, 669 DOM and 240 of 240 mutations. The amendment replaced the mistaken `/api/news/` unknown probe with `/api/news/nope`, added decision 3.1 and SEO27 for the preserved-not-ratified aliases, required alias `noindex`, and widened the evidence surface to fourteen paths and twenty-eight post-merge responses | Closed. Codex reviewed it read-only and clean. The contract is authoritative at SEO01–SEO27 |
 | SEO contract amendment 2: preview `noindex` evidence boundary | **#72 merged as `0c9cf7d`.** Codex found that SEO09's and SEO21's `noindex` evidence requirements cannot be met on a standard Vercel preview, because the platform adds the directive to every Preview Deployment. New decision 6.1 records that, SEO21 now records the artifact instead of being read as proof, and SEO22 owns the operational boundary in both directions on both hosts, with an immediate revert PR as the failure response | Closed. Decision 6 and SEO09's required production behavior were left unchanged; one review round restored a wrongly deleted SEO14 paragraph and scoped a conflicting sentence to the production matrix |
 
 ### Active claims
 
-**Codex — Vercel Web Analytics acceptance contract.** Branch:
-`codex/vercel-analytics-contract`. Scope: `AI-HANDOFF.md` and a new
-`VERCEL-WEB-ANALYTICS-CONTRACT.md` only. The unit records the dated dashboard and HTTP observations,
-defines dependency-free implementation and test requirements, and separates script availability,
-browser transmission and dashboard aggregation evidence. It does not implement Analytics or change
-Vercel settings.
+**Claude — Vercel Web Analytics implementation.** Branch: `claude/vercel-web-analytics`. Scope:
+`AI-HANDOFF.md`, `index.html`, `test/seo-config.test.js`, `test/mutation-check.js` and
+`VERCEL-WEB-ANALYTICS-EVIDENCE.md`. The claim stays active through merge because the unit changes
+production behaviour.
+
+**Codex — Vercel Web Analytics preview-CSP clarification.** Branch:
+`codex/vercel-analytics-preview-csp-clarification`. Scope: `AI-HANDOFF.md` and
+`VERCEL-WEB-ANALYTICS-CONTRACT.md` only. No implementation, test, configuration or dashboard edit.
 
 ## Active Branches
 
-`codex/vercel-analytics-contract` is active for the documentation-only Analytics contract. Draft
-Vercel Agent branches behind **#74 and #75** overlap the later implementation but carry no project
-claim; both conflict with the dependency-free rule and neither is an authorized implementation base.
+`claude/vercel-web-analytics` is active for the Analytics implementation.
+`codex/vercel-analytics-preview-csp-clarification` is active for the narrow documentation-only
+contract clarification. `codex/vercel-analytics-contract` merged as #76 and is retained. Draft
+Vercel Agent branches behind **#74 and #75** overlap the implementation but carry no project claim;
+both conflict with the dependency-free rule and neither is an authorized implementation base.
 
 `claude/seo-technical-indexing` merged as #70, `claude/seo-preview-evidence-boundary` as #72,
 `claude/seo-contract-amendment` as #71,
@@ -138,7 +143,9 @@ Merged branches are omitted from this active list; this does not imply remote br
 | SEO technical-indexing acceptance contract | **#69 merged as `cbe71bb` after two Claude read-only review rounds.** The first review raised five findings — an unmeasured suite total, a cache criterion that read as ratification, an unobserved API-namespace clause, a self-contradicting repository scan and a missing SSL-product record — and all five were resolved before the re-review came back clean. As merged the contract defined SEO01–SEO26, extended to SEO01–SEO27 by #71, across canonical identity, crawler resources, genuine 404s, API-only `noindex`, metadata, dependency-free structural tests, measured pure-suite output, mutation proof and live platform evidence | Closed and authoritative. The implementation unit below is bound to SEO01–SEO27 |
 | SEO technical-indexing implementation | **#70 merged as `97e4e79` after three read-only Codex rounds.** The preliminary round raised one contract blocker, which produced #71, and three test-authority findings; the final review raised one test-authority finding and two record defects; the confirmation pass raised a blocking extension — the repaired conflict check still permitted `noindex, indexifembedded`, which a regex for the standalone token `index` cannot match inside. Every finding was confirmed against the suite before being fixed, and no round found an implementation-behaviour defect | Closed and verified in production. SEO22 passed in both directions on both hosts across twenty-four directional checks; SEO23 saved 1,216,618 bytes per host under split attribution. The production `403` finding is reconciled by the unit below |
 | SEO post-merge reconciliation | **#73 merged as `29a8fa4`** after one Codex review round. It records the production mitigation boundary, makes the response-size term measurable, corrects the review-finding count and retires the SEO implementation claim | Closed. Exact-`main` run `46317535799` and deployment `8152390431` passed; the owner-only WAF procedure remains unexecuted |
-| Vercel Web Analytics acceptance contract | **Open as #76** after owner authorization on 2026-11-29 HST. The Vercel dashboard showed Analytics enabled but zero visitors and page views; both production hosts served `/_vercel/insights/script.js`, while the repository contained no Analytics snippet. These are separate observations, not proof that collection occurred. Claude's first review raised ten findings, all resolved; re-review found no blocker | Await final review of the bounded session/flags clarification. No implementation claim or edit until the contract merges and the owner separately authorizes implementation. Draft PRs #74/#75 are quarantined, not evidence or an implementation base |
+| Vercel Web Analytics acceptance contract | **#76 merged as `1f2d63a`** after three read-only Claude rounds; exact-`main` and deployment verification passed | Closed and authoritative at VA01–VA20. Draft PRs #74/#75 remain quarantined, not evidence or an implementation base |
+| Vercel Web Analytics implementation | **#77 at final head `1cfa3cb`**, green on attempt 1 at 747 pure / 671 DOM / 304 of 304 mutations. The owner-authenticated preview pass proved the Analytics client executed and its view POST returned 200, while Vercel's injected preview toolbar separately triggered a CSP violation for blocked `vercel.live` content | Await the narrow contract clarification below before the owner's merge decision. The implementation claim remains Claude's and active through merge |
+| Vercel Web Analytics preview-CSP clarification | **Claimed by Codex** after owner authorization on 2026-11-29 HST; documentation-only. Claude's first read-only review found three non-blocking precision gaps, all accepted | Re-review the corrected head, then owner merge decision. If merged, #77 rebases, reruns CI and repeats §5.1 against its new exact immutable preview before its own merge decision |
 | SEO contract amendment | **#71 merged as `a7a1a7a` after a clean Codex read-only review.** It corrected a contradiction the implementation could not resolve by interpretation: the merged contract required `/api/news/` to return `404`, and the pre-implementation capture proved it is a live alias of the news function. The error originated in a Claude review note that asserted the path matched neither the query-strip transform nor the function, when only the first half was true | Closed. Decision 3.1 and SEO27 carry the durable substance; the implementation unit rebased onto it |
 | SEO contract amendment 2 | **#72 merged as `0c9cf7d` after one Codex review round.** The review caught a real regression: the amendment's bullet-block splice had deleted SEO14's support paragraph, which was restored verbatim, and a decision 6 sentence still credited the "live path matrix" with proving a boundary that decision 6.1 says the preview cannot. Both wording divergences Claude flagged — "not provable without an unauthorized change" rather than "impossible", and no claim of independence from Deployment Protection — were accepted | Closed. The preview evidence boundary is now authoritative, and #70 rebased onto it |
 | Visible markup and accessibility findings | **Open, unclaimed, and deliberately outside the SEO unit.** `index.html` contains no `h1`–`h4` and no `role="heading"`/`aria-level` equivalent, and the six webcam images carry source-identifying rather than content-descriptive alt text. SEO25 and the contract's non-goals exclude this work; until now it was tracked only inside the retired Codex contract claim, which is why it is recorded here | Needs its own claim, owner authorization and a browser/accessibility review. Do not fold it into a technical-indexing or metadata unit |
@@ -520,6 +527,38 @@ three failed attempts; it is not open and must not be re-raised. Q011 is done: #
   not the merge itself.
 
 ## Handoff Log
+
+### 2026-11-29 — Analytics preview CSP evidence boundary clarified before #77 merge
+
+The owner authorized this narrow documentation unit after the final #77 preview pass exposed a
+literal mismatch in VA11. On the immutable preview for #77 head `1cfa3cb`, the owner-controlled
+browser observation at **2026-11-29 15:30–15:32 HST** showed the same-origin Analytics client load
+and `POST /_vercel/insights/view` return `200`. The request carried only the standard page-view
+fields observed in that capture and no application or secret datum; no session request appeared.
+
+The Console also showed a CSP violation for Vercel's preview-only toolbar injection from
+`vercel.live`. The configured policy does not allow that origin, and the Analytics integration neither
+loads nor requires it. The contract now judges violations attributable to the Analytics
+integration, records unrelated preview-platform violations and their blocked origins separately,
+and does not treat either class as proof of the other. VA04's post-merge capture on both production
+hosts supplies the authoritative exact live-value proof, while the preview still requires an
+authenticated DevTools header attempt and a specific recorded reason for any failure. This
+clarification changes no application, configuration, test, dependency or dashboard state, and #77
+must not merge before it does.
+
+Claude's first read-only review confirmed the ruling and raised three precision gaps. The corrected
+contract no longer treats Deployment Protection as a generic reason to omit the preview CSP value:
+the owner must inspect the authenticated preview document's response headers in DevTools, or record
+that attempted method and the specific reason it did not yield a trustworthy value. Attribution is
+now decided from the blocked URI, violated directive and initiator evidence; absent or ambiguous
+evidence stops acceptance. The contract also cross-references SEO decision 6.1 because the injected
+preview toolbar is one platform mechanism with both byte-identity and CSP-evidence consequences.
+
+The review also measured a real sequencing consequence with an object-level trial merge: #78 and
+#77 conflict in `AI-HANDOFF.md`. After an owner-approved #78 merge, Claude must rebase #77, audit the
+conflict resolution, rerun the required checks and repeat the owner-controlled §5.1 pass against the
+rebased head's own immutable preview. The 15:30–15:32 HST capture remains historical evidence for
+`1cfa3cb`; byte-identical served inputs would not prove a new deployment's behavior.
 
 ### 2026-11-29 — #70 merged and verified in production; the mitigation boundary claimed
 

@@ -1,6 +1,7 @@
 # OlaPono — Vercel Web Analytics Acceptance Contract
 
-**Status:** Owner-authorized; under Claude Code read-only review
+**Status:** Authoritative at VA01–VA20; narrow preview-CSP evidence clarification owner-authorized
+and under Claude Code read-only review
 
 **Contract owner:** ChatGPT Codex
 
@@ -96,6 +97,21 @@ If the immutable preview or production browser evidence shows that the official 
 integration requires an external origin or a CSP relaxation, stop and return for a contract
 decision. Do not widen the policy merely to make a request pass.
 
+The CSP verdict is attribution-scoped and evidence-based. For every violation, record the blocked
+URI and violated directive from the Console plus the Network initiator or initiator chain. A
+violation is Analytics-attributable when its blocked URI is an Analytics integration path or its
+initiator chain traces to the contracted bootstrap, client, request or another resource that client
+causes to load. A violation is an unrelated platform artifact only when its initiator traces to
+injected preview tooling and not to the Analytics integration. If the evidence is absent or
+ambiguous, the applicable criterion is not satisfied and the unit stops for review rather than
+assigning the violation to the more convenient class. An unrelated platform artifact neither fails
+nor proves the Analytics integration, and does not authorize an allowlist entry for injected preview
+tooling.
+
+This is the CSP consequence of the same injected-toolbar behavior recorded in SEO decision 6.1 as
+a preview-only response-header and byte-identity artifact. The SEO contract governs its indexing
+consequence; this contract governs attribution of the resulting browser CSP evidence.
+
 ### 3.3 Only the application document is instrumented
 
 The snippet appears in `index.html` only. It is absent from `404.html`, API functions, crawler
@@ -177,7 +193,14 @@ Record the dated deployment id, immutable hostname and final-head commit, then v
 - the script response is JavaScript and comes from the same preview origin;
 - Network shows `POST /_vercel/insights/view` returning a `200`–`299` response for a clean document
   load;
-- no CSP violation is emitted and the served CSP remains the exact baseline value;
+- no CSP violation attributable to the Analytics integration is emitted. Record any unrelated
+  preview-platform violation and its blocked origin separately; it neither satisfies nor defeats
+  this proof;
+- the authenticated preview document's response headers are inspected in DevTools and the served
+  CSP is recorded for comparison with the exact baseline. If that specific method cannot supply a
+  trustworthy value, record the method attempted and the specific reason it failed rather than
+  invoking preview protection as a standing exemption or inferring equality. VA04's post-merge
+  capture on both production hosts remains the authoritative exact live-value proof either way;
 - the request URL and body contain no Anthropic key, local-storage value, alert/feed body, island,
   custom event or other application datum; and
 - the 404 page, crawler resources, API `noindex` boundary and representative routing matrix retain
@@ -188,9 +211,12 @@ without such blocking and records that condition; it does not claim all visitor 
 If preview protection itself adds platform headers, record them as platform artifacts rather than
 using them to prove production behavior.
 
-The owner reports the request method, same-origin URL path, response status, whether the Console
-showed a CSP violation, and whether any query or request-body field carried a prohibited application
-datum. A screenshot cropped before those fields is not sufficient. If the preview returns a
+The owner reports the request method, same-origin URL path, response status, the preview document's
+served CSP value or the failed method and specific reason it could not be captured, whether the
+Console showed any CSP violation, and each violation's blocked URI, violated directive, initiator
+evidence and resulting attribution. The report also states whether any query or request-body field
+carried a prohibited application datum. A screenshot cropped before those fields is not sufficient.
+If the preview returns a
 non-`2xx` response for a documented platform reason, record the method, status and platform evidence
 as a preview artifact and let VA13 carry the operational transmission proof on production. An
 unexplained rejection or missing request stops the unit for contract review.
@@ -205,9 +231,11 @@ mistake it for the required page-view `POST` or treat its status as the VA11 pag
 After an owner-approved merge and successful exact-`main` deployment, repeat the browser Network
 proof on **both** `https://olapono.nechicoa.app/` and
 `https://pacific-watch.vercel.app/`. Each host must load its own same-origin script and send an
-`POST /_vercel/insights/view` request that returns `200`–`299`, without a CSP violation. Re-run the production SEO/API boundary
-checks affected by the new deployment and record the new served `index.html` blob, byte count and
-SHA-256 digest against merged `main`.
+`POST /_vercel/insights/view` request that returns `200`–`299`, without a CSP violation attributable
+to the Analytics integration. Any other production CSP violation is recorded and reviewed
+separately rather than silently accepted. Re-run the production SEO/API boundary checks affected by
+the new deployment and record the new served `index.html` blob, byte count and SHA-256 digest
+against merged `main`.
 
 The Vercel dashboard observation is a separate, dated owner-visible check. The owner rechecks the
 Production environment between **5 and 15 minutes** after the two-host verification window. Record
@@ -223,16 +251,16 @@ not performed, VA16 is not satisfied.
 | VA01 | The owner-authorized dashboard enablement and the zero-data starting state are recorded with date and source | Board and implementation evidence |
 | VA02 | `index.html` contains exactly one vendor-fidelity bootstrap, recorded as inert under 3.3, followed by exactly one deferred `/_vercel/insights/script.js` element | Pure source test and mutation cases |
 | VA03 | The integration is same-origin and adds no runtime package, framework adapter, build step or external analytics origin | Package/lockfile/config assertions and diff review |
-| VA04 | The complete CSP and four other security headers remain exact | Pure config assertion, CSP-widening mutation and live header capture |
+| VA04 | The complete CSP and four other security headers remain exact. The authenticated preview document's CSP header is recorded from DevTools, or the attempted method and specific reason it could not supply a trustworthy value are recorded; preview protection alone is not an exemption. The authoritative exact live-value proof is supplied post-merge on both production hosts | Pure config assertion, CSP-widening mutation, dated preview header attempt and two-host live production header capture |
 | VA05 | `404.html` remains inert, self-contained, script-free and no more than 4,096 bytes as served before transport encoding | Pure test and preview/production response |
 | VA06 | No custom events, manual navigation tracking, user identifiers or application/feed/local-storage data are supplied by OlaPono to Analytics | Exact-region source test, diff review and Network request inspection |
 | VA07 | SEO01–SEO27, both API aliases and the API-only `noindex` boundary remain satisfied | Existing suites plus preview/production matrix |
 | VA08 | Every new pure assertion contributes to the standard summary; before/after totals and five suite summaries are recorded | Hosted pure-job log |
 | VA09 | Each new mutation case is discriminating; the final hosted corpus has one verdict per declared case and zero failure classes | Mutation log and tally |
 | VA10 | Pure, DOM and mutation jobs pass attempt 1 on the immutable final head | Required GitHub checks |
-| VA11 | The immutable preview loads the client and either returns `200`–`299` for `POST /_vercel/insights/view` without a CSP violation, or records a demonstrated platform rejection that VA13 must supersede | Dated owner-controlled browser Network capture |
+| VA11 | The immutable preview loads the client and either returns `200`–`299` for `POST /_vercel/insights/view` without a CSP violation attributable to Analytics, or records a demonstrated platform rejection that VA13 must supersede. Every violation is classified from its blocked URI, violated directive and initiator evidence; ambiguous attribution stops acceptance. An unrelated preview-platform violation is neither an Analytics failure nor evidence of success | Dated owner-controlled browser Network and Console capture |
 | VA12 | The preview request exposes none of the prohibited secret or application data classes; the report distinguishes the required view `POST` from any unexpected session `GET` | Dated request URL/body and initiator inspection |
-| VA13 | Both production hosts independently load the same-origin client and return `200`–`299` for `POST /_vercel/insights/view` after merge | Dated owner-controlled browser Network captures |
+| VA13 | Both production hosts independently load the same-origin client and return `200`–`299` for `POST /_vercel/insights/view` after merge without a CSP violation attributable to Analytics; any other production CSP violation is recorded for separate review | Dated owner-controlled browser Network and Console captures |
 | VA14 | The exact-`main` deployment is successful and its required jobs pass | Deployment record and GitHub checks |
 | VA15 | The new production HTML blob, size and SHA-256 are tied to merged `main`; the prior digest is historical | Git blob and two-host response comparison |
 | VA16 | The owner performs the bounded 5–15-minute Production-dashboard recheck and records its time, both tested hosts, selected environment and displayed counts; a zero result remains open | Dated owner-visible dashboard observation |
