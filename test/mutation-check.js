@@ -2173,19 +2173,19 @@ const mutations = [
   { name: 'the Analytics client script is removed',
     from: '<script defer src="/_vercel/insights/script.js"></script>\n',
     to:   '',
-    expect: ['loads exactly one external script'], suite: 'seo', target: 'html' },
+    expect: ['loads the Analytics client exactly once'], suite: 'seo', target: 'html' },
 
   { name: 'the Analytics pair is declared twice',
     from: '<script>\n  window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };\n</script>\n<script defer src="/_vercel/insights/script.js"></script>\n',
     to:   '<script>\n  window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };\n</script>\n<script defer src="/_vercel/insights/script.js"></script>\n<script>\n  window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };\n</script>\n<script defer src="/_vercel/insights/script.js"></script>\n',
-    expect: ['declares the Analytics queue initializer exactly once', 'loads exactly one external script'], suite: 'seo', target: 'html' },
+    expect: ['declares the Analytics queue initializer exactly once', 'loads the Analytics client exactly once'], suite: 'seo', target: 'html' },
 
   /* Order is load-bearing in the vendor's snippet even though the initializer is inert here: a
      client that loaded first would drain a queue that did not exist yet. */
   { name: 'the Analytics client is placed before its queue initializer',
     from: '<script>\n  window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };\n</script>\n<script defer src="/_vercel/insights/script.js"></script>\n',
     to:   '<script defer src="/_vercel/insights/script.js"></script>\n<script>\n  window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };\n</script>\n',
-    expect: ['queue initializer precedes the client script'], suite: 'seo', target: 'html' },
+    expect: ['queue initializer precedes the Analytics client'], suite: 'seo', target: 'html' },
 
   { name: 'the Analytics client loses its defer attribute',
     from: '<script defer src="/_vercel/insights/script.js">',
@@ -2195,7 +2195,7 @@ const mutations = [
   { name: 'the Analytics client points at a different same-origin path',
     from: 'src="/_vercel/insights/script.js"',
     to:   'src="/_vercel/insights/view.js"',
-    expect: ['the Analytics client at the contract path'], suite: 'seo', target: 'html' },
+    expect: ['the Analytics client source is exactly the contract path'], suite: 'seo', target: 'html' },
 
   /* The shape that made a path-pattern selector unusable: this source contains no "insights", so
      a check that found the client by pattern would find nothing and pass vacuously. */

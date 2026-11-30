@@ -18,7 +18,7 @@ are VA11–VA13 and VA16, and they are not satisfied by anything in this file ye
 | File | Change |
 |---|---|
 | `index.html` | the Analytics pair from decision 3.1, added once in `<head>` immediately before `</head>`, with a comment recording why the initializer is inert and which CSP source it depends on |
-| `test/seo-config.test.js` | 21 new assertions, a `scripts()` reader, the bounded snippet constants, and `package-lock.json` as a non-served subject |
+| `test/seo-config.test.js` | 22 new assertions, a `scripts()` reader, the bounded snippet constants, and `package-lock.json` as a non-served subject |
 | `test/mutation-check.js` | 15 new cases and `package-lock.json` as a mutation subject |
 | `AI-HANDOFF.md` | the claim, #76's merge record, and the swept current-state region |
 | `VERCEL-WEB-ANALYTICS-EVIDENCE.md` | this file |
@@ -28,17 +28,22 @@ Nothing else. No `vercel.json`, no CSP or security header, no `404.html`, no API
 dependency of any kind. `package.json` still declares no `dependencies` member and
 `devDependencies` is still `jsdom` alone.
 
-### 1.1 The served document's new identity (VA15)
+### 1.1 The committed document's new identity (VA15 is not yet met)
 
-| | blob | bytes as served | SHA-256 |
+| | blob | committed LF bytes | SHA-256 of committed content |
 |---|---|---|---|
 | before, `main` at `1f2d63a` | `ca9e4e44541b` | 203,704 | `d528c6c3f379f513…` |
 | after, this branch | `f279e2e815d3` | 204,349 | `69966225ca1501c0…` |
 
-The integration costs **645 bytes**, of which the comment is the larger part. `d528c6c3…` is now
-**historical**: it was the production identity through #76 and is no longer current once this
-merges. The post-merge two-host capture must record the new digest against merged `main`, not
-against this branch.
+These are **committed bytes, not served bytes**, and the distinction is not pedantic here. The
+immutable preview is protection-gated and can carry platform injection, so a committed blob is not
+evidence of a response body by definition. **VA15 is satisfied only by the post-merge two-host
+capture**, which supplies the actual served byte count and either establishes or rejects byte
+identity against merged `main`.
+
+The integration costs **645 committed bytes**, of which the comment is the larger part.
+`d528c6c3…` is now **historical**: it was the production identity through #76 and is no longer
+current once this merges.
 
 ## 2. Implementation decisions
 
@@ -74,11 +79,11 @@ about page-view collection, and the suite's comments say so.
 
 | Property | Proved by | Mutation-proven by |
 |---|---|---|
-| exactly one external script, and it is the contract path | `index.html loads exactly one external script`, `the only external script is the Analytics client at the contract path` | client removed; pair duplicated; wrong same-origin path |
+| exactly one Analytics client, at the contract path | `index.html loads the Analytics client exactly once`, `the Analytics client source is exactly the contract path`, `a script element immediately follows the Analytics queue initializer` | client removed; pair duplicated; wrong same-origin path |
 | the client is same-origin | `the Analytics client names no remote origin` | loaded from the vendor CDN |
 | the client is deferred | `the Analytics client is deferred` | `defer` dropped |
 | exactly one initializer, matching the snippet | `declares the Analytics queue initializer exactly once`, `matches the contract snippet exactly` | initializer removed; pair duplicated; initializer rewritten unbounded |
-| the initializer precedes the client | `the Analytics queue initializer precedes the client script` | client placed first |
+| the initializer precedes the client | `the Analytics queue initializer precedes the Analytics client` | client placed first |
 | OlaPono supplies nothing to the queue | `no script outside the initializer calls the Analytics function`, `…touches the Analytics queue` | manual call added; queue push added |
 | only the application document is instrumented | per-role `carries no Analytics snippet` | snippet placed on the 404 page |
 | no Analytics package, runtime or dev | `package.json names no Analytics package`, `package-lock.json contains no Analytics package`, `package-lock.json declares no runtime dependency` | runtime dependency added; dev dependency added; lockfile entry added |
@@ -109,19 +114,30 @@ out of the suite's production-file denominator — the hostname loop there is ab
 and a lockfile naming a package registry is not a leak. It is read through a separate `AUX_ROLES`
 map and is a mutation subject, because an assertion no case can reach is unproven.
 
-### 2.7 A selector flaw found and fixed before it shipped
+### 2.7 Two selector errors, and what the second one was really about
 
-The first version of these assertions selected the Analytics client by matching `insights` against
-each script's `src`. That is self-defeating. The mutant that matters most — repointing the client at
-`https://va.vercel-scripts.com/v1/script.js` — contains no `insights`, so the selector would have
-found no element, the "names no remote origin" assertion would have tested the empty string, and the
-case would have passed vacuously. This was caught by writing the cross-origin case and reasoning
-about what it would actually hit, not by running it.
+**The first was a vacuous pass.** The initial assertions selected the Analytics client by matching
+`insights` against each script's `src`. That is self-defeating: the mutant that matters most —
+repointing the client at `https://va.vercel-scripts.com/v1/script.js` — contains no `insights`, so
+the selector would have found no element, the "names no remote origin" assertion would have tested
+the empty string, and the case would have passed vacuously. It was caught by writing the
+cross-origin case and reasoning about what it would actually hit, rather than by running it.
 
-The invariant is now stated over **external scripts**, of which this document has exactly one. A
-cross-origin substitution stays an external script, so the assertion fires. The by-product is
-stronger than the fix: any new remote script in `index.html` now fails the suite, which is the right
-default for a dependency-free page with an exactly-asserted CSP.
+**The second was a scope error, and it was mine to see and I did not.** The fix was to assert over
+the document-wide census of external scripts — "exactly one external script" — and this record
+previously described the consequence, that any new remote script would fail the suite, as a
+by-product *stronger* than the fix. That was the tell. VA02 requires exactly one **Analytics**
+script. It does not authorize this unit to forbid a later, separately approved same-origin script
+for an unrelated purpose, and dependency-freedom is a claim about runtime packages, not about the
+number of script elements. An implementation unit announcing a new architectural constraint as a
+bonus is making a decision that belongs to a contract. Codex's read-only review of #77 caught it.
+
+**The shape that satisfies both constraints** identifies the bootstrap exactly and takes the client
+to be whichever script element immediately follows it. A CDN substitution remains the element under
+test, so the vacuity fix is preserved; an unrelated script elsewhere in the document is not an
+Analytics-contract violation, so the overreach is gone. Cardinality is counted on the contracted
+path alone, and the ordering assertion is stated over the contracted-path element so that a
+reversed pair fails *that* assertion directly instead of being diagnosed as a missing client.
 
 ## 3. Measured local verification
 
@@ -129,7 +145,7 @@ Figures are read from the runs' own output, not inferred.
 
 | Suite | Before (`main` at `1f2d63a`) | After | Delta |
 |---|---|---|---|
-| pure, across five suite summaries | 725 | **746** | +21 |
+| pure, across five suite summaries | 725 | **747** | +22 |
 | DOM behaviour | 671 | **671** | 0 |
 | mutation corpus, declared cases | 289 | **304** | +15 |
 
@@ -138,42 +154,50 @@ The DOM total is unchanged, and that was verified rather than assumed: the suite
 scripts and the new `<script src>` element adds no DOM behaviour. Had `resources` been set, this
 unit would have introduced a network fetch into a suite that must run offline.
 
-The five pure summary lines are 200, 35, 37, 308 and 166.
+The five pure summary lines are 200, 35, 37, 308 and 167.
 
 ### 3.1 Mutation corpus
 
 Measured locally: **304 of 304 mutations caught**, **304 verdict lines for 304 declared cases**,
-zero `MISSED`, zero `ANCHOR LOST`, zero `AMBIGUOUS`, exit 0. The hosted attempt-1 verdict on the
-final immutable head is what VA09 and VA10 are satisfied by; this local run is what made it worth
-pushing.
+zero `MISSED`, zero `ANCHOR LOST`, zero `AMBIGUOUS`, exit 0. This local run is what made the head
+worth pushing; the hosted attempt-1 verdict on the final head is what VA09 and VA10 are satisfied
+by, and it is reported where a run id can honestly be attached — see §8 on VA10.
 
 Every anchor was checked for uniqueness in its subject before the cases were written, because
 `runCase` reports `AMBIGUOUS` for an anchor that appears twice and `ANCHOR LOST` for one that has
 moved, and both are fail-closed rather than informational.
 
-**Six of the new cases fail exactly one assertion**, which is the strongest available evidence that
-each targeted assertion discriminates on its own rather than riding on a neighbour:
+**Four of the fifteen new cases fail exactly one assertion**, so those four assertions are each
+proved in isolation rather than riding on a neighbour:
 
 | Case | Assertion it is the sole proof of |
 |---|---|
-| the Analytics client is placed before its queue initializer | `the Analytics queue initializer precedes the client script` |
 | the Analytics client loses its defer attribute | `the Analytics client is deferred` |
-| the Analytics client points at a different same-origin path | `the only external script is the Analytics client at the contract path` |
-| the Analytics queue initializer is rewritten unbounded | `matches the contract snippet exactly` |
+| the Analytics queue initializer is rewritten unbounded | `the Analytics queue initializer matches the contract snippet exactly` |
 | application code calls the Analytics function directly | `no script outside the initializer calls the Analytics function` |
 | application code pushes onto the Analytics queue | `no script outside the initializer touches the Analytics queue` |
 
-The other nine fail two to four assertions, which is expected: removing the client, for instance,
-breaks the cardinality, the path, the `defer` and the ordering assertions at once.
+The remaining eleven fail two to eight assertions each. Per-case counts, measured: 6, 5, 8, 4, 1, 3,
+4, 1, 1, 1, 2, 2, 2, 2, 2.
+
+**This was six before §2.7's scope fix, and the drop is a real cost of that fix rather than a
+regression.** The positional selector couples the assertions deliberately: when the client is
+identified as the element following the bootstrap, a wrong path or a reversed pair disturbs the
+cardinality, path, origin and ordering checks together, so no single case is the sole proof of the
+path or the ordering assertion any more. Each case still breaks the assertion it names, which is
+what the contract requires of a case; what changed is that four assertions rather than six can be
+shown to fail alone. Trading some isolation for not imposing an unauthorized architectural rule is
+the right trade, but it is a trade and the record should say so rather than quietly restate "six".
 
 ### 3.2 The expect/label cross-audit
 
 Every `expect` string of every `suite: 'seo'` case was checked against the labels the suite actually
 prints, before the corpus was run: **64 seo cases, 68 expect strings, 0 orphans.** This is standing
 practice here because a renamed assertion label silently converts a case into a `MISSED`, which has
-happened in this repo once. One label was renamed during this unit — `loads the Analytics client
-exactly once` became `loads exactly one external script` — and the audit is what confirms no case
-was left quoting the old one.
+happened in this repo once. It earned its place twice in this unit: labels moved when the
+assertions were first written, and moved again when §2.7's scope error was corrected, which renamed
+four expectations across the removal, duplication, ordering and wrong-path cases. The audit is what
+confirms none was left quoting an old label.
 
 The audit script is not committed. It reads the corpus as text rather than requiring it, because
 requiring `test/mutation-check.js` executes the entire run.
@@ -273,8 +297,14 @@ silently dropped. Failing to perform the bounded recheck does not satisfy VA16.
 
 - **VA11, VA12, VA13, VA16** — no browser or dashboard evidence exists yet. Nothing in this file
   should be read as partial satisfaction of them.
-- **VA10 and VA14** — the hosted attempt-1 verdict on the final immutable head, and the exact-`main`
-  deployment, are taken when those heads exist.
+- **VA10** is external evidence by construction and is deliberately not asserted in this file. The
+  required GitHub checks establish it for whichever commit is final, and no commit can name the run
+  that tests it, because that run starts after the commit exists. Writing a run id here would make
+  this record name a verdict for a head it is not part of — the defect it would be claiming to fix.
+  The run and head figures live in the PR body and the board, which are updated after the run
+  completes.
+- **VA14** — the exact-`main` deployment and its required jobs — correctly remains post-merge and
+  unproven.
 - **Browser coverage beyond those explicit checks stays `NOT TESTED`** (VA20). No iOS Safari,
   Chrome, Edge, Firefox or mobile Chromium result is claimed or inferred.
 - **Whether any real visitor is measured.** An accepted request from one clean browser proves that

@@ -430,15 +430,31 @@ check('jsdom stays a dev dependency only', Object.keys((pkg && pkg.devDependenci
    404 page, so the contract's reuse clause applies and no duplicate verdict line is added. */
 const htmlScripts = scripts(text.html);
 
-/* Selecting the client by a path pattern would be self-defeating: a mutant that repoints it at
-   `https://va.vercel-scripts.com/...` would stop matching the pattern, so the assertion meant to
-   catch a cross-origin source would find no element and vacuously pass. The invariant is stated
-   over EXTERNAL SCRIPTS instead, which this document has exactly one of. That also makes any new
-   remote script a failure, which is the property a dependency-free page with an exact CSP wants. */
-const externalScripts = htmlScripts.filter(s => (s.attrs.src || '') !== '');
-check('index.html loads exactly one external script', externalScripts.length, 1);
-const client = externalScripts[0] || { attrs: {}, text: '', index: -1 };
-check('the only external script is the Analytics client at the contract path', client.attrs.src || null, EXPECTED_ANALYTICS_SRC);
+/* Selection has to satisfy two requirements that pull against each other.
+
+   It cannot key on the path. A mutant that repoints the client at
+   `https://va.vercel-scripts.com/...` would stop matching a path pattern, so the assertion meant
+   to catch a cross-origin source would find no element and pass vacuously.
+
+   It also must not key on the document-wide census of external scripts. VA02 requires exactly one
+   ANALYTICS script; it does not authorize this unit to forbid a later, separately approved
+   same-origin script for some unrelated purpose. Dependency-free means no runtime package, which
+   is a different claim. Asserting "exactly one external script" would quietly convert this unit
+   into a global architecture rule it was never given.
+
+   So the bootstrap is identified exactly, and the client is whichever script element immediately
+   follows it. A CDN substitution stays the element under test, and an unrelated script elsewhere
+   in the document is not an Analytics-contract violation. Cardinality is then counted on the
+   contracted path alone. */
+const bootstraps = htmlScripts.filter(s => !s.attrs.src && /window\.va\b/.test(s.text));
+check('index.html declares the Analytics queue initializer exactly once', bootstraps.length, 1);
+const bootstrap = bootstraps.length === 1 ? bootstraps[0] : null;
+check('the Analytics queue initializer matches the contract snippet exactly', bootstrap ? bootstrap.text.trim() : null, EXPECTED_ANALYTICS_BOOTSTRAP);
+
+const bootstrapAt = bootstrap ? htmlScripts.indexOf(bootstrap) : -1;
+const client = (bootstrapAt >= 0 ? htmlScripts[bootstrapAt + 1] : null) || { attrs: {}, text: '', index: -1 };
+check('a script element immediately follows the Analytics queue initializer', bootstrapAt >= 0 && Boolean(htmlScripts[bootstrapAt + 1]), true);
+check('the Analytics client source is exactly the contract path', client.attrs.src || null, EXPECTED_ANALYTICS_SRC);
 /* Separate from the exact-path check on purpose. Exact equality follows the constant, so if the
    constant were ever edited to a vendor CDN it would still pass; this states the same-origin
    invariant independently, and catches a protocol-relative `//host/...` as well as `https://`. */
@@ -446,11 +462,14 @@ check('the Analytics client names no remote origin', /^(?:[a-z]+:)?\/\//i.test(c
 check('the Analytics client is deferred', Object.prototype.hasOwnProperty.call(client.attrs, 'defer'), true);
 check('the Analytics client element carries no inline body', (client.text || '').trim(), '');
 
-const bootstraps = htmlScripts.filter(s => !s.attrs.src && /window\.va\b/.test(s.text));
-check('index.html declares the Analytics queue initializer exactly once', bootstraps.length, 1);
-const bootstrap = bootstraps[0] || { text: '', index: -1 };
-check('the Analytics queue initializer matches the contract snippet exactly', bootstrap.text.trim(), EXPECTED_ANALYTICS_BOOTSTRAP);
-check('the Analytics queue initializer precedes the client script', bootstrap.index >= 0 && client.index > bootstrap.index, true);
+/* Counted on the contracted path, not on external scripts in general, so a duplicated pair fails
+   while an unrelated script does not. */
+const contractPathScripts = htmlScripts.filter(s => (s.attrs.src || '') === EXPECTED_ANALYTICS_SRC);
+check('index.html loads the Analytics client exactly once', contractPathScripts.length, 1);
+/* Stated over the contracted-path element rather than the positional one, so a reversed pair fails
+   this assertion directly instead of being diagnosed as a missing client. */
+const pathClient = contractPathScripts.length === 1 ? contractPathScripts[0] : null;
+check('the Analytics queue initializer precedes the Analytics client', Boolean(bootstrap && pathClient && bootstrap.index < pathClient.index), true);
 
 /* VA06's source half. Whether a REQUEST carries an application datum is a Network question, not a
    source question — that belongs to VA12 and is not asserted here. What is assertable is that
