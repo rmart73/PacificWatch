@@ -266,53 +266,82 @@ document load:
 4. the **served CSP value** read from the authenticated preview document's response headers in
    DevTools — or, if that specific method cannot supply a trustworthy value, the method attempted
    and the specific reason it failed. Deployment Protection is not a standing exemption, and
-   equality with the baseline is never inferred;
-5. whether the Console reported any CSP violation and, **for each one, its blocked URI, the violated
-   directive, the Network initiator or initiator chain, and the resulting attribution**. A violation
-   is Analytics-attributable when its blocked URI is an Analytics path or its initiator traces to
-   the bootstrap, the client, its request, or another resource the client causes to load; it is a
-   platform artifact only when the initiator traces to injected preview tooling. Absent or
-   ambiguous evidence stops acceptance rather than defaulting to the convenient class;
+   equality with the baseline is never inferred. **If the captured value differs from the pinned
+   baseline, acceptance stops**: both values are recorded in full and the difference is resolved by
+   an authorized code, configuration or contract change before merge, never set aside as a presumed
+   platform artifact;
+5. whether the Console reported any CSP violation and, **for each one, its blocked URI, the
+   effective directive, the Console document or source location, and either the Network initiator
+   chain or an explicit statement that no request row exists** — followed by the attribution and
+   what corroborates it. The effective directive is recorded as reported rather than paraphrased: a
+   blocked script element names `script-src` when `script-src-elem` is absent from the policy, so
+   the directive is the one that matched rather than the one a reader expects.
+
+   A Network initiator is required **only where a request row exists**. A resource blocked before
+   the request is issued never produces one, because enforcement happens in the document rather
+   than on the wire, so an initiator that cannot exist is not missing evidence.
+
+   The absence of a request is **not** attribution: it is equally consistent with a blocked
+   Analytics resource. A violation counts as an unrelated platform artifact only when its blocked
+   URI is outside the integration, that origin is absent from the configured policy, **and** the
+   contracted Analytics requests are separately observed to have succeeded. Absent or ambiguous
+   evidence stops acceptance rather than defaulting to the convenient class;
 6. whether `GET /_vercel/insights/session` appeared, and if so its status and initiator — it is not
    required, and its status is never the VA11 verdict;
 7. whether any query parameter or request-body field carried an Anthropic key, a local-storage
    value, an alert or feed body, an island selection, a custom event, or any other application
    datum.
 
-Items 4 and 5 come from #78, which clarified VA04 and VA11 after the first preview pass exposed a
-literal mismatch in VA11. A capture cropped before the method, status or body fields does not
+Items 4 and 5 are what #78 and #79 settled, each after a preview pass exposed a problem the previous
+wording could not handle. A capture cropped before the method, status or body fields does not
 satisfy VA12. If the preview returns a non-`2xx` for a documented platform reason, that is recorded
 as a preview artifact and VA13 carries the transmission proof on production; an unexplained
 rejection or a missing request stops the unit.
 
-### 5.1 The superseded capture on `1cfa3cb` — historical, not acceptance evidence
+### 5.1 Two superseded captures — historical, not acceptance evidence
 
-A pass was taken at **2026-11-29 15:30–15:32 HST** on the immutable preview for head `1cfa3cb`,
-deployment `8154438955`, in the owner's authenticated session. It showed the client load from the
-same preview origin, `POST /_vercel/insights/view` return **`200`** initiated by `script.js` in
-142 ms, a payload of only the preview origin, client version and an empty referrer, and **no**
-session request. The Console carried one CSP violation, for Vercel's preview-toolbar injection
-attempting `https://vercel.live/_next-live/feedback/feedback.js` — an origin the configured policy
-does not allow and which the Analytics integration neither loads nor requires.
+Two owner-authenticated passes have been taken, on heads that are no longer final. Both are recorded
+because each one produced a contract change, and because deleting them would hide how the acceptance
+surface reached its current form.
 
-**It is recorded here as history and is not VA11 or VA12 evidence**, for two independent reasons.
+**`1cfa3cb`, 2026-11-29 15:30–15:32 HST, deployment `8154438955`.** The client loaded from the same
+preview origin, `POST /_vercel/insights/view` returned **`200`** initiated by `script.js` in 142 ms,
+the payload held only the preview origin, client version and an empty referrer, and **no** session
+request appeared. One CSP violation: Vercel's preview-toolbar injection attempting
+`https://vercel.live/_next-live/feedback/feedback.js`. That pass produced **#78**, because VA11 then
+read "without a CSP violation" unscoped and the toolbar's violation defeated its literal wording
+while leaving its substance intact.
 
-`1cfa3cb` is no longer the final head: #78 merged first, this branch was rebased onto `401a1ea`, and
-§5.1 requires the pass on *that exact* immutable preview. The rebase changed this board only —
-`index.html` is blob-identical at `f279e2e8`, as are both test files and this record — but
-byte-identical inputs are not substituted for observing how a new deployment behaves. That argument
-was tried and correctly refuted during the SEO unit, and it would be worse to reuse it here, where
-the party making it benefits from not repeating a capture.
+**`372e34f`, 2026-11-29 17:14 HST, deployment `8155818479`.** With cache disabled the client was
+**network-fresh** — `200`, 2.4 kB transferred of a 4.5 kB resource, initiator `(index):499`, which is
+exactly the line holding the client element in the committed document. The view `POST` returned
+`200`. The served document CSP was captured in full and is **byte-identical to the pinned baseline**,
+476 characters, verified against `vercel.json` and the suite's `EXPECTED_CSP`. No session request, in
+a complete retained log of 123 requests. The payload was `{o, sv, r: ""}` — three fields, all of them
+accounted for by the client source. One CSP violation again, the same toolbar script, with the
+effective directive reported as `script-src` because `script-src-elem` is absent from the policy,
+and **no Network initiator because the block happened before any request was issued.** That pass
+produced **#79**, because §3.2 required an initiator chain that a pre-request block cannot produce.
 
-And it predates the clarified contract: it carries **no served-CSP value**, which item 4 now
-requires, and it reports the violation's blocked origin without the violated directive or the
-initiator chain that item 5 now requires. So it would be incomplete even for the head it describes.
+**Neither is VA11, VA12 or VA04 evidence for the current head**, on two independent grounds.
 
-One inference from it is worth keeping, because it is the only direct evidence on the point: the
-toolbar's `vercel.live` load was **blocked**, which means the preview served the configured policy
-rather than a platform-relaxed one — had the platform allowed its own toolbar, there would have been
-no violation at all. That bears on `script-src` only, and is not a substitute for item 4's measured
-value.
+Neither head is final: #78 and then #79 merged, this branch was rebased each time, and §5.1 requires
+the pass on *that exact* immutable preview. Both rebases changed the board only — `index.html` is
+blob-identical at `f279e2e8` throughout, as are both test files — but byte-identical inputs are not
+substituted for observing how a new deployment behaves. That argument was tried and correctly
+refuted during the SEO unit, and reusing it here would be worse, because the party making it is the
+one who avoids repeating a capture.
+
+And each predates the clarification its own findings produced. The 15:30 pass carries no served-CSP
+value at all. The 17:14 pass carries one, and is complete in substance, but it reports the violation
+in the form #78 required rather than the form #79 settled on — so even it would be judged against
+rules written after it was taken.
+
+What the 17:14 pass established durably, and what the next one should reproduce rather than assume:
+the preview serves **the configured policy**, not a platform-relaxed one. The CSP matched baseline
+exactly, and the toolbar was blocked rather than allowed. Before that measurement the strongest
+available claim was an inference from the block alone; it is now a measurement, which is the better
+kind of evidence and the reason the clarifications were worth their cost.
 
 ## 6. Post-merge production evidence (VA04, VA13, VA14, VA15) — NOT CAPTURED
 
