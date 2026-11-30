@@ -528,6 +528,23 @@ three failed attempts; it is not open and must not be re-raised. Q011 is done: #
 
 ## Handoff Log
 
+### 2026-11-29 — Analytics preview CSP evidence boundary clarified before #77 merge
+
+The owner authorized this narrow documentation unit after the final #77 preview pass exposed a
+literal mismatch in VA11. On the immutable preview for #77 head `1cfa3cb`, the owner-controlled
+browser observation at **2026-11-29 15:30–15:32 HST** showed the same-origin Analytics client load
+and `POST /_vercel/insights/view` return `200`. The request carried only the standard page-view
+fields observed in that capture and no application or secret datum; no session request appeared.
+
+The Console also showed a CSP violation for Vercel's preview-only toolbar injection from
+`vercel.live`. The configured policy does not allow that origin, and the Analytics integration neither
+loads nor requires it. The contract now judges violations attributable to the Analytics
+integration, records unrelated preview-platform violations and their blocked origins separately,
+and does not treat either class as proof of the other. When preview protection prevents a
+trustworthy exact CSP-header comparison, VA04's post-merge capture on both production hosts supplies
+that live-value proof. This clarification changes no application, configuration, test, dependency
+or dashboard state, and #77 must not merge before it does.
+
 ### 2026-11-29 — #70 merged and verified in production; the mitigation boundary claimed
 
 #70 merged as **`97e4e79`** at 2026-11-29 08:34:39 HST under owner authorization. The whole-tree
